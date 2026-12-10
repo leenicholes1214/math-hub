@@ -119,6 +119,17 @@
     .classroom-scale-target {
       font-size: calc(100% * var(--hub-font-scale));
     }
+    .classroom-scale-target .text-xs { font-size: calc(0.75rem * var(--hub-font-scale)) !important; }
+    .classroom-scale-target .text-sm { font-size: calc(0.875rem * var(--hub-font-scale)) !important; }
+    .classroom-scale-target .text-base { font-size: calc(1rem * var(--hub-font-scale)) !important; }
+    .classroom-scale-target .text-lg { font-size: calc(1.125rem * var(--hub-font-scale)) !important; }
+    .classroom-scale-target .text-\[11px\] { font-size: calc(11px * var(--hub-font-scale)) !important; }
+    .classroom-scale-target .text-\[13px\] { font-size: calc(13px * var(--hub-font-scale)) !important; }
+    @media (min-width: 640px) {
+      .classroom-scale-target .sm\:text-sm { font-size: calc(0.875rem * var(--hub-font-scale)) !important; }
+      .classroom-scale-target .sm\:text-base { font-size: calc(1rem * var(--hub-font-scale)) !important; }
+      .classroom-scale-target .sm\:text-lg { font-size: calc(1.125rem * var(--hub-font-scale)) !important; }
+    }
     @media print {
       header, #app-content, #ref-modal { display: none !important; }
       #print-modal { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; }
@@ -158,6 +169,7 @@
           <!-- 課堂字體大小調整 (A- / A+) -->
           <div class="flex items-center bg-white/10 rounded-md p-0.5 border border-white/20" role="group" aria-label="Classroom Font Size">
             <button onclick="adjustClassroomFont(-0.1)" title="Decrease Font Size" class="px-1.5 py-0.5 rounded text-[11px] font-bold text-gray-200 hover:bg-white/15 hover:text-[#ffe17d] transition">A−</button>
+            <span id="font-scale-pct" data-no-frac="1" class="hidden md:inline px-1 text-[10px] font-semibold text-[#ffe17d]/90 tabular-nums">100%</span>
             <button onclick="adjustClassroomFont(0.1)" title="Increase Font Size" class="px-1.5 py-0.5 rounded text-[11px] font-bold text-gray-200 hover:bg-white/15 hover:text-[#ffe17d] transition">A+</button>
           </div>
 
@@ -7137,6 +7149,8 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
         if (document.documentElement && document.documentElement.style) {
           document.documentElement.style.setProperty('--hub-font-scale', String(classroomFontScale));
         }
+        const pctEl = document.getElementById('font-scale-pct');
+        if (pctEl) pctEl.textContent = Math.round(classroomFontScale * 100) + '%';
       } catch (_) {}
     }
     applyClassroomFontScale();
