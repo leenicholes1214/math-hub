@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>互動數學幾何與立體學習平台</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,6 +12,13 @@
       background-color: #faf7f5;
       color: #1f1918;
       -webkit-tap-highlight-color: transparent;
+    }
+    .phone-action-bar {
+      padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+      touch-action: manipulation;
+    }
+    .phone-action-bar button {
+      touch-action: manipulation;
     }
     .proof-step-enter {
       animation: fadeSlideIn 0.32s ease-out forwards;
@@ -2717,8 +2724,26 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
     // 3. 全局狀態與動畫 / 3D 攝影機控制
     // =========================================================================
     let currentLang = 'zh';
-    let viewMode = 'pc'; // 'pc' | 'ipad' | 'phone'
-    try { const savedMode = localStorage.getItem('math_hub_view_mode'); if (savedMode === 'pc' || savedMode === 'ipad' || savedMode === 'phone') viewMode = savedMode; } catch (_) {}
+    let userManualViewMode = false;
+    let viewMode = (typeof window !== 'undefined' && window.innerWidth < 768) ? 'phone' : 'pc'; // 'pc' | 'ipad' | 'phone'
+    try {
+      const savedMode = localStorage.getItem('math_hub_view_mode');
+      if (savedMode === 'pc' || savedMode === 'ipad' || savedMode === 'phone') {
+        viewMode = savedMode;
+        userManualViewMode = true;
+      }
+    } catch (_) {}
+    if (typeof window !== 'undefined') {
+      window.addEventListener('resize', () => {
+        if (userManualViewMode) return;
+        const autoMode = window.innerWidth < 768 ? 'phone' : 'pc';
+        if (autoMode !== viewMode) {
+          viewMode = autoMode;
+          if (typeof updateModeButtons === 'function') updateModeButtons();
+          if (typeof renderPage === 'function') renderPage();
+        }
+      });
+    }
     let phoneTab = 'split'; // 'split' | 'figure' | 'steps'
     let phoneToolsOpen = false;
     function setPhoneTab(tab) {
@@ -7583,6 +7608,7 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
 
     function setViewMode(mode) {
       if (mode !== 'pc' && mode !== 'ipad' && mode !== 'phone') return;
+      userManualViewMode = true;
       viewMode = mode;
       try { localStorage.setItem('math_hub_view_mode', mode); } catch (_) {}
       updateModeButtons();
@@ -7933,15 +7959,28 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
     function refreshDseSolutionBox() {
       const item = getCurrentDseItem();
       if (!item) return;
+      const t = UI_TEXT[currentLang];
       const steps = Array.isArray(item.solution[currentLang]) ? item.solution[currentLang] : [String(item.solution[currentLang] || '')];
       const solBox = document.getElementById('dse-sol-box');
       if (solBox) solBox.innerHTML = renderDseSolutionHTML(item);
       const prog = document.getElementById('dse-sol-progress');
       if (prog) prog.textContent = `${dseSolStep} / ${steps.length}`;
+      const progPhone = document.getElementById('dse-sol-progress-phone');
+      if (progPhone) progPhone.textContent = `${dseSolStep}/${steps.length}`;
       const prevBtn = document.getElementById('dse-prev-step');
       const nextBtn = document.getElementById('dse-next-step');
       if (prevBtn) prevBtn.disabled = dseSolStep <= 0;
       if (nextBtn) nextBtn.disabled = dseSolStep >= steps.length;
+      const prevPhone = document.getElementById('dse-prev-step-phone');
+      const nextPhone = document.getElementById('dse-next-step-phone');
+      const nextPhoneLbl = document.getElementById('dse-next-step-phone-lbl');
+      if (prevPhone) prevPhone.disabled = dseSolStep <= 0;
+      if (nextPhone) nextPhone.disabled = dseSolStep >= steps.length;
+      if (nextPhoneLbl) nextPhoneLbl.textContent = dseSolStep === 0 ? t.nextBtnStart : (dseSolStep >= steps.length ? t.nextBtnDone : t.dseNextStep);
+      const solScroll = document.getElementById('dse-steps-scroll');
+      if (solScroll && dseSolStep > 0) {
+        solScroll.scrollTop = solScroll.scrollHeight;
+      }
     }
 
     function toggleDseHighlight(hlId) {
@@ -10998,7 +11037,7 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
                 </div>
 
                 <!-- Right: Question Text + Step-by-Step Solution -->
-                <div class="${stepsHidden ? 'hidden' : ''} ${isPhone ? 'flex-1 min-h-0 p-2.5' : 'md:col-span-6 p-3 sm:p-5 min-h-0'} flex flex-col justify-start bg-white overflow-y-auto steps-scroll gap-2.5 classroom-scale-target">
+                <div id="dse-steps-scroll" class="${stepsHidden ? 'hidden' : ''} ${isPhone ? 'flex-1 min-h-0 p-2.5' : 'md:col-span-6 p-3 sm:p-5 min-h-0'} flex flex-col justify-start bg-white overflow-y-auto steps-scroll gap-2.5 classroom-scale-target">
                   ${item ? `
                     <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 ${isPhone ? 'p-2.5' : 'p-3.5'}">
                       <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
@@ -11016,12 +11055,14 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
                         <h3 class="text-sm font-bold text-slate-800">${t.dseSolution}</h3>
                         <span id="dse-sol-progress" data-no-frac="1" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">${dseSolStep} / ${steps.length}</span>
                       </div>
+                      ${!isPhone ? `
                       <div class="flex flex-wrap items-center gap-1">
                         <button id="dse-prev-step" onclick="stepDseSolution(-1)" ${dseSolStep <= 0 ? 'disabled' : ''} class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition">${t.dsePrevStep}</button>
                         <button id="dse-next-step" onclick="stepDseSolution(1)" ${dseSolStep >= steps.length ? 'disabled' : ''} class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-40 transition">${t.dseNextStep}</button>
                         <button id="dse-sol-toggle" onclick="setDseSolutionSteps(${steps.length})" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 transition">${t.dseShowAllSteps}</button>
                         <button onclick="setDseSolutionSteps(0)" class="px-2 py-1 rounded-md text-xs font-medium bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 transition">${t.dseHideAllSteps}</button>
                       </div>
+                      ` : ''}
                     </div>
 
                     ${projectorHideSol ? `
@@ -11033,6 +11074,18 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
                   ` : ''}
                 </div>
               </div>
+              ${isPhone && item ? `
+                <div class="phone-action-bar px-2.5 pt-2 bg-white/95 backdrop-blur border-t border-emerald-200 shadow-[0_-4px_14px_rgba(15,23,42,0.08)] flex items-center gap-1.5 shrink-0">
+                  <button id="dse-prev-step-phone" onclick="stepDseSolution(-1)" ${dseSolStep <= 0 ? 'disabled' : ''} aria-label="${t.dsePrevStep}" title="${t.dsePrevStep}" class="min-h-[46px] min-w-[46px] px-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-base flex items-center justify-center active:scale-95 disabled:opacity-35 transition shrink-0">◀</button>
+                  <button id="dse-next-step-phone" onclick="stepDseSolution(1)" ${dseSolStep >= steps.length ? 'disabled' : ''} class="flex-1 min-h-[48px] px-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[15px] shadow-md active:scale-[0.98] disabled:opacity-40 transition flex items-center justify-center gap-2">
+                    <span id="dse-next-step-phone-lbl">${dseSolStep === 0 ? t.nextBtnStart : (dseSolStep >= steps.length ? t.nextBtnDone : t.dseNextStep)}</span>
+                    <span id="dse-sol-progress-phone" data-no-frac="1" class="px-2 py-0.5 rounded-full bg-white/20 text-white text-xs font-bold">${dseSolStep}/${steps.length}</span>
+                    <span class="text-base leading-none">›</span>
+                  </button>
+                  <button onclick="setDseSolutionSteps(${steps.length})" title="${t.dseShowAllSteps}" class="min-h-[46px] px-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-bold active:scale-95 transition shrink-0">${t.showAllBtn}</button>
+                  <button onclick="setDseSolutionSteps(0)" title="${t.dseHideAllSteps}" aria-label="${t.dseHideAllSteps}" class="min-h-[46px] min-w-[42px] px-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-sm font-bold flex items-center justify-center active:scale-95 transition shrink-0">↺</button>
+                </div>
+              ` : ''}
             </div>
           </section>
         `;
@@ -11511,20 +11564,22 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
                     `}
                   </div>
 
-                  <div class="px-3 sm:px-4 ${viewMode === 'ipad' || viewMode === 'phone' ? 'py-2.5' : 'py-2'} bg-gray-50/90 border-t border-gray-200 flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+                  ${!isPhone ? `
+                  <div class="px-3 sm:px-4 ${viewMode === 'ipad' ? 'py-2.5' : 'py-2'} bg-gray-50/90 border-t border-gray-200 flex flex-wrap items-center justify-between gap-1.5 shrink-0">
                     <div class="flex flex-wrap gap-1.5">
-                      <button onclick="prevStep()" ${currentStep === 0 ? 'disabled' : ''} class="${viewMode === 'ipad' || viewMode === 'phone' ? 'px-3.5 py-2.5 text-sm' : 'px-3 py-1.5 text-xs sm:text-sm'} rounded-lg border border-gray-300 bg-white text-gray-700 font-medium hover:bg-gray-100 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition">${t.prevBtn}</button>
-                      <button onclick="nextStep()" ${currentStep === totalSteps ? 'disabled' : ''} class="${viewMode === 'ipad' || viewMode === 'phone' ? 'px-5 py-2.5 text-sm' : 'px-4 py-1.5 text-xs sm:text-sm'} rounded-lg bg-[#7b2418] text-[#ffe17d] font-semibold hover:bg-[#5a180f] active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition">${currentStep === 0 ? t.nextBtnStart : (currentStep === totalSteps ? t.nextBtnDone : t.nextBtnStep)}</button>
-                      <button onclick="replayStep()" ${currentStep === 0 ? 'disabled' : ''} class="inline-flex items-center gap-1 ${viewMode === 'ipad' || viewMode === 'phone' ? 'px-3 py-2.5 text-sm' : 'px-2.5 py-1.5 text-xs sm:text-sm'} rounded-lg border border-[#7b2418]/30 bg-white text-[#7b2418] font-medium hover:bg-[#fff9e2] active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition" title="${t.replayBtn}">
+                      <button onclick="prevStep()" ${currentStep === 0 ? 'disabled' : ''} class="${viewMode === 'ipad' ? 'px-3.5 py-2.5 text-sm' : 'px-3 py-1.5 text-xs sm:text-sm'} rounded-lg border border-gray-300 bg-white text-gray-700 font-medium hover:bg-gray-100 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition">${t.prevBtn}</button>
+                      <button onclick="nextStep()" ${currentStep === totalSteps ? 'disabled' : ''} class="${viewMode === 'ipad' ? 'px-5 py-2.5 text-sm' : 'px-4 py-1.5 text-xs sm:text-sm'} rounded-lg bg-[#7b2418] text-[#ffe17d] font-semibold hover:bg-[#5a180f] active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition">${currentStep === 0 ? t.nextBtnStart : (currentStep === totalSteps ? t.nextBtnDone : t.nextBtnStep)}</button>
+                      <button onclick="replayStep()" ${currentStep === 0 ? 'disabled' : ''} class="inline-flex items-center gap-1 ${viewMode === 'ipad' ? 'px-3 py-2.5 text-sm' : 'px-2.5 py-1.5 text-xs sm:text-sm'} rounded-lg border border-[#7b2418]/30 bg-white text-[#7b2418] font-medium hover:bg-[#fff9e2] active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition" title="${t.replayBtn}">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9"/></svg>
                         <span>${t.replayBtn}</span>
                       </button>
                     </div>
                     <div class="flex gap-1">
-                      <button onclick="showAllSteps()" class="${viewMode === 'ipad' || viewMode === 'phone' ? 'px-3 py-2 text-sm' : 'px-2.5 py-1.5 text-xs sm:text-sm'} rounded-lg text-[#7b2418] hover:bg-[#fff9e2] font-medium transition">${t.showAllBtn}</button>
-                      <button onclick="resetSteps()" class="${viewMode === 'ipad' || viewMode === 'phone' ? 'px-3 py-2 text-sm' : 'px-2.5 py-1.5 text-xs sm:text-sm'} rounded-lg text-gray-500 hover:bg-gray-200/70 font-medium transition">${t.resetBtn}</button>
+                      <button onclick="showAllSteps()" class="${viewMode === 'ipad' ? 'px-3 py-2 text-sm' : 'px-2.5 py-1.5 text-xs sm:text-sm'} rounded-lg text-[#7b2418] hover:bg-[#fff9e2] font-medium transition">${t.showAllBtn}</button>
+                      <button onclick="resetSteps()" class="${viewMode === 'ipad' ? 'px-3 py-2 text-sm' : 'px-2.5 py-1.5 text-xs sm:text-sm'} rounded-lg text-gray-500 hover:bg-gray-200/70 font-medium transition">${t.resetBtn}</button>
                     </div>
                   </div>
+                  ` : ''}
                 ` : (panelMode === 'order' ? `
                   <div class="flex-grow overflow-y-auto steps-scroll px-3 sm:px-4 py-2 space-y-2">
                     ${orderChecked ? (() => {
@@ -11605,6 +11660,21 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
               </div>
 
             </div>
+            ${isPhone && panelMode === 'steps' ? `
+              <div class="phone-action-bar px-2.5 pt-2 bg-white/95 backdrop-blur border-t border-gray-200 shadow-[0_-4px_14px_rgba(15,23,42,0.08)] flex items-center gap-1.5 shrink-0">
+                <button onclick="prevStep()" ${currentStep === 0 ? 'disabled' : ''} aria-label="${t.prevBtn}" title="${t.prevBtn}" class="min-h-[46px] min-w-[46px] px-2.5 rounded-xl border border-gray-300 bg-white text-gray-700 font-bold text-base flex items-center justify-center active:scale-95 disabled:opacity-35 transition shrink-0">◀</button>
+                <button onclick="nextStep()" ${currentStep === totalSteps ? 'disabled' : ''} class="flex-1 min-h-[48px] px-3.5 rounded-xl bg-[#7b2418] hover:bg-[#5a180f] text-[#ffe17d] font-bold text-[15px] shadow-md active:scale-[0.98] disabled:opacity-40 transition flex items-center justify-center gap-2">
+                  <span>${currentStep === 0 ? t.nextBtnStart : (currentStep === totalSteps ? t.nextBtnDone : t.nextBtnStep)}</span>
+                  <span data-no-frac="1" class="px-2 py-0.5 rounded-full bg-[#ffe17d]/20 text-[#ffe17d] text-xs font-bold">${currentStep}/${totalSteps}</span>
+                  <span class="text-base leading-none">›</span>
+                </button>
+                <button onclick="replayStep()" ${currentStep === 0 ? 'disabled' : ''} aria-label="${t.replayBtn}" title="${t.replayBtn}" class="min-h-[46px] min-w-[42px] px-2 rounded-xl border border-[#7b2418]/30 bg-white text-[#7b2418] flex items-center justify-center active:scale-95 disabled:opacity-35 transition shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9"/></svg>
+                </button>
+                <button onclick="showAllSteps()" title="${t.showAllBtn}" class="min-h-[46px] px-2.5 rounded-xl border border-[#7b2418]/25 bg-[#fff9e2] text-[#7b2418] text-xs font-bold active:scale-95 transition shrink-0">${t.showAllBtn}</button>
+                <button onclick="resetSteps()" aria-label="${t.resetBtn}" title="${t.resetBtn}" class="min-h-[46px] min-w-[42px] px-2 rounded-xl border border-gray-200 bg-gray-50 text-gray-600 text-sm font-bold flex items-center justify-center active:scale-95 transition shrink-0">↺</button>
+              </div>
+            ` : ''}
           </div>
         </section>
       `;
