@@ -131,9 +131,12 @@
       .classroom-scale-target .sm\:text-lg { font-size: calc(1.125rem * var(--hub-font-scale)) !important; }
     }
     @media print {
-      header, #app-content, #ref-modal { display: none !important; }
+      body { height: auto !important; overflow: visible !important; background: #fff !important; }
+      header, #app-content, #ref-modal, #playlist-modal, #teacher-drawer, #toast-banner { display: none !important; }
       #print-modal { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; }
-      #print-modal-card { box-shadow: none !important; border: none !important; max-width: 100% !important; }
+      #print-modal-card { box-shadow: none !important; border: none !important; max-width: 100% !important; max-height: none !important; overflow: visible !important; }
+      #print-modal-body { max-height: none !important; overflow: visible !important; padding: 0 !important; }
+      .print-page-break { page-break-before: always; break-before: page; }
       .no-print { display: none !important; }
     }
   </style>
@@ -173,6 +176,13 @@
             <button onclick="adjustClassroomFont(0.1)" title="Increase Font Size" class="px-1.5 py-0.5 rounded text-[11px] font-bold text-gray-200 hover:bg-white/15 hover:text-[#ffe17d] transition">A+</button>
           </div>
 
+          <!-- 教師工具箱入口 (右上角單一展開盒) -->
+          <button id="teacher-drawer-btn" onclick="toggleTeacherDrawer()" title="教師工具箱 (Teacher Tools)" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-[#ffe17d] border border-[#ffe17d]/30 text-[11px] font-semibold transition">
+            <span>👩‍🏫</span>
+            <span id="teacher-btn-lbl" class="hidden sm:inline">教師</span>
+            <span id="teacher-active-badge" data-no-frac="1" class="px-1 rounded bg-[#7b2418] text-[#ffe17d] text-[10px] font-bold hidden">0</span>
+          </button>
+
           <!-- HKEAA 公式與理由速查表 -->
           <button onclick="openRefModal()" title="HKDSE Formula & Reason Sheet" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-[#ffe17d] border border-[#ffe17d]/30 text-[11px] font-semibold transition">
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -194,6 +204,18 @@
     </div>
   </header>
 
+  <!-- 右側滑出教師工具側邊欄 (可一直保持開啟) -->
+  <aside id="teacher-drawer" aria-label="Teacher Tools Sidebar" class="no-print fixed top-11 right-0 bottom-0 z-40 w-80 max-w-[92vw] bg-white border-l border-gray-200 shadow-2xl flex flex-col transform transition-transform duration-200 ease-out translate-x-full">
+    <div class="bg-[#141110] text-white px-3.5 py-2.5 flex items-center justify-between border-b border-[#ffe17d]/30 shrink-0">
+      <div class="flex items-center gap-1.5">
+        <span>👩‍🏫</span>
+        <h2 id="teacher-drawer-title" class="text-xs sm:text-sm font-semibold text-[#ffe17d]">教師工具箱 (Teacher)</h2>
+      </div>
+      <button onclick="toggleTeacherDrawer(false)" class="text-gray-300 hover:text-white px-1.5 py-0.5 rounded-md text-sm leading-none" aria-label="Close">✕</button>
+    </div>
+    <div id="teacher-drawer-body" class="p-3 overflow-y-auto space-y-3 text-xs flex-grow"></div>
+  </aside>
+
   <!-- 主要內容區 -->
   <main id="app-content" class="flex-grow flex flex-col min-h-0 classroom-scale-target"></main>
 
@@ -208,15 +230,25 @@
     </div>
   </div>
 
-  <!-- 可列印題目卡 Modal -->
+  <!-- 可列印題目卡與多題工作紙 Modal -->
   <div id="print-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-3" onclick="if(event.target===this) closePrintModal()">
-    <div id="print-modal-card" class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="no-print bg-[#141110] text-white px-4 py-2.5 flex items-center justify-between shrink-0">
-        <span id="print-modal-title" class="text-sm font-semibold text-[#ffe17d]">列印題目卡</span>
+    <div id="print-modal-card" class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="no-print bg-[#141110] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2">
-          <label class="inline-flex items-center gap-1.5 text-xs text-gray-200 cursor-pointer">
+          <span id="print-modal-title" class="text-sm font-semibold text-[#ffe17d]">工作紙列印中心</span>
+          <div class="inline-flex bg-white/10 rounded-md p-0.5 border border-white/20 text-[11px]">
+            <button id="print-tab-single" onclick="setPrintMode('single')" class="px-2 py-0.5 rounded font-semibold bg-[#7b2418] text-[#ffe17d]">目前題目</button>
+            <button id="print-tab-multi" onclick="setPrintMode('multi')" class="px-2 py-0.5 rounded font-semibold text-gray-300 hover:text-white">多題工作紙 (<span id="print-queue-cnt" data-no-frac="1">0</span>)</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label class="inline-flex items-center gap-1 text-xs text-gray-200 cursor-pointer">
+            <input id="print-show-student" type="checkbox" checked onchange="renderPrintCardBody()" class="accent-[#ffe17d]"/>
+            <span id="print-student-lbl">學生試題卷</span>
+          </label>
+          <label class="inline-flex items-center gap-1 text-xs text-rose-200 cursor-pointer">
             <input id="print-show-sol" type="checkbox" onchange="renderPrintCardBody()" class="accent-[#ffe17d]"/>
-            <span id="print-sol-lbl">附參考步驟</span>
+            <span id="print-sol-lbl">教師紅色評分參考</span>
           </label>
           <button onclick="window.print()" class="px-3 py-1 rounded-md bg-[#7b2418] text-[#ffe17d] text-xs font-semibold hover:bg-[#5a180f]">列印 / Print</button>
           <button onclick="closePrintModal()" class="text-gray-300 hover:text-white px-1">✕</button>
@@ -225,6 +257,20 @@
       <div id="print-modal-body" class="p-5 overflow-y-auto text-sm text-gray-800"></div>
     </div>
   </div>
+
+  <!-- 課堂備課清單 Modal -->
+  <div id="playlist-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-3" onclick="if(event.target===this) closePlaylistModal()">
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-lg max-h-[82vh] flex flex-col overflow-hidden">
+      <div class="bg-[#141110] text-white px-4 py-3 flex items-center justify-between shrink-0">
+        <h2 id="playlist-modal-title" class="text-sm sm:text-base font-semibold text-[#ffe17d]">📋 課堂備課清單 (Lesson Playlist)</h2>
+        <button onclick="closePlaylistModal()" class="text-gray-300 hover:text-white p-1 rounded-md" aria-label="Close">✕</button>
+      </div>
+      <div id="playlist-modal-body" class="p-4 overflow-y-auto space-y-2.5 text-xs sm:text-sm"></div>
+    </div>
+  </div>
+
+  <!-- 提示訊息 Toast -->
+  <div id="toast-banner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-[#141110] text-[#ffe17d] text-xs font-semibold shadow-lg border border-[#ffe17d]/40 pointer-events-none"></div>
 
   <script>
     // =========================================================================
@@ -395,7 +441,19 @@
         phoneSplit: '◫ 分割',
         phoneFig: '📐 圖形',
         phoneSteps: '📝 步驟',
-        phoneTools: '⋯ 工具'
+        phoneTools: '⋯ 工具',
+        pinPlaylistBtn: '+ 備課',
+        pinnedPlaylistBtn: '✓ 已加入備課',
+        addPrintBtn: '+ 工作紙',
+        copyLinkBtn: '🔗 複製連結',
+        linkCopiedMsg: '已複製題目直達連結！',
+        addedPrintMsg: '已加入多題工作紙！',
+        addedPlaylistMsg: '已加入課堂備課清單！',
+        hideSolBtn: '隱藏解答',
+        showSolBtn: '顯示解答',
+        projectorBanner: '投影隱藏解答模式：已隱藏步驟與答案，學生作答後可按「顯示解答」。',
+        playlistNavPrev: '◀ 上一備課',
+        playlistNavNext: '下一備課 ▶'
       },
       en: {
         siteTitle: 'Interactive Geometry & 3D Math Hub',
@@ -561,7 +619,19 @@
         phoneSplit: '◫ Split',
         phoneFig: '📐 Figure',
         phoneSteps: '📝 Steps',
-        phoneTools: '⋯ Tools'
+        phoneTools: '⋯ Tools',
+        pinPlaylistBtn: '+ Playlist',
+        pinnedPlaylistBtn: '✓ Pinned',
+        addPrintBtn: '+ Worksheet',
+        copyLinkBtn: '🔗 Copy Link',
+        linkCopiedMsg: 'Direct question link copied!',
+        addedPrintMsg: 'Added to multi-question worksheet!',
+        addedPlaylistMsg: 'Added to Lesson Playlist!',
+        hideSolBtn: 'Hide Ans',
+        showSolBtn: 'Show Ans',
+        projectorBanner: 'Projector Mode: Solution hidden. Click "Show Ans" to reveal.',
+        playlistNavPrev: '◀ Prev Item',
+        playlistNavNext: 'Next Item ▶'
       }
     };
 
@@ -2660,6 +2730,23 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
       phoneToolsOpen = !phoneToolsOpen;
       renderPage();
     }
+    function renderTeacherQuickActions(t, compact = false) {
+      const pinned = isCurrentInPlaylist();
+      const plHasItems = lessonPlaylist.length > 0;
+      return `
+        <div class="inline-flex items-center gap-1 shrink-0">
+          ${plHasItems && playlistActiveIdx >= 0 ? `
+            <button onclick="stepPlaylist(-1)" title="${t.playlistNavPrev}" class="px-1.5 py-0.5 rounded border border-amber-300 bg-amber-50 text-amber-900 text-[11px] font-bold hover:bg-amber-100">◀</button>
+            <button onclick="stepPlaylist(1)" title="${t.playlistNavNext}" class="px-1.5 py-0.5 rounded border border-amber-300 bg-amber-50 text-amber-900 text-[11px] font-bold hover:bg-amber-100">▶</button>
+          ` : ''}
+          <button onclick="addCurrentToPlaylist()" class="px-2 py-0.5 rounded border text-[11px] font-semibold transition ${pinned ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-100'}">${pinned ? t.pinnedPlaylistBtn : t.pinPlaylistBtn}</button>
+          <button onclick="addCurrentToPrintQueue()" class="px-2 py-0.5 rounded border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 text-[11px] font-semibold transition">${t.addPrintBtn}</button>
+          ${compact ? `<button onclick="openPrintModal()" class="px-2 py-0.5 rounded border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 text-[11px] font-semibold transition">${t.printBtn}</button>` : ''}
+          <button onclick="copyDirectQuestionLink()" class="px-2 py-0.5 rounded border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 text-[11px] font-semibold transition">${t.copyLinkBtn}</button>
+        </div>
+      `;
+    }
+
     function renderPhoneTabBar(t) {
       return `
         <div class="inline-flex items-center bg-gray-100 rounded-lg p-0.5 border border-gray-200 shrink-0">
@@ -3282,39 +3369,547 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
     }
     function closeRefModal() { document.getElementById('ref-modal').classList.add('hidden'); }
 
-    // 可列印題目卡 Modal
-    function openPrintModal() {
+    // =========================================================================
+    // 教師效率工具：Toast、直達連結、投影隱藏解答、課堂備課清單、多題工作紙列印
+    // =========================================================================
+    let projectorHideSol = false;
+    let lessonPlaylist = [];
+    try {
+      const savedPl = JSON.parse(localStorage.getItem('math_hub_playlist') || '[]');
+      if (Array.isArray(savedPl)) lessonPlaylist = savedPl;
+    } catch (_) {}
+    let playlistActiveIdx = -1;
+    let printQueue = [];
+    let printModalMode = 'single'; // 'single' | 'multi'
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    let teacherDrawerOpen = false;
+    function toggleTeacherDrawer(forceState) {
+      teacherDrawerOpen = typeof forceState === 'boolean' ? forceState : !teacherDrawerOpen;
+      const drawer = document.getElementById('teacher-drawer');
+      if (drawer) {
+        drawer.classList.toggle('translate-x-full', !teacherDrawerOpen);
+        drawer.classList.toggle('translate-x-0', teacherDrawerOpen);
+      }
+      updateTeacherHeaderButtons();
+      if (teacherDrawerOpen) renderTeacherDrawer();
+    }
+
+    function updateTeacherHeaderButtons() {
+      const btn = document.getElementById('teacher-drawer-btn');
+      const lbl = document.getElementById('teacher-btn-lbl');
+      const badge = document.getElementById('teacher-active-badge');
+      if (lbl) lbl.textContent = currentLang === 'zh' ? '教師' : 'Teacher';
+      if (btn) {
+        btn.className = teacherDrawerOpen
+          ? 'inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#7b2418] text-[#ffe17d] border border-[#ffe17d] text-[11px] font-bold transition shadow-sm'
+          : (projectorHideSol
+              ? 'inline-flex items-center gap-1 px-2 py-1 rounded-md bg-amber-500 text-slate-950 border border-amber-300 text-[11px] font-bold transition shadow-sm'
+              : 'inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-[#ffe17d] border border-[#ffe17d]/30 text-[11px] font-semibold transition');
+      }
+      const totalItems = lessonPlaylist.length + printQueue.length;
+      if (badge) {
+        if (totalItems > 0) {
+          badge.textContent = String(totalItems);
+          badge.classList.remove('hidden');
+        } else if (projectorHideSol) {
+          badge.textContent = '🙈';
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+      const dTitle = document.getElementById('teacher-drawer-title');
+      if (dTitle) dTitle.textContent = currentLang === 'zh' ? '教師工具箱 (Teacher)' : 'Teacher Tools';
+      if (teacherDrawerOpen) renderTeacherDrawer();
+    }
+
+    function renderTeacherDrawer() {
+      const body = document.getElementById('teacher-drawer-body');
+      if (!body) return;
       const t = UI_TEXT[currentLang];
-      document.getElementById('print-modal-title').textContent = t.printTitle;
-      document.getElementById('print-sol-lbl').textContent = t.printSolLbl;
+      const topic = getCurrentTopic();
+      const pinned = topic ? isCurrentInPlaylist() : false;
+      const isZh = currentLang === 'zh';
+
+      body.innerHTML = `
+        <!-- 1. 投影隱藏解答 -->
+        <div class="rounded-xl border ${projectorHideSol ? 'border-amber-300 bg-amber-50/70' : 'border-gray-200 bg-gray-50/70'} p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-gray-800">${isZh ? '👁 投影隱藏解答' : '👁 Projector Hide-Solution'}</span>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${projectorHideSol ? 'bg-amber-200 text-amber-950' : 'bg-gray-200 text-gray-700'}">
+              ${projectorHideSol ? (isZh ? '已隱藏' : 'Hidden') : (isZh ? '顯示中' : 'Visible')}
+            </span>
+          </div>
+          <button onclick="toggleProjectorHideSol()" class="w-full py-1.5 px-2.5 rounded-lg text-xs font-semibold transition border ${projectorHideSol ? 'bg-amber-500 text-slate-950 border-amber-400 hover:bg-amber-400' : 'bg-white text-gray-800 border-gray-300 hover:bg-gray-100'}">
+            ${projectorHideSol ? (isZh ? '🙈 顯示全部步驟與解答' : '🙈 Reveal All Solutions') : (isZh ? '👁 一鍵隱藏步驟與解答' : '👁 Hide Steps & Solutions')}
+          </button>
+        </div>
+
+        <!-- 2. 課堂備課清單 -->
+        <div class="rounded-xl border border-gray-200 bg-white p-2.5 space-y-2 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-gray-800">${isZh ? '📋 課堂備課清單' : '📋 Lesson Playlist'} (${lessonPlaylist.length})</span>
+            ${lessonPlaylist.length > 0 ? `<button onclick="clearPlaylist(); renderTeacherDrawer();" class="text-[11px] text-rose-600 hover:underline font-medium">${isZh ? '清空' : 'Clear'}</button>` : ''}
+          </div>
+          ${topic ? `
+            <div class="flex items-center gap-1.5">
+              <button onclick="addCurrentToPlaylist(); renderTeacherDrawer();" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold border transition ${pinned ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-[#7b2418] text-[#ffe17d] border-[#7b2418] hover:bg-[#5a180f]'}">
+                ${pinned ? t.pinnedPlaylistBtn : (isZh ? '+ 加入目前題目' : '+ Pin Current')}
+              </button>
+              ${lessonPlaylist.length > 0 ? `
+                <button onclick="stepPlaylist(-1); renderTeacherDrawer();" title="${t.playlistNavPrev}" class="px-2 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-[11px] font-bold hover:bg-amber-100">◀</button>
+                <button onclick="stepPlaylist(1); renderTeacherDrawer();" title="${t.playlistNavNext}" class="px-2 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-[11px] font-bold hover:bg-amber-100">▶</button>
+              ` : ''}
+            </div>
+          ` : `<p class="text-[11px] text-gray-500">${isZh ? '開啟任何課題後即可加入備課清單。' : 'Open any topic to pin it here.'}</p>`}
+
+          ${lessonPlaylist.length > 0 ? `
+            <div class="max-h-44 overflow-y-auto space-y-1 pr-0.5">
+              ${lessonPlaylist.map((it, idx) => `
+                <div class="flex items-center justify-between gap-1 p-1.5 rounded-lg border ${idx === playlistActiveIdx ? 'bg-amber-50 border-amber-300' : 'bg-gray-50 border-gray-200'}">
+                  <button onclick="playPlaylistItem(${idx}); renderTeacherDrawer();" class="flex-1 text-left truncate text-[11px] font-semibold ${idx === playlistActiveIdx ? 'text-[#7b2418]' : 'text-gray-700 hover:text-[#7b2418]'}">
+                    ${idx + 1}. ${(it.title && (it.title[currentLang] || it.title.zh)) || ""}
+                  </button>
+                  <div class="flex items-center gap-0.5 shrink-0">
+                    <button onclick="movePlaylistItem(${idx}, -1); renderTeacherDrawer();" class="px-1 py-0.5 text-[10px] rounded border border-gray-200 bg-white hover:bg-gray-100">▲</button>
+                    <button onclick="movePlaylistItem(${idx}, 1); renderTeacherDrawer();" class="px-1 py-0.5 text-[10px] rounded border border-gray-200 bg-white hover:bg-gray-100">▼</button>
+                    <button onclick="removePlaylistItem(${idx}); renderTeacherDrawer();" class="px-1 py-0.5 text-[10px] rounded border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <button onclick="playPlaylistItem(0); renderTeacherDrawer();" class="w-full py-1 px-2 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 text-[11px] font-semibold hover:bg-amber-100 transition">
+              ${isZh ? '▶ 從第 1 題開始播放' : '▶ Start from #1'}
+            </button>
+          ` : ''}
+        </div>
+
+        <!-- 3. 多題工作紙列印 -->
+        <div class="rounded-xl border border-gray-200 bg-white p-2.5 space-y-2 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-gray-800">${isZh ? '🖨️ 多題工作紙列印' : '🖨️ Worksheet Print'} (${printQueue.length})</span>
+            ${printQueue.length > 0 ? `<button onclick="clearPrintQueue(); renderTeacherDrawer();" class="text-[11px] text-rose-600 hover:underline font-medium">${isZh ? '清空' : 'Clear'}</button>` : ''}
+          </div>
+          <div class="flex flex-col gap-1.5">
+            ${topic ? `
+              <button onclick="addCurrentToPrintQueue(); renderTeacherDrawer();" class="w-full py-1.5 px-2.5 rounded-lg border border-gray-300 bg-gray-50 hover:bg-gray-100 text-gray-800 text-[11px] font-semibold transition">
+                ${isZh ? '+ 將目前題目加入工作紙' : '+ Add Current to Worksheet'}
+              </button>
+            ` : ''}
+            <button onclick="openPrintModal(printQueue.length > 0 ? 'multi' : 'single')" class="w-full py-1.5 px-2.5 rounded-lg bg-[#7b2418] text-[#ffe17d] hover:bg-[#5a180f] text-[11px] font-semibold transition">
+              ${isZh ? `🖨️ 開啟工作紙列印中心 (${printQueue.length})` : `🖨️ Open Print Center (${printQueue.length})`}
+            </button>
+          </div>
+          <p class="text-[10px] text-gray-500 leading-snug">${isZh ? '支援分開列印「學生試題卷」及「教師紅色評分參考 (#D00000)」。' : 'Supports Student Sheet + Red Marking Key (#D00000).'}</p>
+        </div>
+
+        <!-- 4. 複製題目直達連結 -->
+        <div class="rounded-xl border border-gray-200 bg-white p-2.5 space-y-2 shadow-xs">
+          <span class="font-bold text-gray-800 block">${isZh ? '🔗 題目直達連結' : '🔗 Direct Question Link'}</span>
+          <button onclick="copyDirectQuestionLink()" ${topic ? '' : 'disabled'} class="w-full py-1.5 px-2.5 rounded-lg border text-[11px] font-semibold transition ${topic ? 'border-gray-300 bg-gray-50 hover:bg-gray-100 text-gray-800' : 'border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed'}">
+            ${topic ? (isZh ? '🔗 複製目前題目連結' : '🔗 Copy Direct Question Link') : (isZh ? '請先開啟一個課題' : 'Open a topic first')}
+          </button>
+        </div>
+      `;
+    }
+
+    function toggleProjectorHideSol() {
+      projectorHideSol = !projectorHideSol;
+      updateTeacherHeaderButtons();
+      renderPage();
+    }
+
+    function savePlaylistStorage() {
+      try { localStorage.setItem('math_hub_playlist', JSON.stringify(lessonPlaylist)); } catch (_) {}
+      updateTeacherHeaderButtons();
+    }
+
+    function buildCurrentPlaylistKey() {
+      const topic = getCurrentTopic();
+      if (!topic) return '';
+      if (topic.engine === 'dse-3d') {
+        const items = getDseGroupItems(topic.dseGroup);
+        const it = items[dseItemIdx] || items[0];
+        return `${topic.id}::dse::${it ? it.id : ''}`;
+      }
+      if (topic.proofs && topic.proofs.length > 1) {
+        return `${topic.id}::proof::${currentProofIndex}`;
+      }
+      return `${topic.id}::${currentVariant || 'all'}`;
+    }
+
+    function isCurrentInPlaylist() {
+      const k = buildCurrentPlaylistKey();
+      return !!k && lessonPlaylist.some(x => x.key === k);
+    }
+
+    function addCurrentToPlaylist() {
+      const topic = getCurrentTopic();
+      if (!topic) return;
+      const key = buildCurrentPlaylistKey();
+      if (lessonPlaylist.some(x => x.key === key)) {
+        openPlaylistModal();
+        return;
+      }
+      let titleZh = topic.title.zh, titleEn = topic.title.en;
+      let dseQId = null, proofIdx = null, variantId = currentVariant || 'all';
+      if (topic.engine === 'dse-3d') {
+        const items = getDseGroupItems(topic.dseGroup);
+        const it = items[dseItemIdx] || items[0];
+        if (it) {
+          dseQId = it.id;
+          titleZh = `${it.yearLabel} · ${it.title.zh}`;
+          titleEn = `${it.yearLabel} · ${it.title.en}`;
+        }
+      } else if (topic.proofs && topic.proofs.length > 1) {
+        proofIdx = currentProofIndex;
+        const p = topic.proofs[currentProofIndex];
+        if (p) {
+          titleZh = `${topic.title.zh}（${p.tabLabel.zh}）`;
+          titleEn = `${topic.title.en} (${p.tabLabel.en})`;
+        }
+      }
+      lessonPlaylist.push({ key, topicId: topic.id, dseQId, proofIdx, variantId, title: { zh: titleZh, en: titleEn }, level: topic.level });
+      playlistActiveIdx = lessonPlaylist.length - 1;
+      savePlaylistStorage();
+      showToast(UI_TEXT[currentLang].addedPlaylistMsg);
+      renderPage();
+    }
+
+    function playPlaylistItem(idx) {
+      const item = lessonPlaylist[idx];
+      if (!item) return;
+      playlistActiveIdx = idx;
+      closePlaylistModal();
+      openTopic(item.topicId, item.variantId || 'all');
+      if (item.dseQId) {
+        jumpToDseQuestion(item.dseQId);
+      } else if (typeof item.proofIdx === 'number') {
+        selectProofTab(item.proofIdx);
+      }
+    }
+
+    function stepPlaylist(dir) {
+      if (lessonPlaylist.length === 0) return;
+      const nextIdx = (playlistActiveIdx + dir + lessonPlaylist.length) % lessonPlaylist.length;
+      playPlaylistItem(nextIdx);
+    }
+
+    function movePlaylistItem(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= lessonPlaylist.length) return;
+      const tmp = lessonPlaylist[idx];
+      lessonPlaylist[idx] = lessonPlaylist[target];
+      lessonPlaylist[target] = tmp;
+      if (playlistActiveIdx === idx) playlistActiveIdx = target;
+      else if (playlistActiveIdx === target) playlistActiveIdx = idx;
+      savePlaylistStorage();
+      renderPlaylistModal();
+    }
+
+    function removePlaylistItem(idx) {
+      lessonPlaylist.splice(idx, 1);
+      if (playlistActiveIdx >= lessonPlaylist.length) playlistActiveIdx = lessonPlaylist.length - 1;
+      savePlaylistStorage();
+      renderPlaylistModal();
+      renderPage();
+    }
+
+    function clearPlaylist() {
+      lessonPlaylist = [];
+      playlistActiveIdx = -1;
+      savePlaylistStorage();
+      renderPlaylistModal();
+      renderPage();
+    }
+
+    function openPlaylistModal() {
+      document.getElementById('playlist-modal-title').textContent = currentLang === 'zh' ? '📋 課堂備課清單 (Lesson Playlist)' : '📋 Lesson Playlist';
+      renderPlaylistModal();
+      document.getElementById('playlist-modal').classList.remove('hidden');
+    }
+    function closePlaylistModal() { document.getElementById('playlist-modal')?.classList.add('hidden'); }
+
+    function renderPlaylistModal() {
+      const body = document.getElementById('playlist-modal-body');
+      if (!body) return;
+      const isZh = currentLang === 'zh';
+      if (lessonPlaylist.length === 0) {
+        body.innerHTML = `
+          <div class="py-8 text-center text-gray-500 space-y-2">
+            <p class="font-medium">${isZh ? '尚未加入任何備課項目。' : 'No topics pinned to your lesson playlist yet.'}</p>
+            <p class="text-xs text-gray-400">${isZh ? '進入任何單元或 DSE 題目後，按「+ 備課」即可串連今日課堂流程。' : 'Open any topic or DSE question and click "+ Playlist" to queue it for class.'}</p>
+          </div>
+        `;
+        return;
+      }
+      body.innerHTML = `
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-gray-200">
+          <span class="text-xs font-semibold text-gray-600">${isZh ? `共 ${lessonPlaylist.length} 個課堂項目` : `${lessonPlaylist.length} pinned items`}</span>
+          <div class="flex items-center gap-1.5">
+            <button onclick="playPlaylistItem(0)" class="px-2.5 py-1 rounded-md bg-[#7b2418] text-[#ffe17d] text-xs font-semibold hover:bg-[#5a180f]">▶ ${isZh ? '從第 1 項開始' : 'Start from #1'}</button>
+            <button onclick="clearPlaylist()" class="px-2 py-1 rounded-md border border-gray-300 text-gray-600 text-xs hover:bg-gray-100">${isZh ? '清空' : 'Clear'}</button>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          ${lessonPlaylist.map((item, idx) => `
+            <div class="flex items-center justify-between gap-2 p-2 rounded-lg border ${idx === playlistActiveIdx ? 'bg-[#fff9e2] border-[#7b2418]' : 'bg-white border-gray-200'}">
+              <button onclick="playPlaylistItem(${idx})" class="flex items-center gap-2 text-left min-w-0 flex-1">
+                <span class="w-5 h-5 rounded-full bg-[#7b2418] text-[#ffe17d] text-[11px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                <div class="min-w-0">
+                  <div class="font-semibold text-gray-800 truncate">${item.title[currentLang]}</div>
+                  <div class="text-[10px] text-gray-500">${item.level}</div>
+                </div>
+              </button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="movePlaylistItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-0.5 rounded border border-gray-200 text-[10px] disabled:opacity-30">▲</button>
+                <button onclick="movePlaylistItem(${idx}, 1)" ${idx === lessonPlaylist.length - 1 ? 'disabled' : ''} class="px-1.5 py-0.5 rounded border border-gray-200 text-[10px] disabled:opacity-30">▼</button>
+                <button onclick="removePlaylistItem(${idx})" class="px-1.5 py-0.5 rounded border border-red-200 text-red-600 text-[10px] hover:bg-red-50">✕</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function copyDirectQuestionLink() {
+      const topic = getCurrentTopic();
+      if (!topic) return;
+      try {
+        const url = new URL(window.location.href);
+        url.search = '';
+        url.searchParams.set('topic', topic.id);
+        url.searchParams.set('lang', currentLang);
+        if (topic.engine === 'dse-3d') {
+          const items = getDseGroupItems(topic.dseGroup);
+          const it = items[dseItemIdx] || items[0];
+          if (it) url.searchParams.set('q', it.id);
+        } else if (topic.proofs && topic.proofs.length > 1) {
+          url.searchParams.set('proof', String(currentProofIndex));
+        } else if (currentVariant && currentVariant !== 'all') {
+          url.searchParams.set('variant', currentVariant);
+        }
+        const finalUrl = url.toString();
+        const fallbackCopy = () => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = finalUrl;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (_) {}
+          showToast(UI_TEXT[currentLang].linkCopiedMsg);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(finalUrl).then(() => showToast(UI_TEXT[currentLang].linkCopiedMsg)).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      } catch (_) {}
+    }
+
+    function captureCurrentPrintItem() {
+      const topic = getCurrentTopic();
+      if (!topic) return null;
+      const t = UI_TEXT[currentLang];
+      const svgEl = document.getElementById('diagram-svg-box');
+      const svgHTML = svgEl ? svgEl.innerHTML : '';
+
+      if (topic.engine === 'dse-3d') {
+        const items = getDseGroupItems(topic.dseGroup);
+        const item = items[dseItemIdx] || items[0];
+        if (!item) return null;
+        const arr = Array.isArray(item.solution[currentLang]) ? item.solution[currentLang] : [String(item.solution[currentLang] || '')];
+        return {
+          title: `${item.yearLabel} · ${item.title[currentLang]}`,
+          level: item.yearLabel.includes('P2') ? 'MC' : `${item.marks} ${t.dseMarksUnit}`,
+          questionHTML: renderDseQuestionHTML(item),
+          targetHTML: '',
+          svgHTML,
+          steps: arr.map(line => ({ statement: line, reason: '' }))
+        };
+      }
+
+      if (currentProblem && (topic.engine === '3d-gen' || topic.engine === 'trig-gen' || topic.engine === 'centres-gen' || topic.engine === 'circle-gen')) {
+        return {
+          title: topic.title[currentLang],
+          level: topic.level,
+          questionHTML: `<strong>${t.problemLabel}</strong>${formatDSEMath(currentProblem.questionText[currentLang])}`,
+          targetHTML: `<strong>${t.findLabel}</strong>${formatDSEMath(currentProblem.targetText[currentLang])}`,
+          svgHTML,
+          steps: currentProblem.steps.map(s => ({ statement: s.statement[currentLang], reason: t.formatReason(s.reason[currentLang]) }))
+        };
+      }
+
+      if (topic.proofs && topic.proofs[currentProofIndex]) {
+        const proof = topic.proofs[currentProofIndex];
+        return {
+          title: `${topic.title[currentLang]} — ${proof.tabLabel[currentLang]}`,
+          level: topic.level,
+          questionHTML: `<strong>${t.givenLabel}</strong>${formatDSEMath(proof.given[currentLang])}`,
+          targetHTML: `<strong>${t.toProveLabel}</strong>${formatDSEMath(proof.toProve[currentLang])}`,
+          svgHTML,
+          steps: proof.steps.map(s => ({ statement: s.statement[currentLang], reason: t.formatReason(s.reason[currentLang]) }))
+        };
+      }
+
+      if (topic.engine === 'poly-angles') {
+        return {
+          title: topic.title[currentLang],
+          level: topic.level,
+          questionHTML: document.getElementById('poly-angles-panel')?.innerHTML || '',
+          targetHTML: '',
+          svgHTML,
+          steps: []
+        };
+      }
+      return null;
+    }
+
+    function addCurrentToPrintQueue() {
+      const snap = captureCurrentPrintItem();
+      if (!snap) return;
+      printQueue.push(snap);
+      const cntEl = document.getElementById('print-queue-cnt');
+      if (cntEl) cntEl.textContent = String(printQueue.length);
+      showToast(`${UI_TEXT[currentLang].addedPrintMsg} (${printQueue.length})`);
+      updateTeacherHeaderButtons();
+    }
+
+    function removePrintQueueItem(idx) {
+      printQueue.splice(idx, 1);
+      const cntEl = document.getElementById('print-queue-cnt');
+      if (cntEl) cntEl.textContent = String(printQueue.length);
+      renderPrintCardBody();
+      updateTeacherHeaderButtons();
+    }
+
+    function clearPrintQueue() {
+      printQueue = [];
+      const cntEl = document.getElementById('print-queue-cnt');
+      if (cntEl) cntEl.textContent = '0';
+      renderPrintCardBody();
+    }
+
+    function setPrintMode(mode) {
+      printModalMode = mode === 'multi' ? 'multi' : 'single';
+      renderPrintCardBody();
+    }
+
+    // 可列印題目卡與多題工作紙 Modal
+    function openPrintModal(forceMode) {
+      if (forceMode === 'single' || forceMode === 'multi') printModalMode = forceMode;
+      const isZh = currentLang === 'zh';
+      document.getElementById('print-modal-title').textContent = isZh ? '工作紙列印中心' : 'Worksheet Print Builder';
+      document.getElementById('print-student-lbl').textContent = isZh ? '學生試題卷' : 'Student Sheet';
+      document.getElementById('print-sol-lbl').textContent = isZh ? '教師紅色評分參考' : 'Red Marking Key';
+      const cntEl = document.getElementById('print-queue-cnt');
+      if (cntEl) cntEl.textContent = String(printQueue.length);
       renderPrintCardBody();
       document.getElementById('print-modal').classList.remove('hidden');
     }
     function closePrintModal() { document.getElementById('print-modal').classList.add('hidden'); }
+
     function renderPrintCardBody() {
-      const topic = getCurrentTopic();
-      if (!topic || !currentProblem) return;
-      const showSol = document.getElementById('print-show-sol')?.checked;
-      const t = UI_TEXT[currentLang];
-      const svgEl = document.getElementById('diagram-svg-box');
-      const svgHTML = svgEl ? svgEl.innerHTML : '';
-      document.getElementById('print-modal-body').innerHTML = `
-        <div class="border-b-2 border-[#7b2418] pb-2 mb-3 flex items-center justify-between">
-          <h3 class="text-base font-bold text-[#7b2418]">${topic.title[currentLang]}</h3>
-          <span class="text-xs font-semibold text-gray-500">${topic.level}</span>
-        </div>
-        <p class="mb-1.5"><strong>${t.problemLabel}</strong>${formatDSEMath(currentProblem.questionText[currentLang])}</p>
-        <p class="mb-3 font-semibold"><strong>${t.findLabel}</strong>${formatDSEMath(currentProblem.targetText[currentLang])}</p>
-        <div class="w-60 h-56 mx-auto my-3 border border-gray-200 rounded-lg p-1.5 flex items-center justify-center">${svgHTML}</div>
-        ${showSol ? `
-          <div class="mt-4 pt-3 border-t border-gray-200 space-y-1.5 text-xs">
-            <div class="font-bold text-[#7b2418] mb-1">${currentLang === 'zh' ? '參考步驟 / Marking Scheme' : 'Suggested Solution'}</div>
-            ${currentProblem.steps.map((s, i) => `<div><strong>${i+1}.</strong> ${formatDSEMath(s.statement[currentLang])} <span class="text-[#7b2418]">${t.formatReason(s.reason[currentLang])}</span></div>`).join('')}
+      const isZh = currentLang === 'zh';
+      const tabSingle = document.getElementById('print-tab-single');
+      const tabMulti = document.getElementById('print-tab-multi');
+      if (tabSingle && tabMulti) {
+        tabSingle.className = `px-2 py-0.5 rounded font-semibold ${printModalMode === 'single' ? 'bg-[#7b2418] text-[#ffe17d]' : 'text-gray-300 hover:text-white'}`;
+        tabMulti.className = `px-2 py-0.5 rounded font-semibold ${printModalMode === 'multi' ? 'bg-[#7b2418] text-[#ffe17d]' : 'text-gray-300 hover:text-white'}`;
+      }
+      const showStudent = document.getElementById('print-show-student')?.checked ?? true;
+      const showSol = document.getElementById('print-show-sol')?.checked ?? false;
+
+      let itemsToPrint = [];
+      if (printModalMode === 'multi') {
+        itemsToPrint = printQueue.slice();
+      } else {
+        const snap = captureCurrentPrintItem();
+        if (snap) itemsToPrint = [snap];
+      }
+
+      const body = document.getElementById('print-modal-body');
+      if (!body) return;
+
+      if (itemsToPrint.length === 0) {
+        body.innerHTML = `
+          <div class="py-10 text-center text-gray-500 space-y-2">
+            <p class="font-semibold">${isZh ? '多題工作紙籃目前為空' : 'Your multi-question worksheet queue is empty.'}</p>
+            <p class="text-xs text-gray-400">${isZh ? '在任何題目按「+ 工作紙」即可收集多條題目一併列印學生卷及教師紅色評分標準。' : 'Click "+ Worksheet" on any question to collect items here.'}</p>
           </div>
-        ` : `
-          <div class="mt-4 pt-3 border-t border-dashed border-gray-300 h-32 text-xs text-gray-400">${currentLang === 'zh' ? '作答區 / Working Space' : 'Working Space'}</div>
-        `}
-      `;
+        `;
+        return;
+      }
+
+      const studentHTML = showStudent ? `
+        <div class="space-y-4">
+          <div class="border-b-2 border-[#7b2418] pb-2 flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-[#7b2418]">${isZh ? '數學科互動練習工作紙' : 'Mathematics Practice Worksheet'}</h3>
+              <div class="text-xs text-gray-500">${isZh ? '姓名：_______________　班別：________　學號：______' : 'Name: _______________   Class: ________   No.: ______'}</div>
+            </div>
+            <span class="text-xs font-semibold text-gray-500">${itemsToPrint.length} ${isZh ? '題' : 'Q(s)'}</span>
+          </div>
+          ${itemsToPrint.map((it, idx) => `
+            <div class="border border-gray-200 rounded-xl p-3.5 space-y-2 break-inside-avoid">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-bold text-sm text-[#7b2418]">${idx + 1}. ${it.title}</div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-semibold text-gray-500">${it.level}</span>
+                  ${printModalMode === 'multi' ? `<button onclick="removePrintQueueItem(${idx})" class="no-print px-1.5 py-0.5 rounded border border-red-200 text-red-600 text-[10px]">✕</button>` : ''}
+                </div>
+              </div>
+              <div class="text-xs sm:text-sm leading-relaxed">${it.questionHTML}</div>
+              ${it.targetHTML ? `<div class="text-xs sm:text-sm font-semibold">${it.targetHTML}</div>` : ''}
+              ${it.svgHTML ? `<div class="w-56 h-48 mx-auto my-2 border border-gray-200 rounded-lg p-1 flex items-center justify-center">${it.svgHTML}</div>` : ''}
+              <div class="pt-2 border-t border-dashed border-gray-300 h-24 text-[11px] text-gray-400">${isZh ? '作答區 / Working Space' : 'Working Space'}</div>
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+
+      const keyHTML = showSol ? `
+        <div class="${showStudent ? 'print-page-break mt-6 pt-4 border-t-2 border-[#D00000]' : ''} space-y-3" style="color:#D00000;">
+          <div class="border-b-2 border-[#D00000] pb-1.5 flex items-center justify-between">
+            <h3 class="text-base font-bold" style="color:#D00000;">${isZh ? '教師評分參考 (Marking Scheme)' : 'Teacher Marking Scheme'}</h3>
+            <span class="text-xs font-bold" style="color:#D00000;">CONFIDENTIAL</span>
+          </div>
+          ${itemsToPrint.map((it, idx) => `
+            <div class="border border-red-200 rounded-xl p-3 space-y-1.5 break-inside-avoid" style="color:#D00000;">
+              <div class="font-bold text-sm">${idx + 1}. ${it.title} <span class="text-xs font-normal">(${it.level})</span></div>
+              ${it.steps && it.steps.length > 0 ? it.steps.map((s, si) => `
+                <div class="text-xs leading-relaxed">
+                  <strong>${si + 1}.</strong> ${formatDSEMath(s.statement)} ${s.reason ? `<span>${s.reason}</span>` : ''}
+                </div>
+              `).join('') : `<div class="text-xs italic">${isZh ? '（此項為互動探索圖形，請參考課堂圖解。）' : '(Interactive visual exploration item.)'}</div>`}
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+
+      const multiToolbar = printModalMode === 'multi' ? `
+        <div class="no-print mb-3 flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs">
+          <span class="font-semibold text-slate-700">${isZh ? `已收集 ${printQueue.length} 條題目` : `${printQueue.length} questions queued`}</span>
+          <button onclick="clearPrintQueue()" class="px-2 py-0.5 rounded border border-red-200 text-red-600 hover:bg-red-50 font-medium">${isZh ? '清空工作紙籃' : 'Clear Queue'}</button>
+        </div>
+      ` : '';
+
+      body.innerHTML = multiToolbar + studentHTML + keyHTML;
+      applySiteWideDseMath(body);
     }
     let currentTopicId = null;
     let currentProofIndex = 0;
@@ -10050,6 +10645,7 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
     }
 
     function renderPage() {
+      setTimeout(() => { if (typeof teacherDrawerOpen !== 'undefined' && teacherDrawerOpen) renderTeacherDrawer(); }, 0);
       const container = document.getElementById('app-content');
       const t = UI_TEXT[currentLang];
 
@@ -10177,7 +10773,7 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
                 `}
               </div>
               ${isPhone ? renderPhoneTabBar(t) : `
-                <div class="flex flex-wrap gap-1 shrink-0">
+                <div class="flex flex-wrap items-center gap-1 shrink-0">
                   ${polyTopicsList.map(tp => `
                     <button onclick="openTopic('${tp.id}')" class="px-2 py-1 rounded-md text-[11px] font-medium transition border ${tp.id === topic.id ? 'bg-indigo-700 text-white border-indigo-700 shadow-sm' : 'bg-white text-indigo-800 border-indigo-200 hover:bg-indigo-50'}">
                       ${tp.title[currentLang]}
@@ -10428,7 +11024,12 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
                       </div>
                     </div>
 
-                    <div id="dse-sol-box" class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">${renderDseSolutionHTML(item)}</div>
+                    ${projectorHideSol ? `
+                      <div class="rounded-xl border-2 border-dashed border-amber-300 bg-amber-50/70 p-5 text-center space-y-2">
+                        <div class="text-xs font-semibold text-amber-900">${t.projectorBanner}</div>
+                        <button onclick="toggleProjectorHideSol()" class="px-3 py-1.5 rounded-lg bg-[#7b2418] text-[#ffe17d] text-xs font-bold shadow-sm hover:bg-[#5a180f]">👁 ${t.showSolBtn}</button>
+                      </div>
+                    ` : `<div id="dse-sol-box" class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">${renderDseSolutionHTML(item)}</div>`}
                   ` : ''}
                 </div>
               </div>
@@ -10468,7 +11069,7 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
                 `}
               </div>
               ${isPhone ? renderPhoneTabBar(t) : `
-                <div class="flex flex-wrap gap-1 shrink-0">
+                <div class="flex flex-wrap items-center gap-1 shrink-0">
                   ${csTopicsList.map(tp => `
                     <button onclick="openTopic('${tp.id}')" class="px-2.5 py-1 rounded-md text-xs font-medium transition border ${tp.id === topic.id ? 'bg-sky-700 text-white border-sky-700 shadow-sm' : 'bg-white text-sky-800 border-sky-200 hover:bg-sky-50'}">
                       ${tp.title[currentLang].replace('的截面', '').replace('Cross-Sections of a ', '').replace('（圓錐曲線）', '')}
@@ -10680,10 +11281,7 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
                   <span>${t.customizeBtn}</span>
                 </button>
-                <button onclick="openPrintModal()" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 text-xs font-medium shrink-0 transition" title="${t.printBtn}">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                  <span class="hidden sm:inline">${t.printBtn}</span>
-                </button>
+
               </div>
             ` : (topic.proofs.length > 1 ? `
               <div class="${isPhone ? 'flex flex-nowrap overflow-x-auto no-scrollbar gap-1' : 'flex flex-wrap gap-1'} shrink-0">
@@ -10894,6 +11492,12 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
 
                 ${panelMode === 'steps' ? `
                   <div id="steps-list-container" class="flex-grow overflow-y-auto steps-scroll px-3 sm:px-4">
+                    ${projectorHideSol ? `
+                      <div class="my-4 rounded-xl border-2 border-dashed border-amber-300 bg-amber-50/70 p-5 text-center space-y-2">
+                        <div class="text-xs font-semibold text-amber-900">${t.projectorBanner}</div>
+                        <button onclick="toggleProjectorHideSol()" class="px-3 py-1.5 rounded-lg bg-[#7b2418] text-[#ffe17d] text-xs font-bold shadow-sm hover:bg-[#5a180f]">👁 ${t.showSolBtn}</button>
+                      </div>
+                    ` : `
                     <div class="border-x border-b border-gray-200 rounded-b-lg divide-y divide-gray-100">
                       ${currentStep === 0 ? `
                         <div class="py-8 sm:py-12 px-4 text-center text-xs sm:text-sm text-gray-400">${t.emptyStepPrompt}</div>
@@ -10904,6 +11508,7 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
                         </div>
                       `).join('')}
                     </div>
+                    `}
                   </div>
 
                   <div class="px-3 sm:px-4 ${viewMode === 'ipad' || viewMode === 'phone' ? 'py-2.5' : 'py-2'} bg-gray-50/90 border-t border-gray-200 flex flex-wrap items-center justify-between gap-1.5 shrink-0">
@@ -11060,8 +11665,25 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
       }
     });
 
-    // 啟動平台
+    // 啟動平台（支援直達連結參數 ?topic=...&lang=...&q=...&proof=...&variant=...）
+    (function initFromURL() {
+      try {
+        const sp = new URLSearchParams(window.location.search || '');
+        const uLang = sp.get('lang');
+        if (uLang === 'zh' || uLang === 'en') currentLang = uLang;
+        const uTopic = sp.get('topic');
+        const uQ = sp.get('q');
+        const uProof = sp.get('proof');
+        const uVariant = sp.get('variant');
+        if (uTopic && TOPICS.some(tp => tp.id === uTopic)) {
+          openTopic(uTopic, uVariant || 'all');
+          if (uQ) jumpToDseQuestion(uQ);
+          else if (uProof !== null && !isNaN(parseInt(uProof, 10))) selectProofTab(parseInt(uProof, 10));
+        }
+      } catch (_) {}
+    })();
     updateModeButtons();
+    updateTeacherHeaderButtons();
     renderNav();
     renderPage();
   </script>
