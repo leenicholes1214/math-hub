@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>HKDSE 3D 試題繪圖工具箱 | 3D Figure Builder</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --kws-maroon: #7B2418;
+      --kws-maroon-dark: #5A180F;
+      --kws-gold: #FFE17D;
+      --kws-paper: #FAF7F5;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--kws-paper);
+      color: #1f1918;
+      -webkit-tap-highlight-color: transparent;
+      overflow: hidden;
+    }
+    .math-serif {
+      font-family: 'Times New Roman', Times, Georgia, serif;
+    }
+    .canvas-stage {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    .thin-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .tool-btn-active {
+      background-color: #7B2418 !important;
+      color: #FFE17D !important;
+      border-color: #5A180F !important;
+      box-shadow: 0 2px 6px rgba(123, 36, 24, 0.25);
+    }
+    .vertex-hit {
+      cursor: pointer;
+      transition: r 0.12s ease;
+    }
+    .vertex-hit:hover {
+      fill: rgba(123, 36, 24, 0.22);
+      stroke: #7B2418;
+      stroke-width: 2;
+    }
+    .toast-enter {
+      animation: toastPop 0.22s ease-out forwards;
+    }
+    @keyframes toastPop {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body class="h-[100dvh] flex flex-col overflow-hidden bg-[#faf7f5]">
+
+  <!-- ==================== TOP HEADER BAR ==================== -->
+  <header class="bg-[#5A180F] text-white border-b-2 border-[#FFE17D]/60 px-2.5 sm:px-4 py-1.5 flex items-center justify-between gap-2 shrink-0 z-30 shadow-sm">
+    <div class="flex items-center gap-2 min-w-0">
+      <button onclick="toggleLeftPanel()" class="lg:hidden px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-[#FFE17D] text-xs font-bold shrink-0" title="Toggle Toolbox">☰</button>
+      <div class="w-7 h-7 rounded-lg bg-[#FFE17D] text-[#5A180F] flex items-center justify-center font-extrabold text-xs shrink-0 shadow-sm math-serif">3D</div>
+      <div class="min-w-0">
+        <h1 id="hdr-title" class="text-xs sm:text-sm font-bold tracking-wide text-[#FFE17D] truncate">HKDSE 3D 試題繪圖工具箱</h1>
+        <p id="hdr-sub" class="text-[10px] text-amber-100/80 hidden sm:block truncate">中華基督教會桂華山中學 • 正交投影 3D 立體圖形與試卷標註工作區</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <button onclick="undo()" id="btn-undo" disabled class="px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 disabled:opacity-35 text-xs font-semibold transition" title="Undo (Ctrl+Z)">↶</button>
+      <button onclick="redo()" id="btn-redo" disabled class="px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 disabled:opacity-35 text-xs font-semibold transition" title="Redo (Ctrl+Y)">↷</button>
+      <div class="w-px h-4 bg-white/20 mx-0.5 hidden sm:block"></div>
+      <button onclick="setExamViewNow()" id="btn-set-exam" class="hidden md:inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-amber-100 text-xs font-medium transition">📌 <span data-i18n="setExamView">設為原圖</span></button>
+      <button onclick="resetToExamView()" id="btn-exam-view" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#FFE17D] hover:bg-amber-300 text-[#5A180F] text-xs font-bold transition shadow-sm">🎯 <span data-i18n="examView">試題原圖</span></button>
+      <button onclick="openExportModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-sm">⬇ <span data-i18n="exportBtn">匯出</span></button>
+      <button onclick="toggleLang()" id="btn-lang" class="px-2 py-1 rounded-md bg-white/15 hover:bg-white/25 text-[#FFE17D] text-xs font-bold transition">EN</button>
+      <button onclick="toggleRightPanel()" class="lg:hidden px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-[#FFE17D] text-xs font-bold shrink-0" title="Toggle Inspector">⚙</button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN 3-PANE WORKSPACE ==================== -->
+  <div class="flex-1 min-h-0 flex relative overflow-hidden">
+
+    <!-- LEFT PANEL: TOOLBOX (Solids + Constructions) -->
+    <aside id="left-panel" class="w-72 bg-white border-r border-stone-200 flex flex-col shrink-0 z-20 transition-transform duration-200 absolute lg:static inset-y-0 left-0 -translate-x-full lg:translate-x-0 shadow-xl lg:shadow-none">
+      <!-- Left Tabs -->
+      <div class="grid grid-cols-2 p-1.5 bg-stone-100 border-b border-stone-200 gap-1 shrink-0">
+        <button onclick="setLeftTab('solids')" id="ltab-solids" class="py-1.5 rounded-lg text-xs font-bold transition bg-[#7B2418] text-[#FFE17D] shadow-sm" data-i18n="tabSolids">立體範本</button>
+        <button onclick="setLeftTab('tools')" id="ltab-tools" class="py-1.5 rounded-lg text-xs font-bold transition text-stone-600 hover:bg-white" data-i18n="tabTools">作圖工具箱</button>
+      </div>
+
+      <!-- TAB 1: SOLIDS -->
+      <div id="left-solids-pane" class="flex-1 overflow-y-auto thin-scroll p-2.5 space-y-3">
+        <div>
+          <div class="text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1.5" data-i18n="chooseSolid">選擇 HKDSE 常見立體</div>
+          <div id="solid-preset-grid" class="grid grid-cols-2 gap-1.5"></div>
+        </div>
+
+        <!-- Dynamic Parameters for Current Solid -->
+        <div id="solid-params-box" class="bg-[#faf7f5] border border-stone-200 rounded-xl p-2.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#7B2418]" data-i18n="solidParams">尺寸與角度參數</span>
+            <span id="solid-type-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">Cuboid</span>
+          </div>
+          <div id="solid-sliders" class="space-y-2"></div>
+          <button onclick="applySolidPreset(state.solidType, true)" class="w-full py-1.5 rounded-lg bg-[#7B2418] hover:bg-[#5A180F] text-[#FFE17D] text-xs font-bold transition shadow-sm" data-i18n="rebuildSolid">套用並重設模型</button>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5 space-y-2">
+          <div class="text-[11px] font-bold text-stone-500 uppercase tracking-wider" data-i18n="quickActions">快捷操作</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="addCustomPointPrompt()" class="px-2 py-1.5 rounded-lg bg-white border border-stone-300 hover:bg-amber-50 text-xs font-semibold text-stone-700 transition" data-i18n="addPointBtn">＋ 自訂座標點</button>
+            <button onclick="clearAuxOnly()" class="px-2 py-1.5 rounded-lg bg-white border border-stone-300 hover:bg-rose-50 text-xs font-semibold text-rose-700 transition" data-i18n="clearAuxBtn">清除輔助線</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: CONSTRUCTION TOOLBOX -->
+      <div id="left-tools-pane" class="hidden flex-1 overflow-y-auto thin-scroll p-2.5 space-y-3">
+        <div>
+          <div class="text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1.5" data-i18n="interactTools">互動點擊作圖工具</div>
+          <div id="tool-btn-grid" class="grid grid-cols-2 gap-1.5"></div>
+        </div>
+
+        <!-- Active Tool Options -->
+        <div id="tool-options-box" class="bg-[#faf7f5] border border-stone-200 rounded-xl p-2.5 space-y-2">
+          <div class="text-xs font-bold text-[#7B2418]" data-i18n="toolSettings">工具選項</div>
+          <div id="tool-options-body" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Custom 3D Point Form -->
+        <div class="bg-white border border-stone-200 rounded-xl p-2.5 space-y-2">
+          <div class="text-xs font-bold text-stone-700" data-i18n="customPointTitle">精確 3D 座標加點 (x, y, z)</div>
+          <div class="grid grid-cols-4 gap-1">
+            <input id="cp-label" type="text" placeholder="P" maxlength="4" class="px-1.5 py-1 rounded border border-stone-300 text-xs text-center font-bold math-serif focus:outline-none focus:border-[#7B2418]">
+            <input id="cp-x" type="number" step="0.5" value="0" placeholder="x" class="px-1.5 py-1 rounded border border-stone-300 text-xs text-center focus:outline-none focus:border-[#7B2418]">
+            <input id="cp-y" type="number" step="0.5" value="2" placeholder="y" class="px-1.5 py-1 rounded border border-stone-300 text-xs text-center focus:outline-none focus:border-[#7B2418]">
+            <input id="cp-z" type="number" step="0.5" value="0" placeholder="z" class="px-1.5 py-1 rounded border border-stone-300 text-xs text-center focus:outline-none focus:border-[#7B2418]">
+          </div>
+          <button onclick="addCustomPointFromForm()" class="w-full py-1.5 rounded-lg bg-stone-800 hover:bg-stone-900 text-white text-xs font-semibold transition" data-i18n="addPointConfirm">加入頂點</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER STAGE: 360° ORTHOGRAPHIC 3D CANVAS -->
+    <main class="flex-1 min-w-0 flex flex-col relative bg-[#faf7f5]">
+      <!-- Active Tool Instruction Banner -->
+      <div id="tool-banner" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-20 bg-[#5A180F]/95 text-[#FFE17D] px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-2 text-xs font-semibold max-w-[92%]">
+        <span id="tool-banner-text" class="truncate"></span>
+        <button id="tool-banner-finish" onclick="finishMultiPointTool()" class="hidden px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[11px] font-bold hover:bg-emerald-400">完成</button>
+        <button onclick="setActiveTool('select')" class="px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px]">✕</button>
+      </div>
+
+      <!-- Fold Slider Overlay (only when solidType === 'folding') -->
+      <div id="fold-floating-bar" class="hidden absolute top-2.5 right-3 z-10 bg-amber-50/95 backdrop-blur border border-amber-300 rounded-xl px-3 py-1.5 shadow-sm flex items-center gap-2 text-xs">
+        <span class="font-bold text-amber-900" data-i18n="foldLbl">摺疊角</span>
+        <button onclick="toggleFoldAnim()" id="btn-fold-play" class="px-2 py-0.5 rounded bg-amber-600 text-white font-bold text-[11px] hover:bg-amber-700">▶</button>
+        <input id="fold-live-slider" type="range" min="15" max="180" step="1" value="80" oninput="onLiveFoldChange(this.value)" class="w-24 sm:w-32 accent-amber-600 cursor-pointer">
+        <span id="fold-live-val" class="font-bold text-amber-900 w-9 text-right math-serif">80°</span>
+      </div>
+
+      <!-- Live Measure Pill (top-left) -->
+      <div id="measure-pill" class="absolute top-2.5 left-3 z-10 bg-white/90 backdrop-blur border border-stone-200 rounded-lg px-2.5 py-1 text-[11px] text-stone-600 shadow-sm pointer-events-none">
+        <span id="measure-pill-text">拖曳旋轉 360° • Shift+拖曳平移 • 滾輪縮放</span>
+      </div>
+
+      <!-- SVG 3D Stage -->
+      <div id="canvas-wrap" class="canvas-stage flex-1 min-h-0 flex items-center justify-center p-2 sm:p-4 overflow-hidden cursor-grab active:cursor-grabbing">
+        <svg id="scene-svg" viewBox="0 0 800 600" class="w-full h-full max-w-[920px] max-h-[690px] bg-white rounded-2xl border border-stone-200 shadow-inner" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <!-- Bottom Quick View & Display Controls -->
+      <div class="px-2.5 py-2 bg-white border-t border-stone-200 flex flex-wrap items-center justify-between gap-1.5 shrink-0 z-10">
+        <!-- Camera Presets -->
+        <div class="flex items-center gap-1 flex-wrap">
+          <button onclick="setCamPreset('iso')" class="px-2 py-1 rounded-md bg-stone-100 hover:bg-amber-50 border border-stone-200 text-[11px] font-bold text-[#7B2418]" data-i18n="camIso">等角 Iso</button>
+          <button onclick="setCamPreset('front')" class="px-2 py-1 rounded-md bg-stone-100 hover:bg-sky-50 border border-stone-200 text-[11px] font-semibold text-sky-800" data-i18n="camFront">正視</button>
+          <button onclick="setCamPreset('top')" class="px-2 py-1 rounded-md bg-stone-100 hover:bg-teal-50 border border-stone-200 text-[11px] font-semibold text-teal-800" data-i18n="camTop">俯視</button>
+          <button onclick="setCamPreset('side')" class="px-2 py-1 rounded-md bg-stone-100 hover:bg-indigo-50 border border-stone-200 text-[11px] font-semibold text-indigo-800" data-i18n="camSide">側視</button>
+          <div class="flex items-center border border-stone-200 rounded-md overflow-hidden ml-0.5">
+            <button onclick="adjustZoom(-0.14)" class="px-2 py-1 bg-white hover:bg-stone-100 text-xs font-bold text-stone-700" title="Zoom Out">−</button>
+            <span id="zoom-readout" class="px-1.5 text-[11px] font-semibold text-stone-500 bg-stone-50 math-serif">100%</span>
+            <button onclick="adjustZoom(0.14)" class="px-2 py-1 bg-white hover:bg-stone-100 text-xs font-bold text-stone-700" title="Zoom In">+</button>
+          </div>
+          <button onclick="togglePanMode()" id="btn-pan-mode" class="px-2 py-1 rounded-md border border-stone-200 bg-white text-[11px] font-semibold text-stone-700 hover:bg-stone-100" data-i18n="panBtn">✋ 平移</button>
+        </div>
+
+        <!-- Display Toggles -->
+        <div class="flex items-center gap-1 flex-wrap">
+          <button onclick="toggleOpt('autoHidden')" id="opt-autoHidden" class="px-2 py-1 rounded-md border text-[11px] font-semibold transition" data-i18n="optHidden">動態虛線</button>
+          <button onclick="toggleOpt('showVertices')" id="opt-showVertices" class="px-2 py-1 rounded-md border text-[11px] font-semibold transition" data-i18n="optLabels">頂點字母</button>
+          <button onclick="toggleOpt('showDims')" id="opt-showDims" class="px-2 py-1 rounded-md border text-[11px] font-semibold transition" data-i18n="optDims">尺寸標註</button>
+          <button onclick="toggleOpt('showAxes')" id="opt-showAxes" class="px-2 py-1 rounded-md border text-[11px] font-semibold transition" data-i18n="optAxes">坐標軸</button>
+          <button onclick="toggleOpt('wireframe')" id="opt-wireframe" class="px-2 py-1 rounded-md border text-[11px] font-semibold transition" data-i18n="optWire">線框</button>
+          <button onclick="toggleOpt('bwMode')" id="opt-bwMode" class="px-2 py-1 rounded-md border text-[11px] font-bold transition" data-i18n="optBW">黑白試卷</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT PANEL: OBJECTS & PROPERTIES INSPECTOR -->
+    <aside id="right-panel" class="w-72 bg-white border-l border-stone-200 flex flex-col shrink-0 z-20 transition-transform duration-200 absolute lg:static inset-y-0 right-0 translate-x-full lg:translate-x-0 shadow-xl lg:shadow-none">
+      <div class="px-3 py-2 bg-stone-100 border-b border-stone-200 flex items-center justify-between shrink-0">
+        <span class="text-xs font-bold text-stone-700" data-i18n="inspectorTitle">圖形物件與屬性</span>
+        <span id="obj-count-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-stone-200 text-stone-600">0</span>
+      </div>
+
+      <!-- Inspector Sub-tabs -->
+      <div class="grid grid-cols-4 px-2 py-1.5 gap-1 border-b border-stone-200 bg-stone-50 shrink-0 text-[11px]">
+        <button onclick="setInspTab('vertices')" id="itab-vertices" class="py-1 rounded font-bold bg-[#7B2418] text-[#FFE17D]" data-i18n="itabV">頂點</button>
+        <button onclick="setInspTab('segments')" id="itab-segments" class="py-1 rounded font-semibold text-stone-600 hover:bg-white" data-i18n="itabE">線段</button>
+        <button onclick="setInspTab('faces')" id="itab-faces" class="py-1 rounded font-semibold text-stone-600 hover:bg-white" data-i18n="itabF">著色面</button>
+        <button onclick="setInspTab('marks')" id="itab-marks" class="py-1 rounded font-semibold text-stone-600 hover:bg-white" data-i18n="itabM">記號</button>
+      </div>
+
+      <!-- Inspector List -->
+      <div id="inspector-list" class="flex-1 overflow-y-auto thin-scroll p-2 space-y-1.5 text-xs"></div>
+
+      <!-- Bottom Quick Measurement Calculator -->
+      <div class="p-2.5 bg-[#faf7f5] border-t border-stone-200 shrink-0 space-y-1.5">
+        <div class="text-[11px] font-bold text-[#7B2418]" data-i18n="quickMeasure">即時精確量度（單位）</div>
+        <div class="flex items-center gap-1">
+          <select id="meas-a" onchange="updateQuickMeasure()" class="flex-1 px-1.5 py-1 rounded border border-stone-300 bg-white text-xs font-bold math-serif"></select>
+          <select id="meas-b" onchange="updateQuickMeasure()" class="flex-1 px-1.5 py-1 rounded border border-stone-300 bg-white text-xs font-bold math-serif"></select>
+          <select id="meas-c" onchange="updateQuickMeasure()" class="flex-1 px-1.5 py-1 rounded border border-stone-300 bg-white text-xs font-bold math-serif"></select>
+        </div>
+        <div id="meas-result" class="text-[11px] text-stone-700 bg-white border border-stone-200 rounded-lg px-2 py-1.5 math-serif leading-snug"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== EXPORT & SAVE/LOAD MODAL ==================== -->
+  <div id="export-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl border border-stone-200 w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden">
+      <div class="bg-[#5A180F] text-white px-4 py-3 flex items-center justify-between shrink-0">
+        <div class="font-bold text-sm text-[#FFE17D]" data-i18n="exportModalTitle">匯出圖形、儲存專案與 DSE_3D_BANK 程式碼</div>
+        <button onclick="closeExportModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-sm">✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto thin-scroll space-y-4 text-xs">
+        <!-- 1. Image & Vector Export -->
+        <div class="space-y-2">
+          <div class="font-bold text-stone-800 text-sm" data-i18n="expImgSection">1. 匯出試卷／簡報圖片（高解析度 3× PNG / 向量 SVG）</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button onclick="exportPNG(false)" class="px-3 py-2.5 rounded-xl bg-[#7B2418] hover:bg-[#5A180F] text-[#FFE17D] font-bold shadow-sm transition" data-i18n="expPngColor">🖼 彩色 PNG</button>
+            <button onclick="exportPNG(true)" class="px-3 py-2.5 rounded-xl bg-stone-900 hover:bg-black text-white font-bold shadow-sm transition" data-i18n="expPngBW">📄 黑白試卷 PNG</button>
+            <button onclick="exportSVG(false)" class="px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[#7B2418] font-bold transition" data-i18n="expSvgColor">✦ 彩色 SVG</button>
+            <button onclick="exportSVG(true)" class="px-3 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300 text-stone-800 font-bold transition" data-i18n="expSvgBW">✦ 黑白 SVG</button>
+          </div>
+        </div>
+
+        <!-- 2. Project JSON & Share Link -->
+        <div class="space-y-2 border-t border-stone-200 pt-3">
+          <div class="font-bold text-stone-800 text-sm" data-i18n="expProjSection">2. 儲存／載入專案檔（JSON）與互動分享連結</div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="downloadProjectJSON()" class="px-3 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-bold transition" data-i18n="dlJson">💾 下載 .json 專案</button>
+            <label class="px-3 py-2 rounded-lg bg-white hover:bg-stone-100 border border-stone-300 text-stone-700 font-bold cursor-pointer transition">
+              <span data-i18n="loadJson">📂 載入 .json 專案</span>
+              <input type="file" accept=".json,application/json" onchange="importProjectJSON(event)" class="hidden">
+            </label>
+            <button onclick="copyShareLink()" class="px-3 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold transition" data-i18n="copyShare">🔗 複製可旋轉分享連結</button>
+          </div>
+        </div>
+
+        <!-- 3. math-hub DSE_3D_BANK Code Snippet -->
+        <div class="space-y-2 border-t border-stone-200 pt-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-bold text-stone-800 text-sm" data-i18n="expDseSection">3. 匯出 math-hub 專用 DSE_3D_BANK 程式碼片段</div>
+            <button onclick="copyDseCode()" class="px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition" data-i18n="copyCode">📋 複製程式碼</button>
+          </div>
+          <textarea id="dse-code-output" readonly rows="10" class="w-full font-mono text-[11px] bg-stone-900 text-emerald-200 rounded-xl p-3 border border-stone-700 focus:outline-none thin-scroll"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner (No window.alert/confirm/prompt!) -->
+  <div id="toast-box" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-stone-900/95 text-[#FFE17D] text-xs font-bold shadow-lg pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. BILINGUAL UI DICTIONARY (Traditional Chinese HK Standard / English)
+    // =========================================================================
+    const I18N = {
+      zh: {
+        hdrTitle: 'HKDSE 3D 試題繪圖工具箱',
+        hdrSub: '中華基督教會桂華山中學 • 正交投影 3D 立體圖形與試卷標註工作區',
+        setExamView: '設為原圖',
+        examView: '試題原圖',
+        exportBtn: '匯出',
+        tabSolids: '立體範本',
+        tabTools: '作圖工具箱',
+        chooseSolid: '選擇 HKDSE 常見立體',
+        solidParams: '尺寸與角度參數',
+        rebuildSolid: '套用並重設模型',
+        quickActions: '快捷操作',
+        addPointBtn: '＋ 自訂座標點',
+        clearAuxBtn: '清除輔助線',
+        interactTools: '互動點擊作圖工具',
+        toolSettings: '工具選項',
+        customPointTitle: '精確 3D 座標加點 (x, y, z)',
+        addPointConfirm: '加入頂點',
+        foldLbl: '摺疊角',
+        camIso: '等角 Iso',
+        camFront: '正視',
+        camTop: '俯視',
+        camSide: '側視',
+        panBtn: '✋ 平移',
+        optHidden: '動態虛線',
+        optLabels: '頂點字母',
+        optDims: '尺寸標註',
+        optAxes: '坐標軸',
+        optWire: '線框',
+        optBW: '黑白試卷',
+        inspectorTitle: '圖形物件與屬性',
+        itabV: '頂點',
+        itabE: '線段',
+        itabF: '著色面',
+        itabM: '記號',
+        quickMeasure: '即時精確量度（單位）',
+        exportModalTitle: '匯出圖形、儲存專案與 DSE_3D_BANK 程式碼',
+        expImgSection: '1. 匯出試卷／簡報圖片（高解析度 3× PNG / 向量 SVG）',
+        expPngColor: '🖼 彩色 PNG',
+        expPngBW: '📄 黑白試卷 PNG',
+        expSvgColor: '✦ 彩色 SVG',
+        expSvgBW: '✦ 黑白 SVG',
+        expProjSection: '2. 儲存／載入專案檔（JSON）與互動分享連結',
+        dlJson: '💾 下載 .json 專案',
+        loadJson: '📂 載入 .json 專案',
+        copyShare: '🔗 複製可旋轉分享連結',
+        expDseSection: '3. 匯出 math-hub 專用 DSE_3D_BANK 程式碼片段',
+        copyCode: '📋 複製程式碼',
+        hintDefault: '拖曳旋轉 360° • Shift+拖曳平移 • 滾輪縮放',
+        solids: {
+          cuboid: '長方體',
+          pyramid: '正四角錐體',
+          tetrahedron: '四面體',
+          prism: '直立三角柱',
+          cylinder: '圓柱體',
+          cone: '直立圓錐體',
+          folding: '可摺疊紙片',
+          blank: '空白空間'
+        },
+        params: {
+          L: '長度 L', W: '闊度 W', H: '高度 H',
+          b: '底邊 b', h: '高度 h', a: '邊長 a',
+          r: '半徑 r', fold: '兩面摺疊角 θ'
+        },
+        tools: {
+          select: '旋轉／選取',
+          midpoint: '中點／分點',
+          footLine: '線段垂足',
+          footPlane: '平面垂足',
+          segment: '連接輔助線',
+          extend: '延長線段',
+          rightAngle: '直角記號',
+          angleArc: '角度弧線',
+          face: '著色截面'
+        },
+        toolHints: {
+          midpoint: (n, p) => `請依次點擊 2 個頂點以建立分點（已選：${p.join(', ') || '無'}）`,
+          footLine: (n, p) => `點擊 1 個起點 P，再點擊線段兩端 A, B 求垂足（已選：${p.join(', ') || '無'}）`,
+          footPlane: (n, p) => `點擊 1 個起點 P，再點擊平面上 3 點 A, B, C 求垂足（已選：${p.join(', ') || '無'}）`,
+          segment: (n, p) => `請依次點擊 2 個頂點以連接線段（已選：${p.join(', ') || '無'}）`,
+          extend: (n, p) => `請點擊起點 A 再點擊終點 B，將從 B 向外延長（已選：${p.join(', ') || '無'}）`,
+          rightAngle: (n, p) => `依次點擊 A → 頂點 B → C 以加入 ∠ABC 直角記號（已選：${p.join(', ') || '無'}）`,
+          angleArc: (n, p) => `依次點擊 A → 頂點 B → C 以加入 ∠ABC 角度弧線（已選：${p.join(', ') || '無'}）`,
+          face: (n, p) => `依次點擊 3 個或以上頂點構成著色面（已選：${p.join(', ') || '無'}）`
+        },
+        toasts: {
+          examSaved: '🎯 已儲存目前視角為「試題原圖」',
+          examReset: '🎯 已還原至「試題原圖」視角',
+          copied: '✅ 已複製到剪貼簿',
+          pngDone: '✅ 已下載高解析度 PNG 圖片',
+          svgDone: '✅ 已下載向量 SVG 檔案',
+          jsonSaved: '✅ 已下載 .json 專案檔',
+          jsonLoaded: '✅ 已成功載入專案檔',
+          jsonErr: '⚠ 專案檔格式無效',
+          auxCleared: '已清除所有輔助線與標註',
+          collinearErr: '⚠ 所選三點共線，無法決定平面',
+          added: (m) => `✅ 已新增：${m}`
+        }
+      },
+      en: {
+        hdrTitle: 'HKDSE 3D Figure Builder',
+        hdrSub: 'CCC Kwei Wah Shan College • Orthographic 3D Geometry & Exam Diagram Studio',
+        setExamView: 'Set Exam View',
+        examView: 'Exam View',
+        exportBtn: 'Export',
+        tabSolids: '3D Solids',
+        tabTools: 'Toolbox',
+        chooseSolid: 'HKDSE Solid Templates',
+        solidParams: 'Dimensions & Angle',
+        rebuildSolid: 'Apply & Reset Solid',
+        quickActions: 'Quick Actions',
+        addPointBtn: '+ Custom Point',
+        clearAuxBtn: 'Clear Auxiliaries',
+        interactTools: 'Interactive Construction Tools',
+        toolSettings: 'Tool Options',
+        customPointTitle: 'Exact 3D Coordinates (x, y, z)',
+        addPointConfirm: 'Add Vertex',
+        foldLbl: 'Fold Angle',
+        camIso: 'Iso',
+        camFront: 'Front',
+        camTop: 'Top',
+        camSide: 'Side',
+        panBtn: '✋ Pan',
+        optHidden: 'Hidden Lines',
+        optLabels: 'Vertices',
+        optDims: 'Dimensions',
+        optAxes: 'Axes',
+        optWire: 'Wireframe',
+        optBW: 'Exam B&W',
+        inspectorTitle: 'Objects & Properties',
+        itabV: 'Points',
+        itabE: 'Lines',
+        itabF: 'Planes',
+        itabM: 'Marks',
+        quickMeasure: 'Live Exact Measurements',
+        exportModalTitle: 'Export Diagram, Save Project & DSE_3D_BANK Code',
+        expImgSection: '1. Export Exam / Slide Graphics (3× High-Res PNG / Vector SVG)',
+        expPngColor: '🖼 Color PNG',
+        expPngBW: '📄 Exam B&W PNG',
+        expSvgColor: '✦ Color SVG',
+        expSvgBW: '✦ B&W SVG',
+        expProjSection: '2. Save / Load Project (JSON) & Shareable Link',
+        dlJson: '💾 Download .json',
+        loadJson: '📂 Load .json',
+        copyShare: '🔗 Copy Interactive Share Link',
+        expDseSection: '3. Export math-hub DSE_3D_BANK Code Snippet',
+        copyCode: '📋 Copy Code',
+        hintDefault: 'Drag to rotate 360° • Shift+Drag to pan • Scroll to zoom',
+        solids: {
+          cuboid: 'Cuboid',
+          pyramid: 'Square Pyramid',
+          tetrahedron: 'Tetrahedron',
+          prism: 'Triangular Prism',
+          cylinder: 'Cylinder',
+          cone: 'Circular Cone',
+          folding: 'Foldable Sheet',
+          blank: 'Blank Space'
+        },
+        params: {
+          L: 'Length L', W: 'Width W', H: 'Height H',
+          b: 'Base b', h: 'Height h', a: 'Edge a',
+          r: 'Radius r', fold: 'Dihedral Angle θ'
+        },
+        tools: {
+          select: 'Rotate / Select',
+          midpoint: 'Midpoint / Ratio',
+          footLine: 'Foot to Line',
+          footPlane: 'Foot to Plane',
+          segment: 'Add Segment',
+          extend: 'Extend Line',
+          rightAngle: 'Right Angle',
+          angleArc: 'Angle Arc',
+          face: 'Shaded Plane'
+        },
+        toolHints: {
+          midpoint: (n, p) => `Click 2 vertices for ratio point (Selected: ${p.join(', ') || 'none'})`,
+          footLine: (n, p) => `Click point P, then line endpoints A, B (Selected: ${p.join(', ') || 'none'})`,
+          footPlane: (n, p) => `Click point P, then 3 plane points A, B, C (Selected: ${p.join(', ') || 'none'})`,
+          segment: (n, p) => `Click 2 vertices to connect segment (Selected: ${p.join(', ') || 'none'})`,
+          extend: (n, p) => `Click start A then end B to extend past B (Selected: ${p.join(', ') || 'none'})`,
+          rightAngle: (n, p) => `Click A → vertex B → C for right-angle mark (Selected: ${p.join(', ') || 'none'})`,
+          angleArc: (n, p) => `Click A → vertex B → C for angle arc ∠ABC (Selected: ${p.join(', ') || 'none'})`,
+          face: (n, p) => `Click 3+ vertices to shade a plane (Selected: ${p.join(', ') || 'none'})`
+        },
+        toasts: {
+          examSaved: '🎯 Current camera saved as Exam View',
+          examReset: '🎯 Reset to Exam View',
+          copied: '✅ Copied to clipboard',
+          pngDone: '✅ High-res PNG downloaded',
+          svgDone: '✅ Vector SVG downloaded',
+          jsonSaved: '✅ Project .json downloaded',
+          jsonLoaded: '✅ Project loaded successfully',
+          jsonErr: '⚠ Invalid project JSON file',
+          auxCleared: 'Cleared all auxiliary constructions',
+          collinearErr: '⚠ Selected 3 points are collinear',
+          added: (m) => `✅ Added: ${m}`
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. EXACT 3D VECTOR MATH UTILITIES
+    // =========================================================================
+    const vAdd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+    const vSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    const vScale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+    const vDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const vCross = (a, b) => [
+      a[1] * b[2] - a[2] * b[1],
+      a[2] * b[0] - a[0] * b[2],
+      a[0] * b[1] - a[1] * b[0]
+    ];
+    const vLen = (a) => Math.hypot(a[0], a[1], a[2]);
+    const vNorm = (a) => { const l = vLen(a); return l > 1e-9 ? [a[0] / l, a[1] / l, a[2] / l] : [0, 0, 0]; };
+    const vDist = (a, b) => vLen(vSub(a, b));
+    const vLerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    const fmtNum = (n, dp = 1) => {
+      const s = Number(n).toFixed(dp).replace(/\.0+$/, '').replace(/(\.\d*?)0+$/, '$1');
+      return s.replace(/-/g, '−');
+    };
+
+    // =========================================================================
+    // 3. APPLICATION STATE & HISTORY
+    // =========================================================================
+    let lang = 'zh';
+    let leftTab = 'solids';
+    let inspTab = 'vertices';
+    let activeTool = 'select';
+    let panMode = false;
+    let pickedIds = [];
+    let foldTimer = null;
+    let undoStack = [];
+    let redoStack = [];
+
+    const toolCfg = {
+      ratio: 0.5,
+      extendFactor: 0.55,
+      segColor: '#dc2626',
+      segStyle: 'dashed', // 'solid' | 'dashed'
+      segWidth: 2.2,
+      segShowLen: false,
+      faceColor: '#f59e0b',
+      faceOpacity: 0.28,
+      angleColor: '#dc2626',
+      angleCustomLabel: '' // empty = exact degrees
+    };
+
+    let state = {
+      solidType: 'cuboid',
+      params: { L: 8, W: 5, H: 4, b: 6, h: 6, a: 6, r: 3, fold: 80 },
+      cam: { yaw: -0.58, pitch: 0.36, zoom: 1.0, panX: 0, panY: 0 },
+      examCam: { yaw: -0.58, pitch: 0.36, zoom: 1.0, panX: 0, panY: 0, fold: 80 },
+      opts: {
+        autoHidden: true,
+        showVertices: true,
+        showDims: true,
+        showAxes: false,
+        wireframe: false,
+        bwMode: false
+      },
+      vertices: [],   // { id, label, pos:[x,y,z], isBase, showLabel, dx, dy }
+      segments: [],   // { id, a, b, isBase, color, style:'auto'|'solid'|'dashed', width, label, showLen }
+      faces: [],      // { id, verts:[id...], isBase, color, opacity, stroke }
+      curves: [],     // { type:'circle', center:[x,y,z], r, axis:'y', isBase }
+      marks: []       // { id, type:'right'|'angle', a, b, c, color, label }
+    };
+
+    let idCounter = 1;
+    const uid = (p) => `${p}${idCounter++}`;
+
+    function nextAvailableLabel(preferred = '') {
+      const used = new Set(state.vertices.map(v => v.label));
+      if (preferred && !used.has(preferred)) return preferred;
+      const pool = ['M', 'N', 'P', 'Q', 'R', 'S', 'T', 'K', 'X', 'Y', 'Z', 'E', 'F', 'G', 'H', 'I', 'J', 'L', 'O', 'U', 'V', 'W'];
+      for (const ch of pool) if (!used.has(ch)) return ch;
+      let k = 1;
+      while (used.has(`P${k}`)) k++;
+      return `P${k}`;
+    }
+
+    function pushHistory() {
+      undoStack.push(JSON.stringify(state));
+      if (undoStack.length > 40) undoStack.shift();
+      redoStack = [];
+      updateUndoButtons();
+    }
+
+    function updateUndoButtons() {
+      const u = document.getElementById('btn-undo');
+      const r = document.getElementById('btn-redo');
+      if (u) u.disabled = undoStack.length === 0;
+      if (r) r.disabled = redoStack.length === 0;
+    }
+
+    function undo() {
+      if (!undoStack.length) return;
+      redoStack.push(JSON.stringify(state));
+      state = JSON.parse(undoStack.pop());
+      pickedIds = [];
+      updateUndoButtons();
+      syncAllUI();
+    }
+
+    function redo() {
+      if (!redoStack.length) return;
+      undoStack.push(JSON.stringify(state));
+      state = JSON.parse(redoStack.pop());
+      pickedIds = [];
+      updateUndoButtons();
+      syncAllUI();
+    }
+
+    // =========================================================================
+    // 4. EXACT HKDSE 3D SOLID PRESET GENERATORS
+    // =========================================================================
+    const SOLID_DEFS = [
+      { id: 'cuboid', icon: '▭', params: ['L', 'W', 'H'] },
+      { id: 'pyramid', icon: '▲', params: ['b', 'h'] },
+      { id: 'tetrahedron', icon: '△', params: ['a', 'h'] },
+      { id: 'prism', icon: '◿', params: ['L', 'W', 'H'] },
+      { id: 'cylinder', icon: '⌭', params: ['r', 'h'] },
+      { id: 'cone', icon: '⧋', params: ['r', 'h'] },
+      { id: 'folding', icon: '◫', params: ['L', 'W', 'fold'] },
+      { id: 'blank', icon: '⊹', params: [] }
+    ];
+
+    function buildSolidGeometry(type, p) {
+      const vertices = [];
+      const segments = [];
+      const faces = [];
+      const curves = [];
+      const marks = [];
+      const addV = (label, pos) => {
+        const id = `v_${label}`;
+        vertices.push({ id, label, pos, isBase: true, showLabel: true, dx: 0, dy: 0 });
+        return id;
+      };
+      const addE = (a, b, label = '', style = 'auto') => {
+        segments.push({ id: `e_${a}_${b}`, a, b, isBase: true, color: '#1e293b', style, width: 2.0, label, showLen: !!label });
+      };
+      const addF = (verts, color = '#e2e8f0', opacity = 0.22) => {
+        faces.push({ id: `f_${faces.length}`, verts, isBase: true, color, opacity, stroke: 'none' });
+      };
+
+      if (type === 'cuboid') {
+        const L = p.L, W = p.W, H = p.H;
+        const x = L / 2, y = H / 2, z = W / 2;
+        const A = addV('A', [-x, -y, z]);
+        const B = addV('B', [x, -y, z]);
+        const C = addV('C', [x, -y, -z]);
+        const D = addV('D', [-x, -y, -z]);
+        const E = addV('E', [-x, y, z]);
+        const F = addV('F', [x, y, z]);
+        const G = addV('G', [x, y, -z]);
+        const Hv = addV('H', [-x, y, -z]);
+        // Outward CCW faces
+        addF([A, D, C, B], '#cbd5e1', 0.22); // bottom (-Y)
+        addF([E, F, G, Hv], '#f1f5f9', 0.25); // top (+Y)
+        addF([A, B, F, E], '#e2e8f0', 0.16); // front (+Z)
+        addF([C, D, Hv, G], '#cbd5e1', 0.16); // back (-Z)
+        addF([B, C, G, F], '#e2e8f0', 0.20); // right (+X)
+        addF([D, A, E, Hv], '#cbd5e1', 0.20); // left (-X)
+        addE(A, B, `${fmtNum(L)} cm`); addE(B, C, `${fmtNum(W)} cm`); addE(C, D); addE(D, A);
+        addE(E, F); addE(F, G); addE(G, Hv); addE(Hv, E);
+        addE(A, E); addE(B, F, `${fmtNum(H)} cm`); addE(C, G); addE(D, Hv);
+      } else if (type === 'pyramid') {
+        const b = p.b, h = p.h;
+        const s = b / 2, y0 = -h * 0.42, y1 = h * 0.58;
+        const A = addV('A', [-s, y0, s]);
+        const B = addV('B', [s, y0, s]);
+        const C = addV('C', [s, y0, -s]);
+        const D = addV('D', [-s, y0, -s]);
+        const V = addV('V', [0, y1, 0]);
+        const O = addV('O', [0, y0, 0]);
+        addF([A, D, C, B], '#cbd5e1', 0.24);
+        addF([A, B, V], '#f1f5f9', 0.18);
+        addF([B, C, V], '#e2e8f0', 0.22);
+        addF([C, D, V], '#cbd5e1', 0.18);
+        addF([D, A, V], '#e2e8f0', 0.20);
+        addE(A, B, `${fmtNum(b)} cm`); addE(B, C, `${fmtNum(b)} cm`); addE(C, D); addE(D, A);
+        addE(V, A); addE(V, B); addE(V, C); addE(V, D);
+        segments.push({ id: 'e_VO', a: V, b: O, isBase: false, color: '#0284c7', style: 'dashed', width: 1.8, label: `${fmtNum(h)} cm`, showLen: true });
+        marks.push({ id: 'm_VOA', type: 'right', a: V, b: O, c: B, color: '#0284c7', label: '' });
+      } else if (type === 'tetrahedron') {
+        const a = p.a, h = p.h;
+        const R = a / Math.sqrt(3);
+        const y0 = -h * 0.4, y1 = h * 0.6;
+        const A = addV('A', [-a / 2, y0, R / 2]);
+        const B = addV('B', [a / 2, y0, R / 2]);
+        const C = addV('C', [0, y0, -R]);
+        const V = addV('V', [0, y1, 0]);
+        addF([A, C, B], '#cbd5e1', 0.25);
+        addF([A, B, V], '#f1f5f9', 0.18);
+        addF([B, C, V], '#e2e8f0', 0.22);
+        addF([C, A, V], '#cbd5e1', 0.20);
+        addE(A, B, `${fmtNum(a)} cm`); addE(B, C); addE(C, A);
+        addE(V, A); addE(V, B); addE(V, C);
+      } else if (type === 'prism') {
+        const L = p.L, W = p.W, H = p.H;
+        const x = L / 2, y = H / 2, z = W / 2;
+        const A = addV('A', [-x, -y, z]);
+        const B = addV('B', [x, -y, z]);
+        const C = addV('C', [x, -y, -z]);
+        const D = addV('D', [-x, -y, -z]);
+        const E = addV('E', [-x, y, -z]);
+        const F = addV('F', [x, y, -z]);
+        addF([A, D, C, B], '#cbd5e1', 0.24); // base
+        addF([D, E, F, C], '#e2e8f0', 0.20); // back vertical wall
+        addF([A, B, F, E], '#f1f5f9', 0.22); // inclined slope
+        addF([A, E, D], '#cbd5e1', 0.20);    // left triangle
+        addF([B, C, F], '#e2e8f0', 0.22);    // right triangle
+        addE(A, B, `${fmtNum(L)} cm`); addE(B, C, `${fmtNum(W)} cm`); addE(C, D); addE(D, A);
+        addE(D, E); addE(C, F, `${fmtNum(H)} cm`); addE(E, F);
+        addE(A, E); addE(B, F);
+        marks.push({ id: 'm_BCF', type: 'right', a: B, b: C, c: F, color: '#334155', label: '' });
+      } else if (type === 'cylinder') {
+        const r = p.r, h = p.h;
+        const y0 = -h / 2, y1 = h / 2;
+        const O = addV('O', [0, y0, 0]);
+        const Ot = addV('O′', [0, y1, 0]);
+        const A = addV('A', [r, y0, 0]);
+        const B = addV('B', [r, y1, 0]);
+        curves.push({ type: 'cylinder', r, y0, y1, isBase: true });
+        segments.push({ id: 'e_cyl_axis', a: O, b: Ot, isBase: false, color: '#0284c7', style: 'dashed', width: 1.6, label: `${fmtNum(h)} cm`, showLen: true });
+        segments.push({ id: 'e_cyl_r', a: O, b: A, isBase: false, color: '#dc2626', style: 'dashed', width: 1.8, label: `${fmtNum(r)} cm`, showLen: true });
+        marks.push({ id: 'm_cyl_rt', type: 'right', a: Ot, b: O, c: A, color: '#0284c7', label: '' });
+      } else if (type === 'cone') {
+        const r = p.r, h = p.h;
+        const y0 = -h * 0.42, y1 = h * 0.58;
+        const O = addV('O', [0, y0, 0]);
+        const V = addV('V', [0, y1, 0]);
+        const A = addV('A', [r, y0, 0]);
+        curves.push({ type: 'cone', r, y0, y1, isBase: true });
+        segments.push({ id: 'e_cone_h', a: V, b: O, isBase: false, color: '#0284c7', style: 'dashed', width: 1.8, label: `${fmtNum(h)} cm`, showLen: true });
+        segments.push({ id: 'e_cone_r', a: O, b: A, isBase: false, color: '#dc2626', style: 'dashed', width: 1.8, label: `${fmtNum(r)} cm`, showLen: true });
+        marks.push({ id: 'm_cone_rt', type: 'right', a: V, b: O, c: A, color: '#0284c7', label: '' });
+      } else if (type === 'folding') {
+        const L = p.L, W = p.W, foldDeg = p.fold;
+        const rad = foldDeg * Math.PI / 180;
+        const A = addV('A', [-L / 2, -1.2, 0]);
+        const B = addV('B', [L / 2, -1.2, 0]);
+        const C = addV('C', [0.4, -1.2, W]);
+        const M = addV('M', [0, -1.2, 0]);
+        const D = addV('D', [-0.3, -1.2 + W * Math.sin(rad), W * Math.cos(rad)]);
+        addF([A, B, C], '#d1fae5', 0.42);
+        addF([A, D, B], '#fef3c7', 0.48);
+        addE(A, B, `${fmtNum(L)} cm`, 'dashed');
+        addE(B, C); addE(C, A);
+        addE(A, D); addE(B, D);
+        segments.push({ id: 'e_MC', a: M, b: C, isBase: false, color: '#059669', style: 'dashed', width: 1.8, label: '', showLen: false });
+        segments.push({ id: 'e_MD', a: M, b: D, isBase: false, color: '#d97706', style: 'dashed', width: 1.8, label: '', showLen: false });
+        marks.push({ id: 'm_fold_ang', type: 'angle', a: C, b: M, c: D, color: '#dc2626', label: `${fmtNum(foldDeg, 0)}°` });
+      }
+      return { vertices, segments, faces, curves, marks };
+    }
+
+    function applySolidPreset(type, recordHistory = false) {
+      if (recordHistory) pushHistory();
+      stopFoldAnim();
+      state.solidType = type;
+      const g = buildSolidGeometry(type, state.params);
+      state.vertices = g.vertices;
+      state.segments = g.segments;
+      state.faces = g.faces;
+      state.curves = g.curves;
+      state.marks = g.marks;
+      if (type === 'blank') state.opts.showAxes = true;
+      state.examCam = { ...state.cam, fold: state.params.fold };
+      pickedIds = [];
+      setActiveTool('select');
+      syncAllUI();
+    }
+
+    function onLiveFoldChange(val) {
+      state.params.fold = parseFloat(val);
+      const lbl = document.getElementById('fold-live-val');
+      if (lbl) lbl.textContent = `${Math.round(state.params.fold)}°`;
+      if (state.solidType === 'folding') {
+        const rad = state.params.fold * Math.PI / 180;
+        const W = state.params.W;
+        const vD = state.vertices.find(v => v.id === 'v_D');
+        if (vD) vD.pos = [-0.3, -1.2 + W * Math.sin(rad), W * Math.cos(rad)];
+        const mAng = state.marks.find(m => m.id === 'm_fold_ang');
+        if (mAng) mAng.label = `${Math.round(state.params.fold)}°`;
+        const sFold = document.getElementById('slider-fold');
+        if (sFold) sFold.value = state.params.fold;
+        const vFold = document.getElementById('sval-fold');
+        if (vFold) vFold.textContent = `${Math.round(state.params.fold)}°`;
+        renderScene();
+        updateQuickMeasure();
+      }
+    }
+
+    function toggleFoldAnim() {
+      if (foldTimer) { stopFoldAnim(); return; }
+      const btn = document.getElementById('btn-fold-play');
+      if (btn) btn.textContent = '⏸';
+      let dir = state.params.fold >= 175 ? -1 : 1;
+      foldTimer = setInterval(() => {
+        let next = state.params.fold + dir * 2;
+        if (next >= 180) { next = 180; dir = -1; }
+        if (next <= 25) { next = 25; dir = 1; }
+        const sl = document.getElementById('fold-live-slider');
+        if (sl) sl.value = next;
+        onLiveFoldChange(next);
+      }, 30);
+    }
+
+    function stopFoldAnim() {
+      if (foldTimer) { clearInterval(foldTimer); foldTimer = null; }
+      const btn = document.getElementById('btn-fold-play');
+      if (btn) btn.textContent = '▶';
+    }
+
+    // =========================================================================
+    // 5. ORTHOGRAPHIC 3D PROJECTION & RENDERING ENGINE (SVG)
+    // =========================================================================
+    function rotPoint(p, cam = state.cam) {
+      const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+      const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+      const x1 = p[0] * cy + p[2] * sy;
+      const z1 = -p[0] * sy + p[2] * cy;
+      const y2 = p[1] * cp - z1 * sp;
+      const z2 = p[1] * sp + z1 * cp;
+      return [x1, y2, z2];
+    }
+
+    function getAutoScale() {
+      let maxR = 4.5;
+      for (const v of state.vertices) {
+        const d = Math.hypot(v.pos[0], v.pos[1], v.pos[2]);
+        if (d > maxR) maxR = d;
+      }
+      for (const c of state.curves) {
+        maxR = Math.max(maxR, Math.hypot(c.r, Math.max(Math.abs(c.y0), Math.abs(c.y1))));
+      }
+      return (205 / maxR) * state.cam.zoom;
+    }
+
+    function project3D(p, cam = state.cam, scaleOverride = null) {
+      const r = rotPoint(p, cam);
+      const s = scaleOverride || getAutoScale();
+      return {
+        x: 400 + cam.panX + r[0] * s,
+        y: 300 + cam.panY - r[1] * s,
+        z: r[2]
+      };
+    }
+
+    function getVertexById(id) {
+      return state.vertices.find(v => v.id === id);
+    }
+
+    function buildSceneSVGMarkup(forceBW = false, forExport = false) {
+      const bw = forceBW || state.opts.bwMode;
+      const scale = getAutoScale();
+      const projMap = new Map();
+      for (const v of state.vertices) {
+        projMap.set(v.id, project3D(v.pos, state.cam, scale));
+      }
+
+      const parts = [];
+      // Background (only white rect for clean export)
+      parts.push(`<rect x="0" y="0" width="800" height="600" fill="#ffffff"/>`);
+
+      // 1. Optional 3D Coordinate Axes
+      if (state.opts.showAxes) {
+        const O = project3D([0, 0, 0], state.cam, scale);
+        const axLen = 5;
+        const axes = [
+          { pt: [axLen, 0, 0], lbl: 'x', col: bw ? '#64748b' : '#ef4444' },
+          { pt: [0, axLen, 0], lbl: 'y', col: bw ? '#64748b' : '#16a34a' },
+          { pt: [0, 0, axLen], lbl: 'z', col: bw ? '#64748b' : '#2563eb' }
+        ];
+        axes.forEach(ax => {
+          const P = project3D(ax.pt, state.cam, scale);
+          parts.push(`<line x1="${O.x.toFixed(1)}" y1="${O.y.toFixed(1)}" x2="${P.x.toFixed(1)}" y2="${P.y.toFixed(1)}" stroke="${ax.col}" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.7"/>`);
+          parts.push(`<text x="${(P.x + 8).toFixed(1)}" y="${(P.y + 4).toFixed(1)}" font-family="Times New Roman, Times, serif" font-style="italic" font-size="15" font-weight="700" fill="${ax.col}">${ax.lbl}</text>`);
+        });
+      }
+
+      // 2. Compute face visibility for automatic dynamic hidden lines
+      const faceFrontMap = new Map();
+      const edgeFrontCount = new Map();
+      const edgeFaceCount = new Map();
+      const edgeKey = (a, b) => a < b ? `${a}|${b}` : `${b}|${a}`;
+
+      const renderedFaces = [];
+      for (const f of state.faces) {
+        const pts3 = f.verts.map(id => getVertexById(id)).filter(Boolean);
+        if (pts3.length < 3) continue;
+        const pts2 = pts3.map(v => projMap.get(v.id));
+        const r0 = rotPoint(pts3[0].pos), r1 = rotPoint(pts3[1].pos), r2 = rotPoint(pts3[2].pos);
+        const n = vCross(vSub(r1, r0), vSub(r2, r0));
+        const isFront = n[2] > 0;
+        faceFrontMap.set(f.id, isFront);
+        if (f.isBase) {
+          for (let i = 0; i < pts3.length; i++) {
+            const k = edgeKey(pts3[i].id, pts3[(i + 1) % pts3.length].id);
+            edgeFaceCount.set(k, (edgeFaceCount.get(k) || 0) + 1);
+            if (isFront) edgeFrontCount.set(k, (edgeFrontCount.get(k) || 0) + 1);
+          }
+        }
+        const avgZ = pts2.reduce((s, q) => s + q.z, 0) / pts2.length;
+        renderedFaces.push({ f, pts2, avgZ, isFront });
+      }
+
+      // Sort faces back-to-front (painter's algorithm)
+      renderedFaces.sort((a, b) => a.avgZ - b.avgZ);
+
+      // 3. Draw Faces (skip base fill in wireframe or B&W base faces)
+      for (const rf of renderedFaces) {
+        const { f, pts2 } = rf;
+        if (state.opts.wireframe && f.isBase) continue;
+        if (bw && f.isBase) continue;
+        const d = pts2.map((q, i) => `${i === 0 ? 'M' : 'L'}${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ') + ' Z';
+        const fill = bw ? '#94a3b8' : f.color;
+        const op = bw ? Math.min(0.18, f.opacity) : f.opacity;
+        const stroke = f.isBase ? 'none' : (bw ? '#334155' : (f.stroke || f.color));
+        parts.push(`<path d="${d}" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="${f.isBase ? 0 : 1.4}"/>`);
+      }
+
+      // 4. Curved Solids (Cylinder / Cone) with true orthographic ellipse & hidden back arc
+      for (const c of state.curves) {
+        const N = 72;
+        const drawCircle = (yVal, isTop) => {
+          const pts = [];
+          for (let i = 0; i <= N; i++) {
+            const th = (i / N) * Math.PI * 2;
+            pts.push(project3D([c.r * Math.cos(th), yVal, c.r * Math.sin(th)], state.cam, scale));
+          }
+          // Determine front vs back by z relative to center
+          const ctr = project3D([0, yVal, 0], state.cam, scale);
+          const strokeCol = bw ? '#0f172a' : '#1e293b';
+          for (let i = 0; i < N; i++) {
+            const p1 = pts[i], p2 = pts[i + 1];
+            const midZ = (p1.z + p2.z) / 2;
+            const hidden = state.opts.autoHidden && !isTop && midZ < ctr.z - 0.02;
+            parts.push(`<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="2" ${hidden ? 'stroke-dasharray="6,4" opacity="0.65"' : ''}/>`);
+          }
+          return pts;
+        };
+
+        const basePts = drawCircle(c.y0, false);
+        const strokeCol = bw ? '#0f172a' : '#1e293b';
+        // Find left/right silhouette extremes in screen X
+        let minPt = basePts[0], maxPt = basePts[0];
+        for (const q of basePts) {
+          if (q.x < minPt.x) minPt = q;
+          if (q.x > maxPt.x) maxPt = q;
+        }
+        if (c.type === 'cylinder') {
+          const topPts = drawCircle(c.y1, true);
+          let tMin = topPts[0], tMax = topPts[0];
+          for (const q of topPts) {
+            if (q.x < tMin.x) tMin = q;
+            if (q.x > tMax.x) tMax = q;
+          }
+          if (!state.opts.wireframe && !bw) {
+            parts.push(`<polygon points="${minPt.x.toFixed(1)},${minPt.y.toFixed(1)} ${maxPt.x.toFixed(1)},${maxPt.y.toFixed(1)} ${tMax.x.toFixed(1)},${tMax.y.toFixed(1)} ${tMin.x.toFixed(1)},${tMin.y.toFixed(1)}" fill="#e2e8f0" fill-opacity="0.18"/>`);
+          }
+          parts.push(`<line x1="${minPt.x.toFixed(1)}" y1="${minPt.y.toFixed(1)}" x2="${tMin.x.toFixed(1)}" y2="${tMin.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="2"/>`);
+          parts.push(`<line x1="${maxPt.x.toFixed(1)}" y1="${maxPt.y.toFixed(1)}" x2="${tMax.x.toFixed(1)}" y2="${tMax.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="2"/>`);
+        } else if (c.type === 'cone') {
+          const apex = project3D([0, c.y1, 0], state.cam, scale);
+          if (!state.opts.wireframe && !bw) {
+            parts.push(`<polygon points="${minPt.x.toFixed(1)},${minPt.y.toFixed(1)} ${maxPt.x.toFixed(1)},${maxPt.y.toFixed(1)} ${apex.x.toFixed(1)},${apex.y.toFixed(1)}" fill="#e2e8f0" fill-opacity="0.18"/>`);
+          }
+          parts.push(`<line x1="${minPt.x.toFixed(1)}" y1="${minPt.y.toFixed(1)}" x2="${apex.x.toFixed(1)}" y2="${apex.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="2"/>`);
+          parts.push(`<line x1="${maxPt.x.toFixed(1)}" y1="${maxPt.y.toFixed(1)}" x2="${apex.x.toFixed(1)}" y2="${apex.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="2"/>`);
+        }
+      }
+
+      // 5. Draw Segments (with Auto Dynamic Hidden Line detection)
+      for (const seg of state.segments) {
+        const va = getVertexById(seg.a), vb = getVertexById(seg.b);
+        if (!va || !vb) continue;
+        const pa = projMap.get(seg.a), pb = projMap.get(seg.b);
+        let isDashed = seg.style === 'dashed';
+        if (seg.style === 'auto' && state.opts.autoHidden) {
+          const k = edgeKey(seg.a, seg.b);
+          const fc = edgeFaceCount.get(k) || 0;
+          const frontC = edgeFrontCount.get(k) || 0;
+          if (fc >= 2 && frontC === 0) isDashed = true;
+        }
+        const col = bw ? (seg.isBase ? '#0f172a' : '#334155') : seg.color;
+        const w = seg.width || 2;
+        parts.push(`<line x1="${pa.x.toFixed(1)}" y1="${pa.y.toFixed(1)}" x2="${pb.x.toFixed(1)}" y2="${pb.y.toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${isDashed ? 'stroke-dasharray="6,4"' : ''} ${isDashed && seg.isBase ? 'opacity="0.65"' : ''}/>`);
+
+        // Optional Dimension Label
+        if (state.opts.showDims && (seg.showLen || seg.label)) {
+          const txt = seg.label || `${fmtNum(vDist(va.pos, vb.pos))} cm`;
+          const mx = (pa.x + pb.x) / 2;
+          const my = (pa.y + pb.y) / 2;
+          const dx = pb.x - pa.x, dy = pb.y - pa.y;
+          const len2 = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len2, ny = dx / len2;
+          const lx = mx + nx * 13, ly = my + ny * 13;
+          parts.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-family="Times New Roman, Times, serif" font-size="14" font-weight="600" fill="${bw ? '#0f172a' : (seg.isBase ? '#1e293b' : seg.color)}" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">${txt}</text>`);
+        }
+      }
+
+      // 6. Draw Right-Angle & Angle-Arc Marks in True 3D
+      for (const m of state.marks) {
+        const va = getVertexById(m.a), vb = getVertexById(m.b), vc = getVertexById(m.c);
+        if (!va || !vb || !vc) continue;
+        const u1 = vNorm(vSub(va.pos, vb.pos));
+        const u2 = vNorm(vSub(vc.pos, vb.pos));
+        const col = bw ? '#0f172a' : (m.color || '#dc2626');
+
+        if (m.type === 'right') {
+          const sz = Math.min(0.65, vDist(va.pos, vb.pos) * 0.22, vDist(vc.pos, vb.pos) * 0.22);
+          const p1 = project3D(vAdd(vb.pos, vScale(u1, sz)), state.cam, scale);
+          const p2 = project3D(vAdd(vb.pos, vAdd(vScale(u1, sz), vScale(u2, sz))), state.cam, scale);
+          const p3 = project3D(vAdd(vb.pos, vScale(u2, sz)), state.cam, scale);
+          parts.push(`<polyline points="${p1.x.toFixed(1)},${p1.y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)} ${p3.x.toFixed(1)},${p3.y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/>`);
+        } else if (m.type === 'angle') {
+          const dot = Math.max(-1, Math.min(1, vDot(u1, u2)));
+          const ang = Math.acos(dot);
+          const rad = Math.min(1.0, vDist(va.pos, vb.pos) * 0.28, vDist(vc.pos, vb.pos) * 0.28);
+          const steps = 18;
+          const arcPts = [];
+          // Slerp-like planar arc from u1 to u2
+          const ortho = vNorm(vSub(u2, vScale(u1, dot)));
+          for (let i = 0; i <= steps; i++) {
+            const t = (i / steps) * ang;
+            const dir = vAdd(vScale(u1, Math.cos(t)), vScale(ortho, Math.sin(t)));
+            const q = project3D(vAdd(vb.pos, vScale(dir, rad)), state.cam, scale);
+            arcPts.push(`${q.x.toFixed(1)},${q.y.toFixed(1)}`);
+          }
+          parts.push(`<polyline points="${arcPts.join(' ')}" fill="none" stroke="${col}" stroke-width="2"/>`);
+          const midAng = ang / 2;
+          const midDir = vAdd(vScale(u1, Math.cos(midAng)), vScale(ortho, Math.sin(midAng)));
+          const lblPt = project3D(vAdd(vb.pos, vScale(midDir, rad * 1.48)), state.cam, scale);
+          const degTxt = m.label || `${fmtNum(ang * 180 / Math.PI, 1)}°`;
+          parts.push(`<text x="${lblPt.x.toFixed(1)}" y="${lblPt.y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-family="Times New Roman, Times, serif" font-style="italic" font-size="14" font-weight="700" fill="${col}" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">${degTxt}</text>`);
+        }
+      }
+
+      // 7. Draw Vertices & HKDSE Times New Roman Labels
+      const centroid = state.vertices.length
+        ? state.vertices.reduce((acc, v) => vAdd(acc, v.pos), [0, 0, 0]).map(c => c / state.vertices.length)
+        : [0, 0, 0];
+      const pCen = project3D(centroid, state.cam, scale);
+
+      for (const v of state.vertices) {
+        const q = projMap.get(v.id);
+        const isPicked = pickedIds.includes(v.id);
+        const dotR = isPicked ? 6.5 : (v.isBase ? 3.2 : 4.2);
+        const dotFill = isPicked ? '#FFE17D' : (bw ? '#0f172a' : (v.isBase ? '#1e293b' : '#7B2418'));
+        const dotStroke = isPicked ? '#7B2418' : '#ffffff';
+
+        if (!forExport) {
+          parts.push(`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="13" fill="transparent" class="vertex-hit" data-vid="${v.id}"/>`);
+        }
+        parts.push(`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${dotR}" fill="${dotFill}" stroke="${dotStroke}" stroke-width="${isPicked ? 2.5 : 1.3}" pointer-events="none"/>`);
+
+        if (state.opts.showVertices && v.showLabel !== false) {
+          const vx = q.x - pCen.x, vy = q.y - pCen.y;
+          const vl = Math.hypot(vx, vy) || 1;
+          const off = 16;
+          const lx = q.x + (vx / vl) * off + (v.dx || 0);
+          const ly = q.y + (vy / vl) * off + (v.dy || 0);
+          parts.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-family="Times New Roman, Times, serif" font-style="italic" font-size="18" font-weight="700" fill="${bw ? '#000000' : '#0f172a'}" paint-order="stroke" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round" pointer-events="none">${v.label}</text>`);
+        }
+      }
+
+      return parts.join('\n');
+    }
+
+    function renderScene() {
+      const svg = document.getElementById('scene-svg');
+      if (!svg) return;
+      svg.innerHTML = buildSceneSVGMarkup(false, false);
+      const zr = document.getElementById('zoom-readout');
+      if (zr) zr.textContent = `${Math.round(state.cam.zoom * 100)}%`;
+      const foldBar = document.getElementById('fold-floating-bar');
+      if (foldBar) foldBar.classList.toggle('hidden', state.solidType !== 'folding');
+    }
+
+    // =========================================================================
+    // 6. INTERACTIVE CONSTRUCTION TOOL HANDLERS
+    // =========================================================================
+    function setActiveTool(toolId) {
+      activeTool = toolId;
+      pickedIds = [];
+      if (toolId !== 'select') panMode = false;
+      updateToolButtons();
+      updateToolBanner();
+      renderToolOptions();
+      renderScene();
+    }
+
+    function updateToolBanner() {
+      const t = I18N[lang];
+      const banner = document.getElementById('tool-banner');
+      const txt = document.getElementById('tool-banner-text');
+      const fin = document.getElementById('tool-banner-finish');
+      if (activeTool === 'select') {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      const labels = pickedIds.map(id => getVertexById(id)?.label || id);
+      const fn = t.toolHints[activeTool];
+      txt.textContent = fn ? fn(pickedIds.length, labels) : '';
+      fin.classList.toggle('hidden', !(activeTool === 'face' && pickedIds.length >= 3));
+    }
+
+    function onVertexClick(vid) {
+      if (activeTool === 'select') return;
+      if (pickedIds.includes(vid) && activeTool !== 'face') return;
+      pickedIds.push(vid);
+
+      const t = I18N[lang];
+      if (activeTool === 'midpoint' && pickedIds.length === 2) {
+        pushHistory();
+        const a = getVertexById(pickedIds[0]), b = getVertexById(pickedIds[1]);
+        const pos = vLerp(a.pos, b.pos, toolCfg.ratio);
+        const lbl = nextAvailableLabel('M');
+        state.vertices.push({ id: uid('v_'), label: lbl, pos, isBase: false, showLabel: true, dx: 0, dy: 0 });
+        showToast(t.toasts.added(`${lbl} (${fmtNum(toolCfg.ratio * 100, 0)}%)`));
+        pickedIds = [];
+        syncAllUI();
+        return;
+      }
+
+      if (activeTool === 'footLine' && pickedIds.length === 3) {
+        pushHistory();
+        const P = getVertexById(pickedIds[0]), A = getVertexById(pickedIds[1]), B = getVertexById(pickedIds[2]);
+        const ab = vSub(B.pos, A.pos);
+        const len2 = vDot(ab, ab);
+        if (len2 < 1e-8) { pickedIds = []; updateToolBanner(); return; }
+        const s = vDot(vSub(P.pos, A.pos), ab) / len2;
+        const Fpos = vAdd(A.pos, vScale(ab, s));
+        const flbl = nextAvailableLabel('N');
+        const fid = uid('v_');
+        state.vertices.push({ id: fid, label: flbl, pos: Fpos, isBase: false, showLabel: true, dx: 0, dy: 0 });
+        state.segments.push({ id: uid('e_'), a: P.id, b: fid, isBase: false, color: '#0284c7', style: 'dashed', width: 2.0, label: '', showLen: false });
+        state.marks.push({ id: uid('m_'), type: 'right', a: P.id, b: fid, c: A.id, color: '#0284c7', label: '' });
+        showToast(t.toasts.added(`${flbl} (${P.label}${flbl} ⊥ ${A.label}${B.label})`));
+        pickedIds = [];
+        syncAllUI();
+        return;
+      }
+
+      if (activeTool === 'footPlane' && pickedIds.length === 4) {
+        const P = getVertexById(pickedIds[0]), A = getVertexById(pickedIds[1]), B = getVertexById(pickedIds[2]), C = getVertexById(pickedIds[3]);
+        const n = vCross(vSub(B.pos, A.pos), vSub(C.pos, A.pos));
+        const nLen2 = vDot(n, n);
+        if (nLen2 < 1e-8) {
+          showToast(t.toasts.collinearErr);
+          pickedIds = [];
+          updateToolBanner();
+          renderScene();
+          return;
+        }
+        pushHistory();
+        const dist = vDot(vSub(P.pos, A.pos), n) / nLen2;
+        const Fpos = vSub(P.pos, vScale(n, dist));
+        const flbl = nextAvailableLabel('H');
+        const fid = uid('v_');
+        state.vertices.push({ id: fid, label: flbl, pos: Fpos, isBase: false, showLabel: true, dx: 0, dy: 0 });
+        state.segments.push({ id: uid('e_'), a: P.id, b: fid, isBase: false, color: '#0284c7', style: 'dashed', width: 2.0, label: '', showLen: false });
+        state.marks.push({ id: uid('m_'), type: 'right', a: P.id, b: fid, c: A.id, color: '#0284c7', label: '' });
+        showToast(t.toasts.added(`${flbl} ⊥ ${A.label}${B.label}${C.label}`));
+        pickedIds = [];
+        syncAllUI();
+        return;
+      }
+
+      if (activeTool === 'segment' && pickedIds.length === 2) {
+        pushHistory();
+        const a = getVertexById(pickedIds[0]), b = getVertexById(pickedIds[1]);
+        state.segments.push({
+          id: uid('e_'), a: a.id, b: b.id, isBase: false,
+          color: toolCfg.segColor, style: toolCfg.segStyle, width: toolCfg.segWidth,
+          label: '', showLen: toolCfg.segShowLen
+        });
+        showToast(t.toasts.added(`${a.label}${b.label}`));
+        pickedIds = [];
+        syncAllUI();
+        return;
+      }
+
+      if (activeTool === 'extend' && pickedIds.length === 2) {
+        pushHistory();
+        const a = getVertexById(pickedIds[0]), b = getVertexById(pickedIds[1]);
+        const Epos = vAdd(b.pos, vScale(vSub(b.pos, a.pos), toolCfg.extendFactor));
+        const elbl = nextAvailableLabel('P');
+        const eid = uid('v_');
+        state.vertices.push({ id: eid, label: elbl, pos: Epos, isBase: false, showLabel: true, dx: 0, dy: 0 });
+        state.segments.push({ id: uid('e_'), a: b.id, b: eid, isBase: false, color: toolCfg.segColor, style: 'dashed', width: 2.0, label: '', showLen: false });
+        showToast(t.toasts.added(`${a.label}${b.label} → ${elbl}`));
+        pickedIds = [];
+        syncAllUI();
+        return;
+      }
+
+      if (activeTool === 'rightAngle' && pickedIds.length === 3) {
+        pushHistory();
+        const a = getVertexById(pickedIds[0]), b = getVertexById(pickedIds[1]), c = getVertexById(pickedIds[2]);
+        state.marks.push({ id: uid('m_'), type: 'right', a: a.id, b: b.id, c: c.id, color: toolCfg.angleColor, label: '' });
+        showToast(t.toasts.added(`⊥ ∠${a.label}${b.label}${c.label}`));
+        pickedIds = [];
+        syncAllUI();
+        return;
+      }
+
+      if (activeTool === 'angleArc' && pickedIds.length === 3) {
+        pushHistory();
+        const a = getVertexById(pickedIds[0]), b = getVertexById(pickedIds[1]), c = getVertexById(pickedIds[2]);
+        state.marks.push({ id: uid('m_'), type: 'angle', a: a.id, b: b.id, c: c.id, color: toolCfg.angleColor, label: toolCfg.angleCustomLabel.trim() });
+        showToast(t.toasts.added(`∠${a.label}${b.label}${c.label}`));
+        pickedIds = [];
+        syncAllUI();
+        return;
+      }
+
+      updateToolBanner();
+      renderScene();
+    }
+
+    function finishMultiPointTool() {
+      if (activeTool === 'face' && pickedIds.length >= 3) {
+        pushHistory();
+        const labels = pickedIds.map(id => getVertexById(id)?.label || '').join('');
+        state.faces.push({
+          id: uid('f_'), verts: [...pickedIds], isBase: false,
+          color: toolCfg.faceColor, opacity: toolCfg.faceOpacity, stroke: toolCfg.faceColor
+        });
+        showToast(I18N[lang].toasts.added(labels));
+        pickedIds = [];
+        syncAllUI();
+      }
+    }
+
+    function addCustomPointFromForm() {
+      const lblIn = document.getElementById('cp-label');
+      const x = parseFloat(document.getElementById('cp-x').value) || 0;
+      const y = parseFloat(document.getElementById('cp-y').value) || 0;
+      const z = parseFloat(document.getElementById('cp-z').value) || 0;
+      const lbl = nextAvailableLabel((lblIn.value || '').trim());
+      pushHistory();
+      state.vertices.push({ id: uid('v_'), label: lbl, pos: [x, y, z], isBase: false, showLabel: true, dx: 0, dy: 0 });
+      lblIn.value = '';
+      showToast(I18N[lang].toasts.added(`${lbl}(${fmtNum(x)}, ${fmtNum(y)}, ${fmtNum(z)})`));
+      syncAllUI();
+    }
+
+    function addCustomPointPrompt() {
+      setLeftTab('tools');
+      const el = document.getElementById('cp-label');
+      if (el) el.focus();
+    }
+
+    function clearAuxOnly() {
+      pushHistory();
+      state.vertices = state.vertices.filter(v => v.isBase);
+      const validIds = new Set(state.vertices.map(v => v.id));
+      state.segments = state.segments.filter(s => s.isBase && validIds.has(s.a) && validIds.has(s.b));
+      state.faces = state.faces.filter(f => f.isBase);
+      state.marks = [];
+      pickedIds = [];
+      showToast(I18N[lang].toasts.auxCleared);
+      syncAllUI();
+    }
+
+    // =========================================================================
+    // 7. CAMERA INTERACTION (360° Rotate, Shift+Drag Pan, Wheel/Pinch Zoom)
+    // =========================================================================
+    (function initCanvasControls() {
+      const wrap = document.getElementById('canvas-wrap');
+      let dragging = false, moved = false, startX = 0, startY = 0;
+      let startYaw = 0, startPitch = 0, startPanX = 0, startPanY = 0, isPan = false;
+      let lastPinchDist = null;
+
+      wrap.addEventListener('pointerdown', (e) => {
+        if (e.target && e.target.dataset && e.target.dataset.vid && activeTool !== 'select') {
+          onVertexClick(e.target.dataset.vid);
+          return;
+        }
+        dragging = true;
+        moved = false;
+        startX = e.clientX; startY = e.clientY;
+        startYaw = state.cam.yaw; startPitch = state.cam.pitch;
+        startPanX = state.cam.panX; startPanY = state.cam.panY;
+        isPan = panMode || e.shiftKey || e.button === 2;
+        wrap.setPointerCapture(e.pointerId);
+      });
+
+      wrap.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.hypot(dx, dy) > 3) moved = true;
+        if (isPan) {
+          state.cam.panX = startPanX + dx;
+          state.cam.panY = startPanY + dy;
+        } else {
+          state.cam.yaw = startYaw - dx * 0.0085;
+          state.cam.pitch = Math.max(-1.45, Math.min(1.45, startPitch + dy * 0.0085));
+        }
+        renderScene();
+      });
+
+      wrap.addEventListener('pointerup', (e) => {
+        if (dragging && !moved && e.target && e.target.dataset && e.target.dataset.vid) {
+          onVertexClick(e.target.dataset.vid);
+        }
+        dragging = false;
+      });
+
+      wrap.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.09 : 0.92;
+        state.cam.zoom = Math.max(0.45, Math.min(2.6, state.cam.zoom * factor));
+        renderScene();
+      }, { passive: false });
+
+      wrap.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2) {
+          const d = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          if (lastPinchDist !== null) {
+            state.cam.zoom = Math.max(0.45, Math.min(2.6, state.cam.zoom * (d / lastPinchDist)));
+            renderScene();
+          }
+          lastPinchDist = d;
+        }
+      }, { passive: true });
+      wrap.addEventListener('touchend', () => { lastPinchDist = null; });
+    })();
+
+    function setCamPreset(p) {
+      if (p === 'iso') { state.cam.yaw = -0.58; state.cam.pitch = 0.36; }
+      else if (p === 'front') { state.cam.yaw = 0; state.cam.pitch = 0; }
+      else if (p === 'top') { state.cam.yaw = 0; state.cam.pitch = 1.52; }
+      else if (p === 'side') { state.cam.yaw = -Math.PI / 2; state.cam.pitch = 0; }
+      state.cam.panX = 0; state.cam.panY = 0;
+      renderScene();
+    }
+
+    function adjustZoom(delta) {
+      state.cam.zoom = Math.max(0.45, Math.min(2.6, state.cam.zoom + delta));
+      renderScene();
+    }
+
+    function togglePanMode() {
+      panMode = !panMode;
+      const b = document.getElementById('btn-pan-mode');
+      if (b) b.className = panMode
+        ? 'px-2 py-1 rounded-md border border-[#5A180F] bg-[#7B2418] text-[#FFE17D] text-[11px] font-bold'
+        : 'px-2 py-1 rounded-md border border-stone-200 bg-white text-[11px] font-semibold text-stone-700 hover:bg-stone-100';
+    }
+
+    function setExamViewNow() {
+      state.examCam = { ...state.cam, fold: state.params.fold };
+      showToast(I18N[lang].toasts.examSaved);
+    }
+
+    function resetToExamView() {
+      state.cam = {
+        yaw: state.examCam.yaw, pitch: state.examCam.pitch,
+        zoom: state.examCam.zoom, panX: state.examCam.panX, panY: state.examCam.panY
+      };
+      if (state.solidType === 'folding' && typeof state.examCam.fold === 'number') {
+        const sl = document.getElementById('fold-live-slider');
+        if (sl) sl.value = state.examCam.fold;
+        onLiveFoldChange(state.examCam.fold);
+      }
+      renderScene();
+      showToast(I18N[lang].toasts.examReset);
+    }
+
+    function toggleOpt(key) {
+      state.opts[key] = !state.opts[key];
+      updateOptButtons();
+      renderScene();
+    }
+
+    // =========================================================================
+    // 8. UI RENDERING (Toolbox, Sliders, Inspector, Quick Measure)
+    // =========================================================================
+    function renderSolidGrid() {
+      const t = I18N[lang];
+      const grid = document.getElementById('solid-preset-grid');
+      grid.innerHTML = SOLID_DEFS.map(s => {
+        const active = s.id === state.solidType;
+        return `
+          <button onclick="applySolidPreset('${s.id}', true)" class="px-2 py-2 rounded-xl border text-left transition flex items-center gap-1.5 ${active ? 'bg-[#7B2418] text-[#FFE17D] border-[#5A180F] shadow-sm font-bold' : 'bg-white text-stone-700 border-stone-200 hover:bg-amber-50 font-semibold'}">
+            <span class="text-sm leading-none opacity-90">${s.icon}</span>
+            <span class="text-xs truncate">${t.solids[s.id]}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderSolidSliders() {
+      const t = I18N[lang];
+      const def = SOLID_DEFS.find(s => s.id === state.solidType) || SOLID_DEFS[0];
+      document.getElementById('solid-type-badge').textContent = t.solids[def.id];
+      const box = document.getElementById('solid-sliders');
+      if (!def.params.length) {
+        box.innerHTML = `<div class="text-[11px] text-stone-500">${lang === 'zh' ? '空白 3D 空間：請切換至「作圖工具箱」新增自訂頂點與線段。' : 'Blank 3D space: switch to Toolbox to add custom points & segments.'}</div>`;
+        return;
+      }
+      box.innerHTML = def.params.map(k => {
+        const isAngle = k === 'fold';
+        const min = isAngle ? 15 : 2;
+        const max = isAngle ? 180 : 12;
+        const step = isAngle ? 1 : 0.5;
+        const val = state.params[k];
+        return `
+          <div class="space-y-0.5">
+            <div class="flex justify-between text-[11px]">
+              <span class="font-semibold text-stone-600">${t.params[k]}</span>
+              <span id="sval-${k}" class="font-bold text-[#7B2418] math-serif">${isAngle ? `${Math.round(val)}°` : `${fmtNum(val)} cm`}</span>
+            </div>
+            <input id="slider-${k}" type="range" min="${min}" max="${max}" step="${step}" value="${val}"
+              oninput="onParamSlider('${k}', this.value)" class="w-full accent-[#7B2418] cursor-pointer">
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onParamSlider(key, val) {
+      const num = parseFloat(val);
+      state.params[key] = num;
+      const el = document.getElementById(`sval-${key}`);
+      if (el) el.textContent = key === 'fold' ? `${Math.round(num)}°` : `${fmtNum(num)} cm`;
+      if (key === 'fold' && state.solidType === 'folding') {
+        const fl = document.getElementById('fold-live-slider');
+        if (fl) fl.value = num;
+        onLiveFoldChange(num);
+        return;
+      }
+      // Rebuild base geometry cleanly while preserving camera
+      const g = buildSolidGeometry(state.solidType, state.params);
+      state.vertices = g.vertices;
+      state.segments = g.segments;
+      state.faces = g.faces;
+      state.curves = g.curves;
+      state.marks = g.marks;
+      renderScene();
+      renderInspector();
+      populateMeasureSelects();
+    }
+
+    function updateToolButtons() {
+      const t = I18N[lang];
+      const tools = [
+        { id: 'select', icon: '↻' },
+        { id: 'midpoint', icon: '•' },
+        { id: 'footLine', icon: '⊥' },
+        { id: 'footPlane', icon: '⊤' },
+        { id: 'segment', icon: '╱' },
+        { id: 'extend', icon: '⤢' },
+        { id: 'rightAngle', icon: '∟' },
+        { id: 'angleArc', icon: '∠' },
+        { id: 'face', icon: '◩' }
+      ];
+      const grid = document.getElementById('tool-btn-grid');
+      grid.innerHTML = tools.map(tl => `
+        <button onclick="setActiveTool('${tl.id}')" class="px-2 py-2 rounded-xl border text-left transition flex items-center gap-1.5 text-xs font-semibold ${activeTool === tl.id ? 'tool-btn-active' : 'bg-white text-stone-700 border-stone-200 hover:bg-amber-50'}">
+          <span class="w-4 text-center font-bold">${tl.icon}</span>
+          <span class="truncate">${t.tools[tl.id]}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderToolOptions() {
+      const body = document.getElementById('tool-options-body');
+      if (activeTool === 'midpoint') {
+        body.innerHTML = `
+          <div class="flex justify-between"><span>${lang === 'zh' ? '分點比例 t' : 'Ratio t'}</span><span id="opt-ratio-lbl" class="font-bold math-serif">${fmtNum(toolCfg.ratio, 2)}</span></div>
+          <input type="range" min="0.1" max="0.9" step="0.05" value="${toolCfg.ratio}" oninput="toolCfg.ratio=parseFloat(this.value); document.getElementById('opt-ratio-lbl').textContent=fmtNum(toolCfg.ratio,2);" class="w-full accent-[#7B2418]">
+          <div class="flex gap-1">
+            <button onclick="toolCfg.ratio=0.5; renderToolOptions()" class="flex-1 py-1 rounded bg-white border border-stone-300 font-semibold hover:bg-amber-50">1:1</button>
+            <button onclick="toolCfg.ratio=1/3; renderToolOptions()" class="flex-1 py-1 rounded bg-white border border-stone-300 font-semibold hover:bg-amber-50">1:2</button>
+            <button onclick="toolCfg.ratio=0.25; renderToolOptions()" class="flex-1 py-1 rounded bg-white border border-stone-300 font-semibold hover:bg-amber-50">1:3</button>
+          </div>`;
+      } else if (activeTool === 'segment' || activeTool === 'extend') {
+        const colors = ['#dc2626', '#0284c7', '#059669', '#d97706', '#7c3aed', '#1e293b'];
+        body.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span>${lang === 'zh' ? '線條顏色' : 'Color'}</span>
+            <div class="flex gap-1">${colors.map(c => `<button onclick="toolCfg.segColor='${c}'; renderToolOptions()" class="w-5 h-5 rounded-full border-2 ${toolCfg.segColor === c ? 'border-stone-900 scale-110' : 'border-white'}" style="background:${c}"></button>`).join('')}</div>
+          </div>
+          ${activeTool === 'segment' ? `
+            <div class="flex gap-1">
+              <button onclick="toolCfg.segStyle='solid'; renderToolOptions()" class="flex-1 py-1 rounded border font-semibold ${toolCfg.segStyle === 'solid' ? 'bg-[#7B2418] text-[#FFE17D]' : 'bg-white border-stone-300'}">${lang === 'zh' ? '實線' : 'Solid'}</button>
+              <button onclick="toolCfg.segStyle='dashed'; renderToolOptions()" class="flex-1 py-1 rounded border font-semibold ${toolCfg.segStyle === 'dashed' ? 'bg-[#7B2418] text-[#FFE17D]' : 'bg-white border-stone-300'}">${lang === 'zh' ? '虛線' : 'Dashed'}</button>
+            </div>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" ${toolCfg.segShowLen ? 'checked' : ''} onchange="toolCfg.segShowLen=this.checked" class="accent-[#7B2418]">
+              <span>${lang === 'zh' ? '自動顯示邊長' : 'Auto-show length'}</span>
+            </label>
+          ` : `
+            <div class="flex justify-between"><span>${lang === 'zh' ? '延長倍率' : 'Extend factor'}</span><span id="opt-ext-lbl" class="font-bold math-serif">${fmtNum(toolCfg.extendFactor, 2)}×</span></div>
+            <input type="range" min="0.2" max="1.5" step="0.05" value="${toolCfg.extendFactor}" oninput="toolCfg.extendFactor=parseFloat(this.value); document.getElementById('opt-ext-lbl').textContent=fmtNum(toolCfg.extendFactor,2)+'×';" class="w-full accent-[#7B2418]">
+          `}`;
+      } else if (activeTool === 'face') {
+        const colors = ['#f59e0b', '#10b981', '#0ea5e9', '#ec4899', '#8b5cf6'];
+        body.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span>${lang === 'zh' ? '填色' : 'Fill'}</span>
+            <div class="flex gap-1">${colors.map(c => `<button onclick="toolCfg.faceColor='${c}'; renderToolOptions()" class="w-5 h-5 rounded-full border-2 ${toolCfg.faceColor === c ? 'border-stone-900 scale-110' : 'border-white'}" style="background:${c}"></button>`).join('')}</div>
+          </div>
+          <div class="flex justify-between"><span>${lang === 'zh' ? '透明度' : 'Opacity'}</span><span class="font-bold math-serif">${Math.round(toolCfg.faceOpacity * 100)}%</span></div>
+          <input type="range" min="0.1" max="0.65" step="0.05" value="${toolCfg.faceOpacity}" oninput="toolCfg.faceOpacity=parseFloat(this.value); renderToolOptions();" class="w-full accent-[#7B2418]">`;
+      } else if (activeTool === 'angleArc' || activeTool === 'rightAngle') {
+        const colors = ['#dc2626', '#0284c7', '#059669', '#7c3aed', '#1e293b'];
+        body.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span>${lang === 'zh' ? '記號顏色' : 'Mark Color'}</span>
+            <div class="flex gap-1">${colors.map(c => `<button onclick="toolCfg.angleColor='${c}'; renderToolOptions()" class="w-5 h-5 rounded-full border-2 ${toolCfg.angleColor === c ? 'border-stone-900 scale-110' : 'border-white'}" style="background:${c}"></button>`).join('')}</div>
+          </div>
+          ${activeTool === 'angleArc' ? `
+            <input type="text" value="${toolCfg.angleCustomLabel}" oninput="toolCfg.angleCustomLabel=this.value" placeholder="${lang === 'zh' ? '留空＝自動顯示度數（或輸入 θ / α）' : 'Blank = exact ° (or type θ / α)'}" class="w-full px-2 py-1 rounded border border-stone-300 bg-white text-xs math-serif">
+          ` : ''}`;
+      } else {
+        body.innerHTML = `<div class="text-stone-500">${lang === 'zh' ? '選擇上方任一作圖工具，然後直接點擊 3D 圖中的頂點即可精確作圖。' : 'Pick any construction tool above, then click vertices directly on the 3D canvas.'}</div>`;
+      }
+    }
+
+    function updateOptButtons() {
+      const keys = ['autoHidden', 'showVertices', 'showDims', 'showAxes', 'wireframe', 'bwMode'];
+      keys.forEach(k => {
+        const btn = document.getElementById(`opt-${k}`);
+        if (!btn) return;
+        const on = state.opts[k];
+        btn.className = on
+          ? (k === 'bwMode'
+            ? 'px-2 py-1 rounded-md border border-stone-900 bg-stone-900 text-white text-[11px] font-bold transition'
+            : 'px-2 py-1 rounded-md border border-[#7B2418] bg-[#7B2418] text-[#FFE17D] text-[11px] font-semibold transition')
+          : 'px-2 py-1 rounded-md border border-stone-200 bg-white text-stone-600 hover:bg-stone-100 text-[11px] font-semibold transition';
+      });
+    }
+
+    function renderInspector() {
+      const list = document.getElementById('inspector-list');
+      const total = state.vertices.length + state.segments.length + state.faces.filter(f => !f.isBase).length + state.marks.length;
+      document.getElementById('obj-count-badge').textContent = total;
+
+      if (inspTab === 'vertices') {
+        list.innerHTML = state.vertices.map((v, i) => `
+          <div class="p-1.5 rounded-lg border border-stone-200 bg-stone-50/70 flex items-center justify-between gap-1">
+            <input type="text" value="${v.label}" maxlength="4" onchange="renameVertex(${i}, this.value)" class="w-9 px-1 py-0.5 rounded border border-stone-300 bg-white text-center font-bold math-serif text-xs">
+            <span class="text-[10px] text-stone-500 math-serif flex-1 truncate">(${fmtNum(v.pos[0], 1)}, ${fmtNum(v.pos[1], 1)}, ${fmtNum(v.pos[2], 1)})</span>
+            <button onclick="toggleVertexLbl(${i})" class="px-1.5 py-0.5 rounded text-[10px] border ${v.showLabel !== false ? 'bg-amber-100 border-amber-300 text-amber-900 font-bold' : 'bg-white border-stone-200 text-stone-400'}">Aa</button>
+            ${!v.isBase ? `<button onclick="deleteVertex('${v.id}')" class="px-1.5 py-0.5 rounded text-[10px] text-rose-600 hover:bg-rose-50 font-bold">✕</button>` : ''}
+          </div>
+        `).join('') || `<div class="text-center text-stone-400 py-6">—</div>`;
+      } else if (inspTab === 'segments') {
+        list.innerHTML = state.segments.map((s, i) => {
+          const a = getVertexById(s.a), b = getVertexById(s.b);
+          const name = (a && b) ? `${a.label}${b.label}` : s.id;
+          const dist = (a && b) ? fmtNum(vDist(a.pos, b.pos), 2) : '';
+          return `
+            <div class="p-1.5 rounded-lg border border-stone-200 bg-stone-50/70 space-y-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-bold math-serif text-stone-800">${name} <span class="font-normal text-stone-500">(${dist})</span></span>
+                <div class="flex items-center gap-1">
+                  <button onclick="cycleSegStyle(${i})" class="px-1.5 py-0.5 rounded border border-stone-300 bg-white text-[10px] font-semibold">${s.style === 'dashed' ? '---' : (s.style === 'solid' ? '───' : 'auto')}</button>
+                  <button onclick="deleteSegment(${i})" class="px-1.5 py-0.5 rounded text-[10px] text-rose-600 hover:bg-rose-50 font-bold">✕</button>
+                </div>
+              </div>
+              <input type="text" value="${s.label || ''}" onchange="setSegLabel(${i}, this.value)" placeholder="${lang === 'zh' ? '自訂標註（如 12 cm）' : 'Custom label (e.g. 12 cm)'}" class="w-full px-1.5 py-0.5 rounded border border-stone-200 bg-white text-[11px] math-serif">
+            </div>`;
+        }).join('') || `<div class="text-center text-stone-400 py-6">—</div>`;
+      } else if (inspTab === 'faces') {
+        const customFaces = state.faces.map((f, idx) => ({ f, idx })).filter(x => !x.f.isBase);
+        list.innerHTML = customFaces.map(({ f, idx }) => {
+          const lbl = f.verts.map(id => getVertexById(id)?.label || '').join('');
+          return `
+            <div class="p-1.5 rounded-lg border border-stone-200 bg-stone-50/70 flex items-center justify-between gap-1.5">
+              <span class="w-4 h-4 rounded shrink-0 border border-stone-300" style="background:${f.color}; opacity:${Math.max(0.4, f.opacity)}"></span>
+              <span class="font-bold math-serif flex-1 truncate">${lbl}</span>
+              <button onclick="deleteFace(${idx})" class="px-1.5 py-0.5 rounded text-[10px] text-rose-600 hover:bg-rose-50 font-bold">✕</button>
+            </div>`;
+        }).join('') || `<div class="text-center text-stone-400 py-6 text-[11px]">${lang === 'zh' ? '尚未建立自訂著色面' : 'No custom shaded planes yet'}</div>`;
+      } else {
+        list.innerHTML = state.marks.map((m, i) => {
+          const a = getVertexById(m.a)?.label || '', b = getVertexById(m.b)?.label || '', c = getVertexById(m.c)?.label || '';
+          return `
+            <div class="p-1.5 rounded-lg border border-stone-200 bg-stone-50/70 flex items-center justify-between gap-1">
+              <span class="font-bold math-serif">${m.type === 'right' ? '∟' : '∠'} ${a}${b}${c}</span>
+              ${m.type === 'angle' ? `<input type="text" value="${m.label || ''}" onchange="state.marks[${i}].label=this.value; renderScene();" placeholder="auto°" class="w-16 px-1 py-0.5 rounded border border-stone-300 bg-white text-[10px] math-serif text-center">` : ''}
+              <button onclick="deleteMark(${i})" class="px-1.5 py-0.5 rounded text-[10px] text-rose-600 hover:bg-rose-50 font-bold">✕</button>
+            </div>`;
+        }).join('') || `<div class="text-center text-stone-400 py-6 text-[11px]">${lang === 'zh' ? '尚未加入直角或角度記號' : 'No marks yet'}</div>`;
+      }
+    }
+
+    function renameVertex(idx, val) {
+      if (!val.trim()) return;
+      pushHistory();
+      state.vertices[idx].label = val.trim();
+      renderScene();
+      populateMeasureSelects();
+    }
+    function toggleVertexLbl(idx) {
+      state.vertices[idx].showLabel = state.vertices[idx].showLabel === false ? true : false;
+      renderScene();
+      renderInspector();
+    }
+    function deleteVertex(id) {
+      pushHistory();
+      state.vertices = state.vertices.filter(v => v.id !== id);
+      state.segments = state.segments.filter(s => s.a !== id && s.b !== id);
+      state.faces = state.faces.filter(f => !f.verts.includes(id));
+      state.marks = state.marks.filter(m => m.a !== id && m.b !== id && m.c !== id);
+      syncAllUI();
+    }
+    function cycleSegStyle(idx) {
+      pushHistory();
+      const order = ['auto', 'solid', 'dashed'];
+      const cur = order.indexOf(state.segments[idx].style);
+      state.segments[idx].style = order[(cur + 1) % order.length];
+      renderScene();
+      renderInspector();
+    }
+    function setSegLabel(idx, val) {
+      state.segments[idx].label = val.trim();
+      state.segments[idx].showLen = !!val.trim();
+      renderScene();
+    }
+    function deleteSegment(idx) { pushHistory(); state.segments.splice(idx, 1); syncAllUI(); }
+    function deleteFace(idx) { pushHistory(); state.faces.splice(idx, 1); syncAllUI(); }
+    function deleteMark(idx) { pushHistory(); state.marks.splice(idx, 1); syncAllUI(); }
+
+    function populateMeasureSelects() {
+      const sels = ['meas-a', 'meas-b', 'meas-c'].map(id => document.getElementById(id));
+      const opts = state.vertices.map(v => `<option value="${v.id}">${v.label}</option>`).join('');
+      sels.forEach((s, i) => {
+        const prev = s.value;
+        s.innerHTML = opts;
+        if (state.vertices.some(v => v.id === prev)) s.value = prev;
+        else if (state.vertices[i]) s.value = state.vertices[i].id;
+      });
+      updateQuickMeasure();
+    }
+
+    function updateQuickMeasure() {
+      const out = document.getElementById('meas-result');
+      const va = getVertexById(document.getElementById('meas-a')?.value);
+      const vb = getVertexById(document.getElementById('meas-b')?.value);
+      const vc = getVertexById(document.getElementById('meas-c')?.value);
+      if (!va || !vb) { out.textContent = '—'; return; }
+      const dAB = vDist(va.pos, vb.pos);
+      let html = `${va.label}${vb.label} = <b>${fmtNum(dAB, 2)}</b>`;
+      if (vc && vc.id !== va.id && vc.id !== vb.id && va.id !== vb.id) {
+        const u1 = vNorm(vSub(va.pos, vb.pos)), u2 = vNorm(vSub(vc.pos, vb.pos));
+        const ang = Math.acos(Math.max(-1, Math.min(1, vDot(u1, u2)))) * 180 / Math.PI;
+        html += ` &nbsp;|&nbsp; ∠${va.label}${vb.label}${vc.label} = <b>${fmtNum(ang, 2)}°</b>`;
+      }
+      out.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 9. EXPORT ENGINE (3x PNG, Vector SVG, JSON, Share URL, DSE_3D_BANK Code)
+    // =========================================================================
+    function openExportModal() {
+      document.getElementById('dse-code-output').value = generateDseBankSnippet();
+      document.getElementById('export-modal').classList.remove('hidden');
+    }
+    function closeExportModal() {
+      document.getElementById('export-modal').classList.add('hidden');
+    }
+
+    function buildStandaloneSVGString(forceBW) {
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">\n${buildSceneSVGMarkup(forceBW, true)}\n</svg>`;
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+    }
+
+    function exportSVG(forceBW) {
+      const svgStr = buildStandaloneSVGString(forceBW);
+      triggerDownload(new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' }), `hkdse-3d-${state.solidType}${forceBW ? '-bw' : ''}.svg`);
+      showToast(I18N[lang].toasts.svgDone);
+    }
+
+    function exportPNG(forceBW) {
+      const svgStr = buildStandaloneSVGString(forceBW);
+      const img = new Image();
+      const url = URL.createObjectURL(new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' }));
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 2400; canvas.height = 1800; // 3x crisp exam resolution
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(blob => {
+          if (blob) triggerDownload(blob, `hkdse-3d-${state.solidType}${forceBW ? '-bw' : ''}.png`);
+          showToast(I18N[lang].toasts.pngDone);
+        }, 'image/png');
+      };
+      img.src = url;
+    }
+
+    function downloadProjectJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      triggerDownload(blob, `hkdse-3d-${state.solidType}.json`);
+      showToast(I18N[lang].toasts.jsonSaved);
+    }
+
+    function importProjectJSON(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || !Array.isArray(parsed.vertices)) throw new Error('bad');
+          pushHistory();
+          state = parsed;
+          syncAllUI();
+          closeExportModal();
+          showToast(I18N[lang].toasts.jsonLoaded);
+        } catch (_) {
+          showToast(I18N[lang].toasts.jsonErr);
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(I18N[lang].toasts.copied)).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(I18N[lang].toasts.copied); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    function copyShareLink() {
+      try {
+        const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+        const url = `${location.origin}${location.pathname}#scene=${b64}`;
+        copyTextSafe(url);
+      } catch (_) {}
+    }
+
+    function generateDseBankSnippet() {
+      // Normalize coordinates roughly to [-1, 1] scale matching math-hub DSE_3D_BANK
+      let maxR = 1;
+      for (const v of state.vertices) maxR = Math.max(maxR, Math.hypot(...v.pos));
+      const norm = p => `[${p.map(c => +(c / maxR * 0.95).toFixed(3)).join(', ')}]`;
+      const vLines = state.vertices.map(v => `      const V_${v.label.replace(/[^a-zA-Z0-9]/g, '_')} = ${norm(v.pos)};`).join('\n');
+      const vVar = id => {
+        const v = getVertexById(id);
+        return v ? `V_${v.label.replace(/[^a-zA-Z0-9]/g, '_')}` : '[0,0,0]';
+      };
+      const polys = state.faces.map(f => `        { pts: [${f.verts.map(vVar).join(', ')}], fill: '${f.color}', stroke: '${f.stroke === 'none' ? '#64748b' : f.stroke}', opacity: ${f.opacity} }`).join(',\n');
+      const lines = state.segments.map(s => `        { a: ${vVar(s.a)}, b: ${vVar(s.b)}, color: '${s.color}', width: ${s.width || 1.8}${s.style === 'dashed' ? ', dashed: true' : ''} }`).join(',\n');
+      const labels = state.vertices.filter(v => v.showLabel !== false).map(v => `        { pt: ${vVar(v.id)}, text: '${v.label}' }`).join(',\n');
+      const rts = state.marks.filter(m => m.type === 'right').map(m => `        { a: ${vVar(m.a)}, b: ${vVar(m.b)}, c: ${vVar(m.c)}, color: '${m.color}' }`).join(',\n');
+
+      return `{
+  id: 'custom-3d-${state.solidType}',
+  group: 'pyramid',
+  section: 'B',
+  yearLabel: 'Custom 3D',
+  marks: 8,
+  defaultCam: { yaw: ${state.examCam.yaw.toFixed(2)}, pitch: ${state.examCam.pitch.toFixed(2)} },
+  title: { zh: '自訂 3D 試題模型', en: 'Custom 3D Exam Model' },
+  question: { zh: '在此輸入題目文字…', en: 'Enter question text here...' },
+  solution: { zh: ['步驟 1…'], en: ['Step 1...'] },
+  highlights: [],
+  buildScene(hl, fold = 1) {
+${vLines}
+    const polys = [
+${polys}
+    ];
+    const lines = [
+${lines}
+    ];
+    const rightAngles = [
+${rts}
+    ];
+    const angles = [];
+    const labels = [
+${labels}
+    ];
+    return { polys, lines, angles, rightAngles, labels };
+  }
+}`;
+    }
+
+    function copyDseCode() {
+      copyTextSafe(document.getElementById('dse-code-output').value);
+    }
+
+    // =========================================================================
+    // 10. TABS, LANGUAGE, MOBILE DRAWERS & INIT
+    // =========================================================================
+    function setLeftTab(tab) {
+      leftTab = tab;
+      document.getElementById('left-solids-pane').classList.toggle('hidden', tab !== 'solids');
+      document.getElementById('left-tools-pane').classList.toggle('hidden', tab !== 'tools');
+      document.getElementById('ltab-solids').className = tab === 'solids' ? 'py-1.5 rounded-lg text-xs font-bold transition bg-[#7B2418] text-[#FFE17D] shadow-sm' : 'py-1.5 rounded-lg text-xs font-bold transition text-stone-600 hover:bg-white';
+      document.getElementById('ltab-tools').className = tab === 'tools' ? 'py-1.5 rounded-lg text-xs font-bold transition bg-[#7B2418] text-[#FFE17D] shadow-sm' : 'py-1.5 rounded-lg text-xs font-bold transition text-stone-600 hover:bg-white';
+    }
+
+    function setInspTab(tab) {
+      inspTab = tab;
+      ['vertices', 'segments', 'faces', 'marks'].forEach(k => {
+        const b = document.getElementById(`itab-${k}`);
+        if (b) b.className = k === tab ? 'py-1 rounded font-bold bg-[#7B2418] text-[#FFE17D]' : 'py-1 rounded font-semibold text-stone-600 hover:bg-white';
+      });
+      renderInspector();
+    }
+
+    function toggleLeftPanel() {
+      document.getElementById('left-panel').classList.toggle('-translate-x-full');
+      document.getElementById('right-panel').classList.add('translate-x-full');
+    }
+    function toggleRightPanel() {
+      document.getElementById('right-panel').classList.toggle('translate-x-full');
+      document.getElementById('left-panel').classList.add('-translate-x-full');
+    }
+
+    function toggleLang() {
+      lang = lang === 'zh' ? 'en' : 'zh';
+      document.getElementById('btn-lang').textContent = lang === 'zh' ? 'EN' : '繁中';
+      syncAllUI();
+    }
+
+    function applyI18nText() {
+      const t = I18N[lang];
+      document.getElementById('hdr-title').textContent = t.hdrTitle;
+      document.getElementById('hdr-sub').textContent = t.hdrSub;
+      document.getElementById('measure-pill-text').textContent = t.hintDefault;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (t[k]) el.textContent = t[k];
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast-box');
+      el.textContent = msg;
+      el.classList.remove('hidden', 'toast-enter');
+      void el.offsetWidth;
+      el.classList.add('toast-enter');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function syncAllUI() {
+      applyI18nText();
+      renderSolidGrid();
+      renderSolidSliders();
+      updateToolButtons();
+      renderToolOptions();
+      updateOptButtons();
+      updateToolBanner();
+      renderInspector();
+      populateMeasureSelects();
+      renderScene();
+    }
+
+    // Keyboard shortcuts: Ctrl+Z / Ctrl+Y / Esc
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeExportModal();
+        setActiveTool('select');
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) redo(); else undo();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        redo();
+      }
+    });
+
+    // Boot: Load from URL hash if shared, otherwise initialize Cuboid
+    (function boot() {
+      let loadedFromHash = false;
+      if (location.hash && location.hash.startsWith('#scene=')) {
+        try {
+          const jsonStr = decodeURIComponent(escape(atob(location.hash.slice(7))));
+          const parsed = JSON.parse(jsonStr);
+          if (parsed && Array.isArray(parsed.vertices)) {
+            state = parsed;
+            loadedFromHash = true;
+          }
+        } catch (_) {}
+      }
+      if (!loadedFromHash) applySolidPreset('cuboid', false);
+      else syncAllUI();
+    })();
+  </script>
+</body>
+</html>
