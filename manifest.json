@@ -1,0 +1,17 @@
+{
+  "name": "互動數學幾何與立體學習平台",
+  "short_name": "Math Hub",
+  "description": "HKDSE Interactive Geometry & 3D Mathematics Learning Hub",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#faf7f5",
+  "theme_color": "#5A180F",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

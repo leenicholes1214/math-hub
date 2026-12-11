@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#5A180F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.json" />
   <title>互動數學幾何與立體學習平台</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1106,6 +1111,21 @@
             ]
           };
         }
+      },
+      {
+        id: 'locus-circle-equations',
+        category: 'circles',
+        level: 'S5–S6', levelOrder: 6,
+        engine: 'locus-circle',
+        title: { zh: '軌跡與圓的方程 (Locus & Equations of Circles)', en: 'Locus & Equations of Circles' },
+        summary: {
+          zh: '動態探索 HKDSE 五大基本軌跡，並即時調整圓心、半徑與直線斜率，觀察標準式、一般式與判別式 Δ 交點變化。',
+          en: 'Explore the 5 fundamental HKDSE loci with animated point P, plus live Circle Equation (Standard/General Form) and Line-Circle intersection discriminant Δ.'
+        },
+        proofs: [
+          { id: 'loci-5', tabLabel: { zh: '五大基本軌跡', en: '5 Basic Loci' }, name: { zh: 'HKDSE 五大基本軌跡動態探索', en: '5 Fundamental HKDSE Loci' } },
+          { id: 'circle-eq', tabLabel: { zh: '圓的方程與交點', en: 'Circle Eq & Δ' }, name: { zh: '圓的方程與直線交點 (Δ)', en: 'Equation of Circle & Line Intersection (Δ)' } }
+        ]
       },
 
       // ---------------- 分類 2：三角形（四心、中點／截線、畢氏、三角學公式） ----------------
@@ -10280,6 +10300,16 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
           <rect x="154" y="86" width="52" height="26" rx="8" fill="#be123c"/>
           <text x="180" y="103" text-anchor="middle" class="text-[12px] font-extrabold fill-white">?°</text>
           <text x="90" y="60" text-anchor="middle" class="thumb-lbl text-[10px] font-bold fill-blue-700">38°</text>`,
+        'locus-circle-equations': `
+          <line x1="20" y1="92" x2="200" y2="92" stroke="#cbd5e1" stroke-width="1.4"/>
+          <line x1="88" y1="12" x2="88" y2="118" stroke="#cbd5e1" stroke-width="1.4"/>
+          <circle cx="116" cy="64" r="36" fill="#fff1f2" stroke="#be123c" stroke-width="2.4" stroke-dasharray="5,3"/>
+          <line x1="50" y1="108" x2="178" y2="24" stroke="#0284c7" stroke-width="2.2"/>
+          <circle cx="116" cy="64" r="3.5" fill="#be123c"/>
+          <circle cx="86" cy="84" r="4" fill="#dc2626"/>
+          <circle cx="145" cy="45" r="4" fill="#dc2626"/>
+          <text x="122" y="76" class="thumb-lbl text-[10px] font-bold fill-rose-800 dse-math-serif">(h, k)</text>
+          <text x="166" y="106" text-anchor="middle" class="thumb-lbl text-[11px] font-extrabold fill-sky-700 dse-math-serif">Δ &gt; 0</text>`,
 
         // --- 2. Triangles ---
         'pythagoras-theorem': `
@@ -10683,6 +10713,282 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
       `;
     }
 
+    // =========================================================================
+    // HKDSE 軌跡與圓的方程互動引擎 (Locus & Equations of Circles)
+    // =========================================================================
+    let lcTab = 'loci'; // 'loci' | 'circle'
+    let lcLocusType = 'fixed-pt'; // 'fixed-pt' | 'two-pts' | 'fixed-line' | 'two-par' | 'two-int'
+    let lcAnimT = 0.25;
+    let lcAnimTimer = null;
+    let lcCircle = { h: 1, k: 1, r: 3, m: 1, c: 0 };
+
+    function lcFmt(n, dp = 2) {
+      const s = Number(n).toFixed(dp).replace(/\.0+$/, '').replace(/(\.\d*?)0+$/, '$1');
+      return s === '-0' ? '0' : s.replace(/-/g, '−');
+    }
+    function lcTerm(coef, sym) {
+      if (Math.abs(coef) < 1e-9) return '';
+      const sign = coef > 0 ? ' + ' : ' − ';
+      const absV = Math.abs(coef);
+      const numStr = (sym && Math.abs(absV - 1) < 1e-9) ? '' : lcFmt(absV, 2);
+      return `${sign}${numStr}${sym}`;
+    }
+    function stopLocusAnim() {
+      if (lcAnimTimer) { clearInterval(lcAnimTimer); lcAnimTimer = null; }
+    }
+    function toggleLocusAnim() {
+      if (lcAnimTimer) { stopLocusAnim(); renderPage(); return; }
+      lcAnimTimer = setInterval(() => {
+        lcAnimT = (lcAnimT + 0.012) % 1;
+        const box = document.getElementById('lc-svg-box');
+        if (box) box.innerHTML = renderLocusSVG();
+        const sl = document.getElementById('lc-anim-slider');
+        if (sl) sl.value = lcAnimT.toFixed(2);
+      }, 40);
+      renderPage();
+    }
+    function setLcTab(tab) {
+      stopLocusAnim();
+      lcTab = tab;
+      renderPage();
+    }
+    function setLcLocusType(tp) {
+      lcLocusType = tp;
+      lcAnimT = 0.25;
+      renderPage();
+    }
+    function setLcParam(key, val) {
+      lcCircle[key] = parseFloat(val);
+      const box = document.getElementById('lc-svg-box');
+      if (box) box.innerHTML = renderCircleEqSVG();
+      const info = document.getElementById('lc-info-panel');
+      if (info) info.innerHTML = renderCircleEqInfoHTML();
+      const lbl = document.getElementById(`lc-val-${key}`);
+      if (lbl) lbl.textContent = lcFmt(lcCircle[key], 1);
+    }
+    function setLcPreset(h, k, r, m, c) {
+      lcCircle = { h, k, r, m, c };
+      renderPage();
+    }
+
+    const LC_LOCI_META = [
+      {
+        id: 'fixed-pt',
+        short: { zh: '1. 定點等距', en: '1. Fixed Point' },
+        cond: { zh: '動點 P 與定點 A 保持固定距離 r（PA = r）', en: 'Moving point P maintains a fixed distance r from fixed point A (PA = r)' },
+        desc: { zh: '以 A 為圓心、r 為半徑的圓。', en: 'A circle with centre A and radius r.' },
+        examTip: { zh: 'HKDSE 描述必寫齊兩要素：「圓心（A）」及「半徑（r）」。', en: 'HKDSE exam rule: Always state BOTH the centre (A) and radius (r).' }
+      },
+      {
+        id: 'two-pts',
+        short: { zh: '2. 兩定點等距', en: '2. Two Points' },
+        cond: { zh: '動點 P 與兩定點 A、B 保持相等距離（PA = PB）', en: 'Moving point P is equidistant from two fixed points A and B (PA = PB)' },
+        desc: { zh: '線段 AB 的垂直平分線（Perpendicular bisector of AB）。', en: 'The perpendicular bisector of the line segment AB.' },
+        examTip: { zh: '坐標幾何常考：先求 AB 中點，再用 m₁·m₂ = −1 求垂直平分線方程。', en: 'Coordinate geometry tip: Find midpoint of AB, then use m₁·m₂ = −1.' }
+      },
+      {
+        id: 'fixed-line',
+        short: { zh: '3. 定直線等距', en: '3. Fixed Line' },
+        cond: { zh: '動點 P 與定直線 L 保持固定距離 d', en: 'Moving point P maintains a fixed distance d from a fixed line L' },
+        desc: { zh: '位於 L 兩側、與 L 平行且相距 d 的兩條平行線。', en: 'A pair of parallel lines on opposite sides of L, each at distance d from L.' },
+        examTip: { zh: '注意是「兩條」平行線（L 上下各一條），不可只寫一條！', en: 'Watch out: There are TWO parallel lines (one on each side of L), not one!' }
+      },
+      {
+        id: 'two-par',
+        short: { zh: '4. 兩平行線等距', en: '4. Parallel Lines' },
+        cond: { zh: '動點 P 與兩條平行線 L₁、L₂ 保持相等距離', en: 'Moving point P is equidistant from two parallel lines L₁ and L₂' },
+        desc: { zh: '位於 L₁ 與 L₂ 正中間、且與它們平行的直線。', en: 'A straight line parallel to L₁ and L₂ and midway between them.' },
+        examTip: { zh: '若 L₁: y = mx + c₁、L₂: y = mx + c₂，則軌跡為 y = mx + (c₁ + c₂)/2。', en: 'If L₁: y = mx + c₁ and L₂: y = mx + c₂, the locus is y = mx + (c₁ + c₂)/2.' }
+      },
+      {
+        id: 'two-int',
+        short: { zh: '5. 兩相交線等距', en: '5. Intersecting Lines' },
+        cond: { zh: '動點 P 與兩條相交直線 L₁、L₂ 保持相等距離', en: 'Moving point P is equidistant from two intersecting lines L₁ and L₂' },
+        desc: { zh: '兩條互相垂直的直線，分別平分 L₁ 與 L₂ 的夾角（角平分線）。', en: 'A pair of perpendicular straight lines bisecting the angles between L₁ and L₂.' },
+        examTip: { zh: '必考重點：兩條角平分線必然「互相垂直（perpendicular）」！', en: 'Key HKDSE point: The two angle bisectors are always PERPENDICULAR to each other!' }
+      }
+    ];
+
+    function renderLocusSVG() {
+      const W = 320, H = 260, cx = 160, cy = 130;
+      const t = lcAnimT;
+      let body = `<rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>`;
+      if (lcLocusType === 'fixed-pt') {
+        const r = 78, ang = t * Math.PI * 2;
+        const px = cx + r * Math.cos(ang), py = cy - r * Math.sin(ang);
+        body += `
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff1f2" fill-opacity="0.45" stroke="#be123c" stroke-width="2.6" stroke-dasharray="6,4"/>
+          <line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="#0284c7" stroke-width="2"/>
+          <circle cx="${cx}" cy="${cy}" r="4.5" fill="#1e293b"/>
+          <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5" fill="#be123c" stroke="#fff" stroke-width="1.5"/>
+          <text x="${cx - 14}" y="${cy + 16}" class="dse-math-serif" font-style="italic" font-size="16" font-weight="700" fill="#0f172a">A</text>
+          <text x="${((cx + px) / 2 + 8).toFixed(1)}" y="${((cy + py) / 2 - 6).toFixed(1)}" class="dse-math-serif" font-style="italic" font-size="14" font-weight="700" fill="#0284c7">r</text>
+          <text x="${(px + 10).toFixed(1)}" y="${(py - 8).toFixed(1)}" class="dse-math-serif" font-style="italic" font-size="16" font-weight="700" fill="#be123c">P</text>
+        `;
+      } else if (lcLocusType === 'two-pts') {
+        const ax = 85, ay = 130, bx = 235, by = 130;
+        const py = 35 + t * 190, px = cx;
+        body += `
+          <line x1="${cx}" y1="16" x2="${cx}" y2="244" stroke="#be123c" stroke-width="2.6" stroke-dasharray="6,4"/>
+          <line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#64748b" stroke-width="1.8"/>
+          <rect x="${cx}" y="${ay - 10}" width="10" height="10" fill="none" stroke="#be123c" stroke-width="1.6"/>
+          <line x1="${ax}" y1="${ay}" x2="${px}" y2="${py.toFixed(1)}" stroke="#0284c7" stroke-width="1.9"/>
+          <line x1="${bx}" y1="${by}" x2="${px}" y2="${py.toFixed(1)}" stroke="#0284c7" stroke-width="1.9"/>
+          <circle cx="${ax}" cy="${ay}" r="4.5" fill="#1e293b"/><circle cx="${bx}" cy="${by}" r="4.5" fill="#1e293b"/>
+          <circle cx="${px}" cy="${py.toFixed(1)}" r="5.5" fill="#be123c" stroke="#fff" stroke-width="1.5"/>
+          <text x="${ax - 15}" y="${ay + 18}" class="dse-math-serif" font-style="italic" font-size="16" font-weight="700" fill="#0f172a">A</text>
+          <text x="${bx + 8}" y="${by + 18}" class="dse-math-serif" font-style="italic" font-size="16" font-weight="700" fill="#0f172a">B</text>
+          <text x="${px + 10}" y="${(py - 4).toFixed(1)}" class="dse-math-serif" font-style="italic" font-size="16" font-weight="700" fill="#be123c">P</text>
+        `;
+      } else if (lcLocusType === 'fixed-line') {
+        const d = 52;
+        const side = t < 0.5 ? -1 : 1;
+        const u = side < 0 ? t * 2 : (t - 0.5) * 2;
+        const px = 48 + u * 224, py = cy + side * d;
+        body += `
+          <line x1="22" y1="${cy}" x2="298" y2="${cy}" stroke="#1e293b" stroke-width="2.4"/>
+          <line x1="22" y1="${cy - d}" x2="298" y2="${cy - d}" stroke="#be123c" stroke-width="2.4" stroke-dasharray="6,4"/>
+          <line x1="22" y1="${cy + d}" x2="298" y2="${cy + d}" stroke="#be123c" stroke-width="2.4" stroke-dasharray="6,4"/>
+          <line x1="${px.toFixed(1)}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py}" stroke="#0284c7" stroke-width="2"/>
+          <rect x="${px.toFixed(1)}" y="${side < 0 ? cy - 9 : cy}" width="9" height="9" fill="none" stroke="#0284c7" stroke-width="1.5"/>
+          <circle cx="${px.toFixed(1)}" cy="${py}" r="5.5" fill="#be123c" stroke="#fff" stroke-width="1.5"/>
+          <text x="285" y="${cy - 8}" class="dse-math-serif" font-style="italic" font-size="15" font-weight="700" fill="#0f172a">L</text>
+          <text x="${(px + 10).toFixed(1)}" y="${((cy + py) / 2 + 4).toFixed(1)}" class="dse-math-serif" font-style="italic" font-size="14" font-weight="700" fill="#0284c7">d</text>
+          <text x="${(px - 4).toFixed(1)}" y="${(py + side * 16).toFixed(1)}" class="dse-math-serif" font-style="italic" font-size="16" font-weight="700" fill="#be123c">P</text>
+        `;
+      } else if (lcLocusType === 'two-par') {
+        const d = 56, px = 48 + t * 224;
+        body += `
+          <line x1="22" y1="${cy - d}" x2="298" y2="${cy - d}" stroke="#1e293b" stroke-width="2.4"/>
+          <line x1="22" y1="${cy + d}" x2="298" y2="${cy + d}" stroke="#1e293b" stroke-width="2.4"/>
+          <line x1="22" y1="${cy}" x2="298" y2="${cy}" stroke="#be123c" stroke-width="2.6" stroke-dasharray="6,4"/>
+          <line x1="${px.toFixed(1)}" y1="${cy - d}" x2="${px.toFixed(1)}" y2="${cy + d}" stroke="#0284c7" stroke-width="1.9"/>
+          <circle cx="${px.toFixed(1)}" cy="${cy}" r="5.5" fill="#be123c" stroke="#fff" stroke-width="1.5"/>
+          <text x="278" y="${cy - d - 8}" class="dse-math-serif" font-style="italic" font-size="14" font-weight="700" fill="#0f172a">L₁</text>
+          <text x="278" y="${cy + d + 18}" class="dse-math-serif" font-style="italic" font-size="14" font-weight="700" fill="#0f172a">L₂</text>
+          <text x="${(px + 10).toFixed(1)}" y="${cy - 8}" class="dse-math-serif" font-style="italic" font-size="16" font-weight="700" fill="#be123c">P</text>
+        `;
+      } else {
+        const ang1 = 0.45;
+        const dx1 = 135 * Math.cos(ang1), dy1 = 135 * Math.sin(ang1);
+        const onHoriz = t < 0.5;
+        const u = onHoriz ? (t * 2 - 0.5) * 190 : ((t - 0.5) * 2 - 0.5) * 170;
+        const px = onHoriz ? cx + u : cx;
+        const py = onHoriz ? cy : cy + u;
+        body += `
+          <line x1="${(cx - dx1).toFixed(1)}" y1="${(cy + dy1).toFixed(1)}" x2="${(cx + dx1).toFixed(1)}" y2="${(cy - dy1).toFixed(1)}" stroke="#1e293b" stroke-width="2.3"/>
+          <line x1="${(cx - dx1).toFixed(1)}" y1="${(cy - dy1).toFixed(1)}" x2="${(cx + dx1).toFixed(1)}" y2="${(cy + dy1).toFixed(1)}" stroke="#1e293b" stroke-width="2.3"/>
+          <line x1="22" y1="${cy}" x2="298" y2="${cy}" stroke="#be123c" stroke-width="2.4" stroke-dasharray="6,4"/>
+          <line x1="${cx}" y1="18" x2="${cx}" y2="242" stroke="#be123c" stroke-width="2.4" stroke-dasharray="6,4"/>
+          <rect x="${cx}" y="${cy - 10}" width="10" height="10" fill="none" stroke="#be123c" stroke-width="1.6"/>
+          <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5" fill="#be123c" stroke="#fff" stroke-width="1.5"/>
+          <text x="${(cx + dx1 - 14).toFixed(1)}" y="${(cy - dy1 - 6).toFixed(1)}" class="dse-math-serif" font-style="italic" font-size="14" font-weight="700" fill="#0f172a">L₁</text>
+          <text x="${(cx + dx1 - 14).toFixed(1)}" y="${(cy + dy1 + 14).toFixed(1)}" class="dse-math-serif" font-style="italic" font-size="14" font-weight="700" fill="#0f172a">L₂</text>
+          <text x="${(px + 9).toFixed(1)}" y="${(py - 8).toFixed(1)}" class="dse-math-serif" font-style="italic" font-size="16" font-weight="700" fill="#be123c">P</text>
+        `;
+      }
+      return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-full">${body}</svg>`;
+    }
+
+    function computeCircleLineMath() {
+      const { h, k, r, m, c } = lcCircle;
+      const D = -2 * h, E = -2 * k, F = h * h + k * k - r * r;
+      // Substitute y = mx + c into (x - h)^2 + (y - k)^2 = r^2
+      const A = 1 + m * m;
+      const B = 2 * (m * (c - k) - h);
+      const C = h * h + (c - k) * (c - k) - r * r;
+      const delta = B * B - 4 * A * C;
+      const pts = [];
+      if (delta > 1e-6) {
+        const sq = Math.sqrt(delta);
+        const x1 = (-B - sq) / (2 * A), x2 = (-B + sq) / (2 * A);
+        pts.push({ x: x1, y: m * x1 + c }, { x: x2, y: m * x2 + c });
+      } else if (Math.abs(delta) <= 1e-6) {
+        const x0 = -B / (2 * A);
+        pts.push({ x: x0, y: m * x0 + c });
+      }
+      return { h, k, r, m, c, D, E, F, A, B, C, delta, pts };
+    }
+
+    function renderCircleEqSVG() {
+      const W = 320, H = 260, ox = 160, oy = 130, sc = 16.5;
+      const sx = x => ox + x * sc;
+      const sy = y => oy - y * sc;
+      const { h, k, r, m, c, pts } = computeCircleLineMath();
+      let g = `<rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>`;
+      // Grid lines
+      for (let i = -9; i <= 9; i++) {
+        g += `<line x1="${sx(i).toFixed(1)}" y1="6" x2="${sx(i).toFixed(1)}" y2="${H - 6}" stroke="#f1f5f9" stroke-width="1"/>`;
+      }
+      for (let j = -7; j <= 7; j++) {
+        g += `<line x1="6" y1="${sy(j).toFixed(1)}" x2="${W - 6}" y2="${sy(j).toFixed(1)}" stroke="#f1f5f9" stroke-width="1"/>`;
+      }
+      // Axes
+      g += `<line x1="6" y1="${oy}" x2="${W - 6}" y2="${oy}" stroke="#64748b" stroke-width="1.5"/>`;
+      g += `<line x1="${ox}" y1="6" x2="${ox}" y2="${H - 6}" stroke="#64748b" stroke-width="1.5"/>`;
+      g += `<text x="${W - 14}" y="${oy - 6}" class="dse-math-serif" font-style="italic" font-size="13" font-weight="700" fill="#475569">x</text>`;
+      g += `<text x="${ox + 7}" y="16" class="dse-math-serif" font-style="italic" font-size="13" font-weight="700" fill="#475569">y</text>`;
+      g += `<text x="${ox - 10}" y="${oy + 13}" class="dse-math-serif" font-size="11" fill="#64748b">O</text>`;
+      // Circle
+      g += `<circle cx="${sx(h).toFixed(1)}" cy="${sy(k).toFixed(1)}" r="${(r * sc).toFixed(1)}" fill="#fff1f2" fill-opacity="0.45" stroke="#be123c" stroke-width="2.4"/>`;
+      // Radius line
+      g += `<line x1="${sx(h).toFixed(1)}" y1="${sy(k).toFixed(1)}" x2="${sx(h + r).toFixed(1)}" y2="${sy(k).toFixed(1)}" stroke="#be123c" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+      g += `<circle cx="${sx(h).toFixed(1)}" cy="${sy(k).toFixed(1)}" r="3.8" fill="#be123c"/>`;
+      g += `<text x="${(sx(h) + 6).toFixed(1)}" y="${(sy(k) + 14).toFixed(1)}" class="dse-math-serif" font-size="12" font-weight="700" fill="#9f1239">(${lcFmt(h, 1)}, ${lcFmt(k, 1)})</text>`;
+      // Line y = mx + c
+      const xL = -10, xR = 10;
+      g += `<line x1="${sx(xL).toFixed(1)}" y1="${sy(m * xL + c).toFixed(1)}" x2="${sx(xR).toFixed(1)}" y2="${sy(m * xR + c).toFixed(1)}" stroke="#0284c7" stroke-width="2.2"/>`;
+      // Intersections
+      pts.forEach((pt, idx) => {
+        const px = sx(pt.x), py = sy(pt.y);
+        const lbl = pts.length === 1 ? 'T' : `P${idx + 1}`;
+        g += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="1.6"/>`;
+        g += `<text x="${(px + 7).toFixed(1)}" y="${(py - 7).toFixed(1)}" class="dse-math-serif" font-style="italic" font-size="13" font-weight="700" fill="#dc2626">${lbl}</text>`;
+      });
+      return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-full">${g}</svg>`;
+    }
+
+    function renderCircleEqInfoHTML() {
+      const { h, k, r, m, c, D, E, F, A, B, C, delta, pts } = computeCircleLineMath();
+      const xPart = h === 0 ? 'x²' : `(x${h > 0 ? ` − ${lcFmt(h, 1)}` : ` + ${lcFmt(-h, 1)}`})²`;
+      const yPart = k === 0 ? 'y²' : `(y${k > 0 ? ` − ${lcFmt(k, 1)}` : ` + ${lcFmt(-k, 1)}`})²`;
+      const stdEq = `${xPart} + ${yPart} = ${lcFmt(r * r, 2)}`;
+      const genEq = `x² + y²${lcTerm(D, 'x')}${lcTerm(E, 'y')}${lcTerm(F, '')} = 0`;
+      const lineEq = `y = ${m === 0 ? lcFmt(c, 1) : `${m === 1 ? '' : (m === -1 ? '−' : lcFmt(m, 1))}x${lcTerm(c, '')}`}`;
+      const quadEq = `${lcFmt(A, 2)}x²${lcTerm(B, 'x')}${lcTerm(C, '')} = 0`;
+      const statusCls = delta > 1e-6 ? 'bg-teal-50 border-teal-300 text-teal-900' : (Math.abs(delta) <= 1e-6 ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-rose-50 border-rose-300 text-rose-900');
+      const statusTxt = delta > 1e-6
+        ? (currentLang === 'zh' ? 'Δ > 0：直線與圓有 2 個相異交點（割線）' : 'Δ > 0: 2 distinct intersections (Secant)')
+        : (Math.abs(delta) <= 1e-6
+          ? (currentLang === 'zh' ? 'Δ = 0：直線與圓相切於 1 點（切線）' : 'Δ = 0: Tangent at 1 point')
+          : (currentLang === 'zh' ? 'Δ < 0：直線與圓沒有實數交點' : 'Δ < 0: No real intersection'));
+      return `
+        <div class="space-y-2.5 text-xs sm:text-sm">
+          <div class="rounded-xl border border-rose-200 bg-rose-50/50 p-3 space-y-1">
+            <div class="text-[11px] font-bold text-rose-800 uppercase">${currentLang === 'zh' ? '1. 圓的方程（標準式 & 一般式）' : '1. Equation of Circle (Standard & General)'}</div>
+            <div class="dse-math-serif font-bold text-gray-900 text-sm sm:text-base">${stdEq}</div>
+            <div class="dse-math-serif font-semibold text-rose-900">${genEq}</div>
+            <div class="text-[11px] text-gray-600 dse-math-serif">D = −2h = ${lcFmt(D, 1)}, &nbsp; E = −2k = ${lcFmt(E, 1)}, &nbsp; F = h² + k² − r² = ${lcFmt(F, 2)}</div>
+          </div>
+          <div class="rounded-xl border border-sky-200 bg-sky-50/50 p-3 space-y-1">
+            <div class="text-[11px] font-bold text-sky-800 uppercase">${currentLang === 'zh' ? '2. 代入直線方程求交點' : '2. Substitute Line into Circle'}</div>
+            <div class="dse-math-serif font-semibold text-sky-900">L: ${lineEq}</div>
+            <div class="dse-math-serif text-gray-800">⇒ ${quadEq}</div>
+            <div class="dse-math-serif font-bold text-gray-900">Δ = B² − 4AC = ${lcFmt(delta, 2)}</div>
+          </div>
+          <div class="rounded-xl border p-3 space-y-1.5 ${statusCls}">
+            <div class="font-bold">${statusTxt}</div>
+            ${pts.length > 0 ? `<div class="dse-math-serif text-xs sm:text-sm font-semibold">${pts.map((p, i) => `${pts.length === 1 ? 'T' : `P${i + 1}`}(${lcFmt(p.x, 2)}, ${lcFmt(p.y, 2)})`).join(' &nbsp; , &nbsp; ')}</div>` : ''}
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button onclick="setLcPreset(1,1,3,1,0)" class="px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-300 text-teal-800 text-xs font-semibold hover:bg-teal-100">${currentLang === 'zh' ? '例：2 交點 (Δ>0)' : 'Ex: 2 pts (Δ>0)'}</button>
+            <button onclick="setLcPreset(0,0,3,0,3)" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold hover:bg-amber-100">${currentLang === 'zh' ? '例：相切 (Δ=0)' : 'Ex: Tangent (Δ=0)'}</button>
+            <button onclick="setLcPreset(0,0,3,1,5)" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-300 text-rose-800 text-xs font-semibold hover:bg-rose-100">${currentLang === 'zh' ? '例：不相交 (Δ<0)' : 'Ex: Disjoint (Δ<0)'}</button>
+          </div>
+        </div>
+      `;
+    }
+
     function renderPage() {
       setTimeout(() => { if (typeof teacherDrawerOpen !== 'undefined' && teacherDrawerOpen) renderTeacherDrawer(); }, 0);
       const container = document.getElementById('app-content');
@@ -10733,11 +11039,34 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
 
           <section class="${hubWrapCls} py-3 space-y-6">
             ${(() => {
+              const q = (searchQuery || '').trim().toLowerCase();
               const matchesSearch = (tp) => {
-                if (!searchQuery) return true;
-                const hay = `${tp.title.zh} ${tp.title.en} ${tp.summary.zh} ${tp.summary.en} ${tp.level}`.toLowerCase();
-                return hay.includes(searchQuery);
+                if (!q) return true;
+                const proofTxt = Array.isArray(tp.proofs)
+                  ? tp.proofs.map(pr => `${pr.tabLabel?.zh || ''} ${pr.tabLabel?.en || ''} ${pr.name?.zh || ''} ${pr.name?.en || ''}`).join(' ')
+                  : '';
+                const hay = `${tp.title.zh} ${tp.title.en} ${tp.summary.zh} ${tp.summary.en} ${tp.level} ${proofTxt}`.toLowerCase();
+                return hay.includes(q);
               };
+              const matchingDse = q ? DSE_3D_BANK.filter(item => {
+                const hay = `${item.yearLabel} ${item.title.zh} ${item.title.en} ${item.question.zh} ${item.question.en} section ${item.section}`.toLowerCase();
+                return hay.includes(q);
+              }) : [];
+              const dseMatchesBanner = matchingDse.length > 0 ? `
+                <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-emerald-900">🎯 ${currentLang === 'zh' ? `匹配的 HKDSE 3D 歷屆試題（${matchingDse.length} 題，點擊直達）` : `Matching HKDSE 3D Past Papers (${matchingDse.length}, click to open)`}</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${matchingDse.slice(0, 12).map(item => `
+                      <button onclick="jumpToDseQuestion('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-700 hover:text-white border border-emerald-300 text-emerald-900 text-xs font-semibold transition shadow-sm text-left">
+                        <span class="font-bold mr-1">${item.yearLabel}</span>
+                        <span class="opacity-85">${item.title[currentLang].replace(/^[^：:]+[：:]\s*/, '')}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : '';
               const emptyCard = `<div class="bg-white rounded-xl border border-gray-200 py-10 px-4 text-center"><p class="text-sm text-gray-500 mb-3">${t.noResultsTitle}</p><button onclick="onSearchInput('')" class="px-4 py-1.5 rounded-lg bg-[#7b2418] text-[#ffe17d] text-xs font-semibold hover:bg-[#5a180f] transition">${t.clearSearchBtn}</button></div>`;
               if (groupByMode === 'level') {
                 const lvlHTML = LEVEL_GROUPS.map(lg => {
@@ -10755,7 +11084,7 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
                     </div>
                   `;
                 }).join('');
-                return lvlHTML.trim() ? lvlHTML : emptyCard;
+                return (dseMatchesBanner + lvlHTML).trim() ? (dseMatchesBanner + lvlHTML) : emptyCard;
               }
               const catHTML = visibleCategories.map(cat => {
                 const catTopics = TOPICS.filter(tp => tp.category === cat.id && matchesSearch(tp)).slice().sort((a, b) => a.levelOrder - b.levelOrder);
@@ -10773,7 +11102,7 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
                 </div>
               `;
               }).join('');
-              return catHTML.trim() ? catHTML : emptyCard;
+              return (dseMatchesBanner + catHTML).trim() ? (dseMatchesBanner + catHTML) : emptyCard;
             })()}
           </section>
         `;
@@ -10787,6 +11116,110 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
       document.body.className = viewMode === 'phone'
         ? 'h-[100dvh] overflow-hidden flex flex-col bg-[#faf7f5]'
         : 'md:h-[100dvh] md:overflow-hidden flex flex-col bg-[#faf7f5]';
+
+      if (topic.engine === 'locus-circle') {
+        const circleTopicsList = TOPICS.filter(tp => tp.category === 'circles');
+        const isPhone = viewMode === 'phone';
+        const wrapCls = isPhone ? 'max-w-md' : (viewMode === 'ipad' ? 'max-w-5xl' : 'max-w-7xl');
+        const figHidden = isPhone && phoneTab === 'steps';
+        const stepsHidden = isPhone && phoneTab === 'figure';
+        const curLocus = LC_LOCI_META.find(x => x.id === lcLocusType) || LC_LOCI_META[0];
+        container.innerHTML = `
+          <section class="bg-white border-b border-gray-200 py-1.5 px-2.5 sm:px-4 shrink-0">
+            <div class="max-w-7xl mx-auto flex ${isPhone ? 'items-center justify-between gap-1.5' : 'flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5'}">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <button onclick="stopLocusAnim(); goHome('circles')" class="inline-flex items-center px-2 py-1 rounded-md bg-[#fff9e2] border border-[#ffe17d] text-xs text-[#7b2418] hover:bg-[#ffe17d]/50 font-medium shrink-0 transition">
+                  <svg class="w-3.5 h-3.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                  ${isPhone ? '' : t.backToHome}
+                </button>
+                ${isPhone ? `
+                  <select onchange="stopLocusAnim(); openTopic(this.value)" class="min-w-0 max-w-[165px] px-2 py-1 rounded-md bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-900 truncate focus:outline-none">
+                    ${circleTopicsList.map(tp => `<option value="${tp.id}" ${tp.id === topic.id ? 'selected' : ''}>${tp.title[currentLang]}</option>`).join('')}
+                  </select>
+                ` : `
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-100 text-rose-800 border border-rose-200 shrink-0">${getCategoryMeta('circles').icon}<span class="hidden sm:inline">${getCategoryMeta('circles').navLabel[currentLang]}</span></span>
+                  <h1 class="text-sm sm:text-base font-semibold text-rose-900 truncate">${topic.title[currentLang]}</h1>
+                `}
+              </div>
+              ${isPhone ? renderPhoneTabBar(t) : `
+                <div class="inline-flex items-center bg-gray-100 rounded-lg p-0.5 border border-gray-200 shrink-0">
+                  <button onclick="setLcTab('loci')" class="px-3 py-1 rounded-md text-xs font-bold transition ${lcTab === 'loci' ? 'bg-rose-800 text-white shadow-sm' : 'text-gray-600 hover:text-rose-800'}">${currentLang === 'zh' ? '五大基本軌跡' : '5 Basic Loci'}</button>
+                  <button onclick="setLcTab('circle')" class="px-3 py-1 rounded-md text-xs font-bold transition ${lcTab === 'circle' ? 'bg-rose-800 text-white shadow-sm' : 'text-gray-600 hover:text-rose-800'}">${currentLang === 'zh' ? '圓的方程與交點 (Δ)' : 'Circle Eq & Line (Δ)'}</button>
+                </div>
+              `}
+            </div>
+          </section>
+
+          <section class="flex-grow min-h-0 ${wrapCls} w-full mx-auto ${isPhone ? 'p-1' : 'p-1.5 sm:p-2.5'} flex flex-col">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex-grow min-h-0 flex flex-col">
+              ${isPhone ? `
+                <div class="grid grid-cols-2 p-1 bg-rose-50/70 border-b border-rose-200 gap-1 shrink-0">
+                  <button onclick="setLcTab('loci')" class="py-1 rounded-md text-xs font-bold transition ${lcTab === 'loci' ? 'bg-rose-800 text-white shadow-sm' : 'text-rose-900 bg-white'}">${currentLang === 'zh' ? '五大基本軌跡' : '5 Basic Loci'}</button>
+                  <button onclick="setLcTab('circle')" class="py-1 rounded-md text-xs font-bold transition ${lcTab === 'circle' ? 'bg-rose-800 text-white shadow-sm' : 'text-rose-900 bg-white'}">${currentLang === 'zh' ? '圓的方程與交點' : 'Circle Eq & Δ'}</button>
+                </div>
+              ` : ''}
+              <div class="flex-grow min-h-0 ${isPhone ? 'flex flex-col' : 'grid grid-cols-1 md:grid-cols-12'}">
+                <div class="${figHidden ? 'hidden' : ''} ${isPhone ? (phoneTab === 'figure' ? 'flex-1 min-h-0 p-2' : 'shrink-0 p-1.5 border-b') : 'md:col-span-6 p-3 sm:p-4 border-b md:border-b-0 md:border-r'} flex flex-col items-center justify-center bg-[#faf7f5] border-gray-200 min-h-0">
+                  ${lcTab === 'loci' ? `
+                    <div class="w-full max-w-[460px] flex flex-wrap items-center justify-center gap-1 mb-1.5 shrink-0">
+                      ${LC_LOCI_META.map(item => `
+                        <button onclick="setLcLocusType('${item.id}')" class="px-2 py-1 rounded-md text-[11px] font-bold border transition ${lcLocusType === item.id ? 'bg-rose-800 text-white border-rose-800 shadow-sm' : 'bg-white text-rose-900 border-rose-200 hover:bg-rose-50'}">${item.short[currentLang]}</button>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+
+                  <div id="lc-svg-box" class="w-full ${isPhone ? (phoneTab === 'figure' ? 'max-w-[360px] max-h-[52dvh]' : 'max-w-[260px] max-h-[27dvh]') : 'max-w-[460px] max-h-[54vh]'} aspect-[320/260] bg-white rounded-xl border border-gray-200 shadow-inner p-1.5 overflow-hidden">
+                    ${lcTab === 'loci' ? renderLocusSVG() : renderCircleEqSVG()}
+                  </div>
+
+                  ${lcTab === 'loci' ? `
+                    <div class="w-full max-w-[460px] mt-2 bg-white rounded-lg border border-gray-200 px-3 py-1.5 flex items-center gap-2 text-xs shadow-sm shrink-0">
+                      <button onclick="toggleLocusAnim()" class="px-2.5 py-1 rounded-md bg-rose-800 hover:bg-rose-900 text-white font-bold text-xs shrink-0 transition">${lcAnimTimer ? (currentLang === 'zh' ? '⏸ 暫停' : '⏸ Pause') : (currentLang === 'zh' ? '▶ 移動 P' : '▶ Move P')}</button>
+                      <input id="lc-anim-slider" type="range" min="0" max="1" step="0.01" value="${lcAnimT.toFixed(2)}" oninput="stopLocusAnim(); lcAnimT=parseFloat(this.value); const b=document.getElementById('lc-svg-box'); if(b) b.innerHTML=renderLocusSVG();" class="flex-1 accent-rose-800 cursor-pointer"/>
+                    </div>
+                  ` : `
+                    <div class="w-full max-w-[460px] mt-1.5 bg-white rounded-lg border border-gray-200 p-2 grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-1 text-[11px] shadow-sm shrink-0">
+                      ${[
+                        { k: 'h', lbl: 'h', min: -4, max: 4, step: 0.5 },
+                        { k: 'k', lbl: 'k', min: -4, max: 4, step: 0.5 },
+                        { k: 'r', lbl: 'r', min: 1, max: 5, step: 0.5 },
+                        { k: 'm', lbl: 'm', min: -3, max: 3, step: 0.5 },
+                        { k: 'c', lbl: 'c', min: -6, max: 6, step: 0.5 }
+                      ].map(sl => `
+                        <div>
+                          <div class="flex justify-between font-bold dse-math-serif"><span class="${sl.k === 'm' || sl.k === 'c' ? 'text-sky-700' : 'text-rose-800'}">${sl.lbl}</span><span id="lc-val-${sl.k}">${lcFmt(lcCircle[sl.k], 1)}</span></div>
+                          <input type="range" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${lcCircle[sl.k]}" oninput="setLcParam('${sl.k}', this.value)" class="w-full ${sl.k === 'm' || sl.k === 'c' ? 'accent-sky-700' : 'accent-rose-800'} cursor-pointer"/>
+                        </div>
+                      `).join('')}
+                    </div>
+                  `}
+                </div>
+
+                <div id="lc-info-panel" class="${stepsHidden ? 'hidden' : ''} ${isPhone ? 'flex-1 min-h-0 p-2.5' : 'md:col-span-6 p-3.5 sm:p-5 min-h-0'} flex flex-col justify-start bg-white overflow-y-auto steps-scroll classroom-scale-target">
+                  ${lcTab === 'loci' ? `
+                    <div class="space-y-3 text-xs sm:text-sm">
+                      <div class="rounded-xl border border-rose-200 bg-rose-50/50 p-3.5 space-y-1.5">
+                        <div class="text-[11px] font-bold text-rose-800 uppercase">${currentLang === 'zh' ? '幾何條件（Geometric Condition）' : 'Geometric Condition'}</div>
+                        <div class="font-bold text-gray-900">${curLocus.cond[currentLang]}</div>
+                      </div>
+                      <div class="rounded-xl border border-teal-200 bg-teal-50/50 p-3.5 space-y-1.5">
+                        <div class="text-[11px] font-bold text-teal-800 uppercase">${currentLang === 'zh' ? 'HKDSE 標準軌跡描述（Locus of P）' : 'HKDSE Standard Locus Description'}</div>
+                        <div class="font-bold text-teal-950 text-sm sm:text-base">${curLocus.desc[currentLang]}</div>
+                      </div>
+                      <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5 space-y-1">
+                        <div class="text-[11px] font-bold text-amber-900 uppercase">💡 ${currentLang === 'zh' ? 'HKDSE 奪分提示' : 'HKDSE Exam Tip'}</div>
+                        <div class="text-amber-950 font-medium">${curLocus.examTip[currentLang]}</div>
+                      </div>
+                    </div>
+                  ` : renderCircleEqInfoHTML()}
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+        applySiteWideDseMath(container);
+        return;
+      }
 
       if (topic.engine === 'poly-angles') {
         const polyTopicsList = TOPICS.filter(tp => tp.category === 'polygons');

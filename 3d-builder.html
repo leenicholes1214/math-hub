@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#5A180F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.json" />
   <title>HKDSE 3D 試題繪圖工具箱 | 3D Figure Builder</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -49,6 +54,12 @@
       stroke: #7B2418;
       stroke-width: 2;
     }
+    .vlabel-drag {
+      cursor: move;
+    }
+    .vlabel-drag:hover {
+      fill: #7B2418;
+    }
     .toast-enter {
       animation: toastPop 0.22s ease-out forwards;
     }
@@ -63,7 +74,7 @@
   <!-- ==================== TOP HEADER BAR ==================== -->
   <header class="bg-[#5A180F] text-white border-b-2 border-[#FFE17D]/60 px-2.5 sm:px-4 py-1.5 flex items-center justify-between gap-2 shrink-0 z-30 shadow-sm">
     <div class="flex items-center gap-2 min-w-0">
-      <button onclick="toggleLeftPanel()" class="lg:hidden px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-[#FFE17D] text-xs font-bold shrink-0" title="Toggle Toolbox">☰</button>
+      <button onclick="toggleLeftPanel()" id="btn-toggle-left" class="lg:hidden px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-[#FFE17D] text-xs font-bold shrink-0" title="Toggle Toolbox">☰</button>
       <div class="w-7 h-7 rounded-lg bg-[#FFE17D] text-[#5A180F] flex items-center justify-center font-extrabold text-xs shrink-0 shadow-sm math-serif">3D</div>
       <div class="min-w-0">
         <h1 id="hdr-title" class="text-xs sm:text-sm font-bold tracking-wide text-[#FFE17D] truncate">HKDSE 3D 試題繪圖工具箱</h1>
@@ -72,14 +83,16 @@
     </div>
 
     <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-      <button onclick="undo()" id="btn-undo" disabled class="px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 disabled:opacity-35 text-xs font-semibold transition" title="Undo (Ctrl+Z)">↶</button>
-      <button onclick="redo()" id="btn-redo" disabled class="px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 disabled:opacity-35 text-xs font-semibold transition" title="Redo (Ctrl+Y)">↷</button>
-      <div class="w-px h-4 bg-white/20 mx-0.5 hidden sm:block"></div>
-      <button onclick="setExamViewNow()" id="btn-set-exam" class="hidden md:inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-amber-100 text-xs font-medium transition">📌 <span data-i18n="setExamView">設為原圖</span></button>
+      <button onclick="undo()" id="btn-undo" disabled class="edit-only px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 disabled:opacity-35 text-xs font-semibold transition" title="Undo (Ctrl+Z)">↶</button>
+      <button onclick="redo()" id="btn-redo" disabled class="edit-only px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 disabled:opacity-35 text-xs font-semibold transition" title="Redo (Ctrl+Y)">↷</button>
+      <div class="edit-only w-px h-4 bg-white/20 mx-0.5 hidden sm:block"></div>
+      <button onclick="togglePresentMode()" id="btn-present-mode" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-amber-100 text-xs font-semibold transition">🎓 <span data-i18n="presentBtn">展示模式</span></button>
+      <button onclick="setExamViewNow()" id="btn-set-exam" class="edit-only hidden md:inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-amber-100 text-xs font-medium transition">📌 <span data-i18n="setExamView">設為原圖</span></button>
       <button onclick="resetToExamView()" id="btn-exam-view" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#FFE17D] hover:bg-amber-300 text-[#5A180F] text-xs font-bold transition shadow-sm">🎯 <span data-i18n="examView">試題原圖</span></button>
-      <button onclick="openExportModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-sm">⬇ <span data-i18n="exportBtn">匯出</span></button>
+      <button onclick="copyPNGToClipboard(state.opts.bwMode)" id="btn-quick-copy-png" class="edit-only hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-md bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition shadow-sm" title="Copy PNG Image">📋 <span data-i18n="copyPngQuick">複製圖片</span></button>
+      <button onclick="openExportModal()" class="edit-only inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-sm">⬇ <span data-i18n="exportBtn">匯出</span></button>
       <button onclick="toggleLang()" id="btn-lang" class="px-2 py-1 rounded-md bg-white/15 hover:bg-white/25 text-[#FFE17D] text-xs font-bold transition">EN</button>
-      <button onclick="toggleRightPanel()" class="lg:hidden px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-[#FFE17D] text-xs font-bold shrink-0" title="Toggle Inspector">⚙</button>
+      <button onclick="toggleRightPanel()" id="btn-toggle-right" class="edit-only lg:hidden px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-[#FFE17D] text-xs font-bold shrink-0" title="Toggle Inspector">⚙</button>
     </div>
   </header>
 
@@ -205,9 +218,12 @@
 
     <!-- RIGHT PANEL: OBJECTS & PROPERTIES INSPECTOR -->
     <aside id="right-panel" class="w-72 bg-white border-l border-stone-200 flex flex-col shrink-0 z-20 transition-transform duration-200 absolute lg:static inset-y-0 right-0 translate-x-full lg:translate-x-0 shadow-xl lg:shadow-none">
-      <div class="px-3 py-2 bg-stone-100 border-b border-stone-200 flex items-center justify-between shrink-0">
-        <span class="text-xs font-bold text-stone-700" data-i18n="inspectorTitle">圖形物件與屬性</span>
-        <span id="obj-count-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-stone-200 text-stone-600">0</span>
+      <div class="px-3 py-2 bg-stone-100 border-b border-stone-200 flex items-center justify-between gap-1 shrink-0">
+        <span class="text-xs font-bold text-stone-700 truncate" data-i18n="inspectorTitle">圖形物件與屬性</span>
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="resetVertexLabelOffsets()" class="px-1.5 py-0.5 rounded bg-white hover:bg-amber-50 border border-stone-300 text-[10px] font-semibold text-stone-600" title="Reset Label Positions" data-i18n="resetLblPos">重設標籤</button>
+          <span id="obj-count-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-stone-200 text-stone-600">0</span>
+        </div>
       </div>
 
       <!-- Inspector Sub-tabs -->
@@ -246,9 +262,11 @@
         <!-- 1. Image & Vector Export -->
         <div class="space-y-2">
           <div class="font-bold text-stone-800 text-sm" data-i18n="expImgSection">1. 匯出試卷／簡報圖片（高解析度 3× PNG / 向量 SVG）</div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button onclick="exportPNG(false)" class="px-3 py-2.5 rounded-xl bg-[#7B2418] hover:bg-[#5A180F] text-[#FFE17D] font-bold shadow-sm transition" data-i18n="expPngColor">🖼 彩色 PNG</button>
-            <button onclick="exportPNG(true)" class="px-3 py-2.5 rounded-xl bg-stone-900 hover:bg-black text-white font-bold shadow-sm transition" data-i18n="expPngBW">📄 黑白試卷 PNG</button>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <button onclick="copyPNGToClipboard(false)" class="px-3 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold shadow-sm transition" data-i18n="copyPngColor">📋 複製彩色 PNG</button>
+            <button onclick="copyPNGToClipboard(true)" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold shadow-sm transition" data-i18n="copyPngBW">📋 複製黑白 PNG</button>
+            <button onclick="exportPNG(false)" class="px-3 py-2.5 rounded-xl bg-[#7B2418] hover:bg-[#5A180F] text-[#FFE17D] font-bold shadow-sm transition" data-i18n="expPngColor">🖼 下載彩色 PNG</button>
+            <button onclick="exportPNG(true)" class="px-3 py-2.5 rounded-xl bg-stone-900 hover:bg-black text-white font-bold shadow-sm transition" data-i18n="expPngBW">📄 下載黑白 PNG</button>
             <button onclick="exportSVG(false)" class="px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[#7B2418] font-bold transition" data-i18n="expSvgColor">✦ 彩色 SVG</button>
             <button onclick="exportSVG(true)" class="px-3 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300 text-stone-800 font-bold transition" data-i18n="expSvgBW">✦ 黑白 SVG</button>
           </div>
@@ -263,7 +281,8 @@
               <span data-i18n="loadJson">📂 載入 .json 專案</span>
               <input type="file" accept=".json,application/json" onchange="importProjectJSON(event)" class="hidden">
             </label>
-            <button onclick="copyShareLink()" class="px-3 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold transition" data-i18n="copyShare">🔗 複製可旋轉分享連結</button>
+            <button onclick="copyShareLink(false)" class="px-3 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold transition" data-i18n="copyShare">🔗 複製可編輯分享連結</button>
+            <button onclick="copyShareLink(true)" class="px-3 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white font-bold transition" data-i18n="copyPresentShare">🎓 複製學生展示連結 (純 3D)</button>
           </div>
         </div>
 
@@ -318,6 +337,10 @@
         optWire: '線框',
         optBW: '黑白試卷',
         inspectorTitle: '圖形物件與屬性',
+        resetLblPos: '重設標籤',
+        presentBtn: '展示模式',
+        editBtn: '編輯模式',
+        copyPngQuick: '複製圖片',
         itabV: '頂點',
         itabE: '線段',
         itabF: '著色面',
@@ -325,17 +348,20 @@
         quickMeasure: '即時精確量度（單位）',
         exportModalTitle: '匯出圖形、儲存專案與 DSE_3D_BANK 程式碼',
         expImgSection: '1. 匯出試卷／簡報圖片（高解析度 3× PNG / 向量 SVG）',
-        expPngColor: '🖼 彩色 PNG',
-        expPngBW: '📄 黑白試卷 PNG',
+        copyPngColor: '📋 複製彩色 PNG',
+        copyPngBW: '📋 複製黑白 PNG',
+        expPngColor: '🖼 下載彩色 PNG',
+        expPngBW: '📄 下載黑白 PNG',
         expSvgColor: '✦ 彩色 SVG',
         expSvgBW: '✦ 黑白 SVG',
         expProjSection: '2. 儲存／載入專案檔（JSON）與互動分享連結',
         dlJson: '💾 下載 .json 專案',
         loadJson: '📂 載入 .json 專案',
-        copyShare: '🔗 複製可旋轉分享連結',
+        copyShare: '🔗 複製可編輯分享連結',
+        copyPresentShare: '🎓 複製學生展示連結 (純 3D)',
         expDseSection: '3. 匯出 math-hub 專用 DSE_3D_BANK 程式碼片段',
         copyCode: '📋 複製程式碼',
-        hintDefault: '拖曳旋轉 360° • Shift+拖曳平移 • 滾輪縮放',
+        hintDefault: '拖曳旋轉 360° • 拖曳頂點字母可微調位置 • Shift+拖曳平移',
         solids: {
           cuboid: '長方體',
           pyramid: '正四角錐體',
@@ -343,13 +369,16 @@
           prism: '直立三角柱',
           cylinder: '圓柱體',
           cone: '直立圓錐體',
+          frustum: '圓錐平截頭體',
+          coneHemi: '圓錐＋半球',
+          cylHemi: '圓柱＋半球',
           folding: '可摺疊紙片',
           blank: '空白空間'
         },
         params: {
           L: '長度 L', W: '闊度 W', H: '高度 H',
           b: '底邊 b', h: '高度 h', a: '邊長 a',
-          r: '半徑 r', fold: '兩面摺疊角 θ'
+          r: '半徑 r', r1: '頂圓半徑 r₁', r2: '底圓半徑 r₂', fold: '兩面摺疊角 θ'
         },
         tools: {
           select: '旋轉／選取',
@@ -417,6 +446,10 @@
         optWire: 'Wireframe',
         optBW: 'Exam B&W',
         inspectorTitle: 'Objects & Properties',
+        resetLblPos: 'Reset Labels',
+        presentBtn: 'Present',
+        editBtn: 'Edit Mode',
+        copyPngQuick: 'Copy PNG',
         itabV: 'Points',
         itabE: 'Lines',
         itabF: 'Planes',
@@ -424,17 +457,20 @@
         quickMeasure: 'Live Exact Measurements',
         exportModalTitle: 'Export Diagram, Save Project & DSE_3D_BANK Code',
         expImgSection: '1. Export Exam / Slide Graphics (3× High-Res PNG / Vector SVG)',
-        expPngColor: '🖼 Color PNG',
-        expPngBW: '📄 Exam B&W PNG',
+        copyPngColor: '📋 Copy Color PNG',
+        copyPngBW: '📋 Copy B&W PNG',
+        expPngColor: '🖼 Download Color PNG',
+        expPngBW: '📄 Download B&W PNG',
         expSvgColor: '✦ Color SVG',
         expSvgBW: '✦ B&W SVG',
         expProjSection: '2. Save / Load Project (JSON) & Shareable Link',
         dlJson: '💾 Download .json',
         loadJson: '📂 Load .json',
-        copyShare: '🔗 Copy Interactive Share Link',
+        copyShare: '🔗 Copy Editable Link',
+        copyPresentShare: '🎓 Copy Student View Link',
         expDseSection: '3. Export math-hub DSE_3D_BANK Code Snippet',
         copyCode: '📋 Copy Code',
-        hintDefault: 'Drag to rotate 360° • Shift+Drag to pan • Scroll to zoom',
+        hintDefault: 'Drag to rotate 360° • Drag vertex labels to nudge • Shift+Drag to pan',
         solids: {
           cuboid: 'Cuboid',
           pyramid: 'Square Pyramid',
@@ -442,13 +478,16 @@
           prism: 'Triangular Prism',
           cylinder: 'Cylinder',
           cone: 'Circular Cone',
+          frustum: 'Conical Frustum',
+          coneHemi: 'Cone + Hemi',
+          cylHemi: 'Cyl + Hemi',
           folding: 'Foldable Sheet',
           blank: 'Blank Space'
         },
         params: {
           L: 'Length L', W: 'Width W', H: 'Height H',
           b: 'Base b', h: 'Height h', a: 'Edge a',
-          r: 'Radius r', fold: 'Dihedral Angle θ'
+          r: 'Radius r', r1: 'Top Radius r₁', r2: 'Base Radius r₂', fold: 'Dihedral Angle θ'
         },
         tools: {
           select: 'Rotate / Select',
@@ -534,9 +573,10 @@
       angleCustomLabel: '' // empty = exact degrees
     };
 
+    let presentMode = false;
     let state = {
       solidType: 'cuboid',
-      params: { L: 8, W: 5, H: 4, b: 6, h: 6, a: 6, r: 3, fold: 80 },
+      params: { L: 8, W: 5, H: 4, b: 6, h: 6, a: 6, r: 3, r1: 1.8, r2: 3.6, fold: 80 },
       cam: { yaw: -0.58, pitch: 0.36, zoom: 1.0, panX: 0, panY: 0 },
       examCam: { yaw: -0.58, pitch: 0.36, zoom: 1.0, panX: 0, panY: 0, fold: 80 },
       opts: {
@@ -609,6 +649,9 @@
       { id: 'prism', icon: '◿', params: ['L', 'W', 'H'] },
       { id: 'cylinder', icon: '⌭', params: ['r', 'h'] },
       { id: 'cone', icon: '⧋', params: ['r', 'h'] },
+      { id: 'frustum', icon: '⏢', params: ['r1', 'r2', 'h'] },
+      { id: 'coneHemi', icon: '◓', params: ['r', 'h'] },
+      { id: 'cylHemi', icon: ' capsule'.replace(' capsule', '⍌'), params: ['r', 'h'] },
       { id: 'folding', icon: '◫', params: ['L', 'W', 'fold'] },
       { id: 'blank', icon: '⊹', params: [] }
     ];
@@ -723,6 +766,40 @@
         segments.push({ id: 'e_cone_h', a: V, b: O, isBase: false, color: '#0284c7', style: 'dashed', width: 1.8, label: `${fmtNum(h)} cm`, showLen: true });
         segments.push({ id: 'e_cone_r', a: O, b: A, isBase: false, color: '#dc2626', style: 'dashed', width: 1.8, label: `${fmtNum(r)} cm`, showLen: true });
         marks.push({ id: 'm_cone_rt', type: 'right', a: V, b: O, c: A, color: '#0284c7', label: '' });
+      } else if (type === 'frustum') {
+        const r1 = p.r1 || 1.8, r2 = p.r2 || 3.6, h = p.h;
+        const y0 = -h / 2, y1 = h / 2;
+        const O = addV('O', [0, y0, 0]);
+        const Ot = addV('O′', [0, y1, 0]);
+        const A = addV('A', [r2, y0, 0]);
+        const B = addV('B', [r1, y1, 0]);
+        curves.push({ type: 'frustum', r1, r2, y0, y1, isBase: true });
+        segments.push({ id: 'e_fru_h', a: Ot, b: O, isBase: false, color: '#0284c7', style: 'dashed', width: 1.8, label: `${fmtNum(h)} cm`, showLen: true });
+        segments.push({ id: 'e_fru_r2', a: O, b: A, isBase: false, color: '#dc2626', style: 'dashed', width: 1.8, label: `${fmtNum(r2)} cm`, showLen: true });
+        segments.push({ id: 'e_fru_r1', a: Ot, b: B, isBase: false, color: '#059669', style: 'dashed', width: 1.8, label: `${fmtNum(r1)} cm`, showLen: true });
+        marks.push({ id: 'm_fru_rt', type: 'right', a: Ot, b: O, c: A, color: '#0284c7', label: '' });
+      } else if (type === 'coneHemi') {
+        const r = p.r, h = p.h;
+        const yEq = -0.5, yTop = yEq + h;
+        const O = addV('O', [0, yEq, 0]);
+        const V = addV('V', [0, yTop, 0]);
+        const A = addV('A', [r, yEq, 0]);
+        const B = addV('B', [0, yEq - r, 0]);
+        curves.push({ type: 'coneHemi', r, yEq, yTop, isBase: true });
+        segments.push({ id: 'e_ch_h', a: V, b: O, isBase: false, color: '#0284c7', style: 'dashed', width: 1.8, label: `${fmtNum(h)} cm`, showLen: true });
+        segments.push({ id: 'e_ch_r', a: O, b: A, isBase: false, color: '#dc2626', style: 'dashed', width: 1.8, label: `${fmtNum(r)} cm`, showLen: true });
+        marks.push({ id: 'm_ch_rt', type: 'right', a: V, b: O, c: A, color: '#0284c7', label: '' });
+      } else if (type === 'cylHemi') {
+        const r = p.r, h = p.h;
+        const y0 = -h * 0.55, y1 = h * 0.45;
+        const O = addV('O', [0, y0, 0]);
+        const Ot = addV('O′', [0, y1, 0]);
+        const A = addV('A', [r, y0, 0]);
+        const T = addV('T', [0, y1 + r, 0]);
+        curves.push({ type: 'cylHemi', r, y0, y1, isBase: true });
+        segments.push({ id: 'e_cyh_h', a: Ot, b: O, isBase: false, color: '#0284c7', style: 'dashed', width: 1.8, label: `${fmtNum(h)} cm`, showLen: true });
+        segments.push({ id: 'e_cyh_r', a: O, b: A, isBase: false, color: '#dc2626', style: 'dashed', width: 1.8, label: `${fmtNum(r)} cm`, showLen: true });
+        marks.push({ id: 'm_cyh_rt', type: 'right', a: Ot, b: O, c: A, color: '#0284c7', label: '' });
       } else if (type === 'folding') {
         const L = p.L, W = p.W, foldDeg = p.fold;
         const rad = foldDeg * Math.PI / 180;
@@ -909,54 +986,96 @@
         parts.push(`<path d="${d}" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="${f.isBase ? 0 : 1.4}"/>`);
       }
 
-      // 4. Curved Solids (Cylinder / Cone) with true orthographic ellipse & hidden back arc
+      // 4. Curved Solids (Cylinder / Cone / Frustum / Composite Hemispheres)
       for (const c of state.curves) {
         const N = 72;
-        const drawCircle = (yVal, isTop) => {
+        const strokeCol = bw ? '#0f172a' : '#1e293b';
+        const drawCircle = (rad, yVal, hideBack) => {
           const pts = [];
           for (let i = 0; i <= N; i++) {
             const th = (i / N) * Math.PI * 2;
-            pts.push(project3D([c.r * Math.cos(th), yVal, c.r * Math.sin(th)], state.cam, scale));
+            pts.push(project3D([rad * Math.cos(th), yVal, rad * Math.sin(th)], state.cam, scale));
           }
-          // Determine front vs back by z relative to center
           const ctr = project3D([0, yVal, 0], state.cam, scale);
-          const strokeCol = bw ? '#0f172a' : '#1e293b';
           for (let i = 0; i < N; i++) {
             const p1 = pts[i], p2 = pts[i + 1];
             const midZ = (p1.z + p2.z) / 2;
-            const hidden = state.opts.autoHidden && !isTop && midZ < ctr.z - 0.02;
+            const hidden = state.opts.autoHidden && hideBack && midZ < ctr.z - 0.02;
             parts.push(`<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="2" ${hidden ? 'stroke-dasharray="6,4" opacity="0.65"' : ''}/>`);
           }
           return pts;
         };
-
-        const basePts = drawCircle(c.y0, false);
-        const strokeCol = bw ? '#0f172a' : '#1e293b';
-        // Find left/right silhouette extremes in screen X
-        let minPt = basePts[0], maxPt = basePts[0];
-        for (const q of basePts) {
-          if (q.x < minPt.x) minPt = q;
-          if (q.x > maxPt.x) maxPt = q;
-        }
-        if (c.type === 'cylinder') {
-          const topPts = drawCircle(c.y1, true);
-          let tMin = topPts[0], tMax = topPts[0];
-          for (const q of topPts) {
-            if (q.x < tMin.x) tMin = q;
-            if (q.x > tMax.x) tMax = q;
+        const extremes = (pts) => {
+          let minPt = pts[0], maxPt = pts[0];
+          for (const q of pts) {
+            if (q.x < minPt.x) minPt = q;
+            if (q.x > maxPt.x) maxPt = q;
           }
+          return { minPt, maxPt };
+        };
+        const drawHemisphereDome = (rad, yEq, isBottom) => {
+          const ctr = project3D([0, yEq, 0], state.cam, scale);
+          const Rpx = rad * scale;
+          // True orthographic silhouette of a hemisphere is a circular arc of radius Rpx centered at ctr
+          const d = isBottom
+            ? `M ${(ctr.x - Rpx).toFixed(1)},${ctr.y.toFixed(1)} A ${Rpx.toFixed(1)},${Rpx.toFixed(1)} 0 0 0 ${(ctr.x + Rpx).toFixed(1)},${ctr.y.toFixed(1)}`
+            : `M ${(ctr.x - Rpx).toFixed(1)},${ctr.y.toFixed(1)} A ${Rpx.toFixed(1)},${Rpx.toFixed(1)} 0 0 1 ${(ctr.x + Rpx).toFixed(1)},${ctr.y.toFixed(1)}`;
+          if (!state.opts.wireframe && !bw) {
+            parts.push(`<path d="${d} Z" fill="#e2e8f0" fill-opacity="0.22"/>`);
+          }
+          parts.push(`<path d="${d}" fill="none" stroke="${strokeCol}" stroke-width="2"/>`);
+        };
+
+        if (c.type === 'cylinder') {
+          const basePts = drawCircle(c.r, c.y0, true);
+          const topPts = drawCircle(c.r, c.y1, false);
+          const { minPt, maxPt } = extremes(basePts);
+          const { minPt: tMin, maxPt: tMax } = extremes(topPts);
           if (!state.opts.wireframe && !bw) {
             parts.push(`<polygon points="${minPt.x.toFixed(1)},${minPt.y.toFixed(1)} ${maxPt.x.toFixed(1)},${maxPt.y.toFixed(1)} ${tMax.x.toFixed(1)},${tMax.y.toFixed(1)} ${tMin.x.toFixed(1)},${tMin.y.toFixed(1)}" fill="#e2e8f0" fill-opacity="0.18"/>`);
           }
           parts.push(`<line x1="${minPt.x.toFixed(1)}" y1="${minPt.y.toFixed(1)}" x2="${tMin.x.toFixed(1)}" y2="${tMin.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="2"/>`);
           parts.push(`<line x1="${maxPt.x.toFixed(1)}" y1="${maxPt.y.toFixed(1)}" x2="${tMax.x.toFixed(1)}" y2="${tMax.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="2"/>`);
         } else if (c.type === 'cone') {
+          const basePts = drawCircle(c.r, c.y0, true);
+          const { minPt, maxPt } = extremes(basePts);
           const apex = project3D([0, c.y1, 0], state.cam, scale);
           if (!state.opts.wireframe && !bw) {
             parts.push(`<polygon points="${minPt.x.toFixed(1)},${minPt.y.toFixed(1)} ${maxPt.x.toFixed(1)},${maxPt.y.toFixed(1)} ${apex.x.toFixed(1)},${apex.y.toFixed(1)}" fill="#e2e8f0" fill-opacity="0.18"/>`);
           }
           parts.push(`<line x1="${minPt.x.toFixed(1)}" y1="${minPt.y.toFixed(1)}" x2="${apex.x.toFixed(1)}" y2="${apex.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="2"/>`);
           parts.push(`<line x1="${maxPt.x.toFixed(1)}" y1="${maxPt.y.toFixed(1)}" x2="${apex.x.toFixed(1)}" y2="${apex.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="2"/>`);
+        } else if (c.type === 'frustum') {
+          const basePts = drawCircle(c.r2, c.y0, true);
+          const topPts = drawCircle(c.r1, c.y1, false);
+          const { minPt, maxPt } = extremes(basePts);
+          const { minPt: tMin, maxPt: tMax } = extremes(topPts);
+          if (!state.opts.wireframe && !bw) {
+            parts.push(`<polygon points="${minPt.x.toFixed(1)},${minPt.y.toFixed(1)} ${maxPt.x.toFixed(1)},${maxPt.y.toFixed(1)} ${tMax.x.toFixed(1)},${tMax.y.toFixed(1)} ${tMin.x.toFixed(1)},${tMin.y.toFixed(1)}" fill="#e2e8f0" fill-opacity="0.20"/>`);
+          }
+          parts.push(`<line x1="${minPt.x.toFixed(1)}" y1="${minPt.y.toFixed(1)}" x2="${tMin.x.toFixed(1)}" y2="${tMin.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="2"/>`);
+          parts.push(`<line x1="${maxPt.x.toFixed(1)}" y1="${maxPt.y.toFixed(1)}" x2="${tMax.x.toFixed(1)}" y2="${tMax.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="2"/>`);
+        } else if (c.type === 'coneHemi') {
+          drawHemisphereDome(c.r, c.yEq, true);
+          const eqPts = drawCircle(c.r, c.yEq, true);
+          const { minPt, maxPt } = extremes(eqPts);
+          const apex = project3D([0, c.yTop, 0], state.cam, scale);
+          if (!state.opts.wireframe && !bw) {
+            parts.push(`<polygon points="${minPt.x.toFixed(1)},${minPt.y.toFixed(1)} ${maxPt.x.toFixed(1)},${maxPt.y.toFixed(1)} ${apex.x.toFixed(1)},${apex.y.toFixed(1)}" fill="#e2e8f0" fill-opacity="0.18"/>`);
+          }
+          parts.push(`<line x1="${minPt.x.toFixed(1)}" y1="${minPt.y.toFixed(1)}" x2="${apex.x.toFixed(1)}" y2="${apex.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="2"/>`);
+          parts.push(`<line x1="${maxPt.x.toFixed(1)}" y1="${maxPt.y.toFixed(1)}" x2="${apex.x.toFixed(1)}" y2="${apex.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="2"/>`);
+        } else if (c.type === 'cylHemi') {
+          drawHemisphereDome(c.r, c.y1, false);
+          const basePts = drawCircle(c.r, c.y0, true);
+          const topPts = drawCircle(c.r, c.y1, true);
+          const { minPt, maxPt } = extremes(basePts);
+          const { minPt: tMin, maxPt: tMax } = extremes(topPts);
+          if (!state.opts.wireframe && !bw) {
+            parts.push(`<polygon points="${minPt.x.toFixed(1)},${minPt.y.toFixed(1)} ${maxPt.x.toFixed(1)},${maxPt.y.toFixed(1)} ${tMax.x.toFixed(1)},${tMax.y.toFixed(1)} ${tMin.x.toFixed(1)},${tMin.y.toFixed(1)}" fill="#e2e8f0" fill-opacity="0.18"/>`);
+          }
+          parts.push(`<line x1="${minPt.x.toFixed(1)}" y1="${minPt.y.toFixed(1)}" x2="${tMin.x.toFixed(1)}" y2="${tMin.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="2"/>`);
+          parts.push(`<line x1="${maxPt.x.toFixed(1)}" y1="${maxPt.y.toFixed(1)}" x2="${tMax.x.toFixed(1)}" y2="${tMax.y.toFixed(1)}" stroke="${strokeCol}" stroke-width="2"/>`);
         }
       }
 
@@ -1050,7 +1169,8 @@
           const off = 16;
           const lx = q.x + (vx / vl) * off + (v.dx || 0);
           const ly = q.y + (vy / vl) * off + (v.dy || 0);
-          parts.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-family="Times New Roman, Times, serif" font-style="italic" font-size="18" font-weight="700" fill="${bw ? '#000000' : '#0f172a'}" paint-order="stroke" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round" pointer-events="none">${v.label}</text>`);
+          const dragAttr = (!forExport && activeTool === 'select') ? `class="vlabel-drag" data-vlabel="${v.id}"` : 'pointer-events="none"';
+          parts.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-family="Times New Roman, Times, serif" font-style="italic" font-size="18" font-weight="700" fill="${bw ? '#000000' : '#0f172a'}" paint-order="stroke" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round" ${dragAttr}>${v.label}</text>`);
         }
       }
 
@@ -1255,16 +1375,35 @@
       syncAllUI();
     }
 
+    function resetVertexLabelOffsets() {
+      pushHistory();
+      state.vertices.forEach(v => { v.dx = 0; v.dy = 0; });
+      renderScene();
+      showToast(lang === 'zh' ? '已重設所有頂點標籤位置' : 'Vertex label positions reset');
+    }
+
     // =========================================================================
-    // 7. CAMERA INTERACTION (360° Rotate, Shift+Drag Pan, Wheel/Pinch Zoom)
+    // 7. CAMERA INTERACTION (360° Rotate, Label Drag, Shift+Drag Pan, Zoom)
     // =========================================================================
     (function initCanvasControls() {
       const wrap = document.getElementById('canvas-wrap');
+      const svg = document.getElementById('scene-svg');
       let dragging = false, moved = false, startX = 0, startY = 0;
       let startYaw = 0, startPitch = 0, startPanX = 0, startPanY = 0, isPan = false;
+      let dragLabelVert = null, startLblDx = 0, startLblDy = 0;
       let lastPinchDist = null;
 
       wrap.addEventListener('pointerdown', (e) => {
+        if (e.target && e.target.dataset && e.target.dataset.vlabel && activeTool === 'select') {
+          const v = getVertexById(e.target.dataset.vlabel);
+          if (v) {
+            dragLabelVert = v;
+            startX = e.clientX; startY = e.clientY;
+            startLblDx = v.dx || 0; startLblDy = v.dy || 0;
+            wrap.setPointerCapture(e.pointerId);
+            return;
+          }
+        }
         if (e.target && e.target.dataset && e.target.dataset.vid && activeTool !== 'select') {
           onVertexClick(e.target.dataset.vid);
           return;
@@ -1279,6 +1418,15 @@
       });
 
       wrap.addEventListener('pointermove', (e) => {
+        if (dragLabelVert) {
+          const rect = svg.getBoundingClientRect();
+          const sx = rect.width ? (800 / rect.width) : 1;
+          const sy = rect.height ? (600 / rect.height) : 1;
+          dragLabelVert.dx = startLblDx + (e.clientX - startX) * sx;
+          dragLabelVert.dy = startLblDy + (e.clientY - startY) * sy;
+          renderScene();
+          return;
+        }
         if (!dragging) return;
         const dx = e.clientX - startX;
         const dy = e.clientY - startY;
@@ -1294,6 +1442,10 @@
       });
 
       wrap.addEventListener('pointerup', (e) => {
+        if (dragLabelVert) {
+          dragLabelVert = null;
+          return;
+        }
         if (dragging && !moved && e.target && e.target.dataset && e.target.dataset.vid) {
           onVertexClick(e.target.dataset.vid);
         }
@@ -1678,7 +1830,7 @@
       showToast(I18N[lang].toasts.svgDone);
     }
 
-    function exportPNG(forceBW) {
+    function renderPNGBlob(forceBW, cb) {
       const svgStr = buildStandaloneSVGString(forceBW);
       const img = new Image();
       const url = URL.createObjectURL(new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' }));
@@ -1690,12 +1842,32 @@
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         URL.revokeObjectURL(url);
-        canvas.toBlob(blob => {
-          if (blob) triggerDownload(blob, `hkdse-3d-${state.solidType}${forceBW ? '-bw' : ''}.png`);
-          showToast(I18N[lang].toasts.pngDone);
-        }, 'image/png');
+        canvas.toBlob(blob => cb(blob), 'image/png');
       };
       img.src = url;
+    }
+
+    function exportPNG(forceBW) {
+      renderPNGBlob(forceBW, blob => {
+        if (blob) triggerDownload(blob, `hkdse-3d-${state.solidType}${forceBW ? '-bw' : ''}.png`);
+        showToast(I18N[lang].toasts.pngDone);
+      });
+    }
+
+    function copyPNGToClipboard(forceBW) {
+      renderPNGBlob(forceBW, async blob => {
+        if (!blob) return;
+        try {
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            showToast(lang === 'zh' ? '📋 已複製高解析度 PNG（可直接貼進 Word！）' : '📋 High-res PNG copied — paste directly into Word!');
+            return;
+          }
+        } catch (_) {}
+        // Graceful fallback to download if browser blocks clipboard image write
+        triggerDownload(blob, `hkdse-3d-${state.solidType}${forceBW ? '-bw' : ''}.png`);
+        showToast(lang === 'zh' ? '瀏覽器限制直接複製圖片，已自動改為下載 PNG' : 'Clipboard image blocked; downloaded PNG instead');
+      });
     }
 
     function downloadProjectJSON() {
@@ -1740,12 +1912,37 @@
       document.body.removeChild(ta);
     }
 
-    function copyShareLink() {
+    function copyShareLink(presentOnly = false) {
       try {
         const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
-        const url = `${location.origin}${location.pathname}#scene=${b64}`;
+        const q = presentOnly ? '?present=1' : '';
+        const url = `${location.origin}${location.pathname}${q}#scene=${b64}`;
         copyTextSafe(url);
       } catch (_) {}
+    }
+
+    function applyPresentMode() {
+      const lp = document.getElementById('left-panel');
+      const rp = document.getElementById('right-panel');
+      const btnL = document.getElementById('btn-toggle-left');
+      const pBtn = document.getElementById('btn-present-mode');
+      if (lp) lp.classList.toggle('hidden', presentMode);
+      if (rp) rp.classList.toggle('hidden', presentMode);
+      if (btnL) btnL.classList.toggle('hidden', presentMode);
+      document.querySelectorAll('.edit-only').forEach(el => el.classList.toggle('hidden', presentMode));
+      if (pBtn) {
+        const t = I18N[lang];
+        pBtn.innerHTML = presentMode ? `✏ <span>${t.editBtn}</span>` : `🎓 <span>${t.presentBtn}</span>`;
+        pBtn.className = presentMode
+          ? 'inline-flex items-center gap-1 px-2 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-[#5A180F] text-xs font-bold transition shadow-sm'
+          : 'inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-amber-100 text-xs font-semibold transition';
+      }
+      if (presentMode) setActiveTool('select');
+    }
+
+    function togglePresentMode() {
+      presentMode = !presentMode;
+      applyPresentMode();
     }
 
     function generateDseBankSnippet() {
@@ -1842,6 +2039,7 @@ ${labels}
         const k = el.getAttribute('data-i18n');
         if (t[k]) el.textContent = t[k];
       });
+      applyPresentMode();
     }
 
     let toastTimer = null;
@@ -1882,8 +2080,12 @@ ${labels}
       }
     });
 
-    // Boot: Load from URL hash if shared, otherwise initialize Cuboid
+    // Boot: Load from URL hash & ?present=1 if shared, otherwise initialize Cuboid
     (function boot() {
+      try {
+        const sp = new URLSearchParams(location.search);
+        if (sp.get('present') === '1' || sp.get('student') === '1') presentMode = true;
+      } catch (_) {}
       let loadedFromHash = false;
       if (location.hash && location.hash.startsWith('#scene=')) {
         try {
@@ -1897,6 +2099,7 @@ ${labels}
       }
       if (!loadedFromHash) applySolidPreset('cuboid', false);
       else syncAllUI();
+      applyPresentMode();
     })();
   </script>
 </body>

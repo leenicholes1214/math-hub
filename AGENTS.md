@@ -11,7 +11,9 @@ Guidelines for AI coding agents working on **math-hub** (`leenicholes1214/math-h
 - **Clarify Before Executing (Traditional Chinese):** Before implementing any non-trivial feature, module, or layout change, ask targeted clarifying questions in **Traditional Chinese** to confirm:
   1. Whether to extend `index.html` directly or create a separate standalone HTML tool.
   2. Specific teaching scenarios, HKDSE past-paper questions, or interactive controls required.
-  3. Layout or UX preferences when multiple valid approaches exist.
+  3. Layout, header/title preferences (always ask before adding a school name or custom title to a new tool/page), and UX options when multiple valid approaches exist.
+- **Preview & Test Before Pushing:** **Never** push or overwrite `main` (GitHub Pages) immediately after editing. Always provide a local/embedded preview first so the user can test it, and only push to `main` after explicit user confirmation.
+- **HKDSE Syllabus Boundary:** Keep content strictly within the current HKDSE Compulsory Part syllabus (note: True Bearing / Compass Bearing is **out of syllabus** and should not be added).
 - **Bilingual HK Standard:** All user-facing UI, proofs, solutions, and controls must provide parallel **Traditional Chinese (Hong Kong standard)** and **English** (`zh` / `en`).
 
 ---
