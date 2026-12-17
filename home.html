@@ -1,0 +1,2764 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F172A" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <title>數學互動教學總覽 | Interactive Math Teaching Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F7F6F2;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --ink-primary: #18181B;
+      --ink-secondary: #52525B;
+      --ink-muted: #71717A;
+      --border-subtle: #E6E3DC;
+      --border-mid: #CBD5E1;
+      --navy-900: #0F172A;
+      --navy-800: #1E293B;
+      --indigo-600: #4F46E5;
+      --indigo-700: #4338CA;
+      --indigo-50: #EEF2FF;
+      --indigo-100: #E0E7FF;
+      --indigo-200: #C7D2FE;
+      --amber-200: #FDE68A;
+      --amber-300: #FCD34D;
+      --amber-50: #FFFBEB;
+      --amber-700: #B45309;
+      --amber-800: #92400E;
+      --emerald-50: #ECFDF5;
+      --emerald-300: #6EE7B7;
+      --emerald-400: #34D399;
+      --emerald-500: #10B981;
+      --emerald-700: #047857;
+      --rose-50: #FFF1F2;
+      --rose-600: #E11D48;
+      --rose-700: #BE123C;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-card: 0 14px 30px -12px rgba(15, 23, 42, 0.14);
+      --shadow-modal: 0 24px 50px -12px rgba(15, 23, 42, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: 'Noto Sans TC', 'PingFang HK', 'Microsoft JhengHei', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .dse-math-serif {
+      font-family: 'Times New Roman', Times, Georgia, serif;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1152px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 0 24px;
+      }
+    }
+
+    /* ================= Header ================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--navy-900);
+      color: var(--amber-300);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-mark svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy-900);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-subtitle {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .brand-title { font-size: 18px; }
+      .brand-subtitle { display: block; }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid #E2E8F0;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      color: var(--navy-900);
+    }
+
+    .lang-btn.active {
+      background: #FFFFFF;
+      color: var(--navy-900);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 13px;
+      min-height: 38px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: #334155;
+      border-color: #E2E8F0;
+    }
+
+    .btn-outline:hover {
+      background: #F8FAFC;
+      border-color: var(--border-mid);
+    }
+
+    .btn-primary {
+      background: var(--navy-900);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+      background: var(--navy-800);
+    }
+
+    .btn-indigo-soft {
+      background: var(--indigo-50);
+      color: var(--indigo-700);
+      border-color: var(--indigo-200);
+    }
+
+    .btn-indigo-soft:hover {
+      background: var(--indigo-100);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--rose-600);
+      font-size: 12px;
+      padding: 8px 12px;
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--rose-50);
+    }
+
+    .hide-sm {
+      display: none;
+    }
+    @media (min-width: 768px) {
+      .hide-sm { display: inline; }
+    }
+
+    /* ================= Hero ================= */
+    .hero-section {
+      background-color: var(--navy-900);
+      background-image:
+        radial-gradient(circle at 18% 20%, rgba(99, 102, 241, 0.28), transparent 45%),
+        radial-gradient(circle at 86% 18%, rgba(245, 158, 11, 0.18), transparent 42%),
+        linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+      color: #FFFFFF;
+      padding: 32px 0 36px;
+    }
+
+    .hero-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    @media (min-width: 960px) {
+      .hero-section { padding: 40px 0 44px; }
+      .hero-layout {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+    }
+
+    .hero-copy {
+      max-width: 660px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--amber-200);
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .hero-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald-400);
+      flex-shrink: 0;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      color: #FFFFFF;
+    }
+
+    @media (min-width: 640px) {
+      .hero-title { font-size: 30px; }
+    }
+
+    .hero-desc {
+      margin: 10px 0 0;
+      font-size: 14px;
+      color: #CBD5E1;
+      line-height: 1.65;
+    }
+
+    @media (min-width: 640px) {
+      .hero-desc { font-size: 15px; }
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px 14px;
+      min-width: 96px;
+      backdrop-filter: blur(6px);
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #FFFFFF;
+    }
+
+    .stat-val.amber { color: var(--amber-300); }
+    .stat-val.emerald { color: var(--emerald-300); }
+
+    .stat-label {
+      font-size: 11px;
+      color: #CBD5E1;
+      margin-top: 3px;
+    }
+
+    /* ================= Main Workspace ================= */
+    .main-wrap {
+      flex: 1;
+      padding: 24px 0 36px;
+    }
+
+    .filter-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .filter-panel { padding: 18px 20px; }
+    }
+
+    .filter-top-row {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .filter-top-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 440px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: #94A3B8;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      font-size: 14px;
+      color: var(--ink-primary);
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    .search-input:focus {
+      background: #FFFFFF;
+      border-color: var(--indigo-600);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .grade-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .grade-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-right: 2px;
+      flex-shrink: 0;
+    }
+
+    .grade-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .grade-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #E2E8F0;
+      background: #F8FAFC;
+      color: #475569;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .grade-pill:hover {
+      background: #F1F5F9;
+      color: var(--navy-900);
+    }
+
+    .grade-pill.active {
+      background: var(--indigo-600);
+      color: #FFFFFF;
+      border-color: var(--indigo-600);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid #F1F5F9;
+    }
+
+    .cat-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 2px 0;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      color: #475569;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+
+    .cat-pill:hover {
+      background: #F8FAFC;
+      color: var(--navy-900);
+    }
+
+    .cat-pill.active {
+      background: var(--navy-900);
+      color: #FFFFFF;
+      border-color: var(--navy-900);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cat-count {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: #64748B;
+    }
+
+    .cat-pill.active .cat-count {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+    }
+
+    .result-count {
+      font-size: 12px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    /* ================= Cards Grid ================= */
+    .sites-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .sites-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .sites-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .site-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .site-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-card);
+      border-color: var(--border-mid);
+    }
+
+    .site-card.is-placeholder {
+      border-style: dashed;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .site-card.is-placeholder:hover {
+      background: #FFFFFF;
+      border-style: solid;
+    }
+
+    .card-banner {
+      position: relative;
+      height: 116px;
+      overflow: hidden;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    .card-banner svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .badge-cat {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    .badge-cat.geometry { background: var(--indigo-50); color: var(--indigo-700); }
+    .badge-cat.dse { background: var(--rose-50); color: var(--rose-700); }
+    .badge-cat.games { background: var(--amber-50); color: var(--amber-800); }
+    .badge-cat.tools { background: var(--emerald-50); color: var(--emerald-700); }
+
+    .badge-grade {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.86);
+      color: var(--amber-200);
+      backdrop-filter: blur(4px);
+    }
+
+    .card-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy-900);
+      line-height: 1.35;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .status-pill.live {
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+    }
+
+    .status-pill.placeholder {
+      background: var(--amber-50);
+      color: var(--amber-700);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .status-pill.live .status-dot { background: var(--emerald-500); }
+    .status-pill.placeholder .status-dot { background: #F59E0B; }
+
+    .card-desc {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .card-tags {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-chip {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--bg-subtle);
+      color: #475569;
+    }
+
+    .card-actions {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #F1F5F9;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-cta {
+      flex: 1;
+      min-height: 42px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+
+    .card-cta.btn-primary:hover {
+      background: var(--indigo-700);
+    }
+
+    .btn-icon {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 12px;
+      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      color: #64748B;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .btn-icon svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .btn-icon:hover {
+      background: #F8FAFC;
+      color: var(--navy-900);
+      border-color: var(--border-mid);
+    }
+
+    /* ================= Empty State ================= */
+    .empty-state {
+      text-align: center;
+      padding: 52px 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+    }
+
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      color: #94A3B8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+    }
+
+    .empty-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .empty-state h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .empty-state p {
+      margin: 6px 0 16px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    /* ================= Footer ================= */
+    .site-footer {
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.72);
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      padding: 18px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    @media (min-width: 640px) {
+      .footer-inner { flex-direction: row; }
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--ink-muted);
+      font-size: 12px;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    .link-btn:hover {
+      color: var(--navy-900);
+    }
+
+    /* ================= Modals ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-dialog {
+      background: #FFFFFF;
+      border-radius: var(--radius-xl);
+      border: 1px solid #E2E8F0;
+      box-shadow: var(--shadow-modal);
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-dialog.wide {
+      max-width: 600px;
+    }
+
+    .modal-header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #FFFFFF;
+      padding: 16px 20px;
+      border-bottom: 1px solid #F1F5F9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #64748B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .modal-close svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .modal-close:hover {
+      background: #F1F5F9;
+      color: var(--navy-900);
+    }
+
+    .modal-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 14px;
+      color: var(--ink-primary);
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      border-color: var(--indigo-600);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .field-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+    }
+
+    .level-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .level-check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #E2E8F0;
+      background: #F8FAFC;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .level-check-item:hover {
+      background: #F1F5F9;
+    }
+
+    .modal-footer {
+      padding-top: 14px;
+      border-top: 1px solid #F1F5F9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .config-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+
+    .config-textarea {
+      width: 100%;
+      padding: 12px;
+      font-size: 12px;
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      outline: none;
+      resize: vertical;
+    }
+
+    /* ================= QR Code Modal ================= */
+    .qr-modal-dialog {
+      max-width: 468px;
+      transition: max-width 0.2s ease, background-color 0.2s ease;
+    }
+
+    .qr-modal-backdrop.is-large {
+      background: rgba(9, 13, 26, 0.94);
+    }
+
+    .qr-modal-backdrop.is-large .qr-modal-dialog {
+      max-width: 680px;
+    }
+
+    .qr-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .qr-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .qr-site-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy-900);
+      line-height: 1.35;
+    }
+
+    .qr-modal-backdrop.is-large .qr-site-title {
+      font-size: 24px;
+    }
+
+    .qr-level-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--navy-900);
+      color: var(--amber-200);
+    }
+
+    .qr-frame {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.14);
+      width: 248px;
+      height: 248px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: width 0.2s ease, height 0.2s ease;
+    }
+
+    .qr-modal-backdrop.is-large .qr-frame {
+      width: min(420px, 50vh, 74vw);
+      height: min(420px, 50vh, 74vw);
+      padding: 16px;
+    }
+
+    .qr-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .qr-hint {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .qr-url-box {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      font-size: 12px;
+      color: #334155;
+      word-break: break-all;
+      text-align: center;
+    }
+
+    .qr-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 440px) {
+      .qr-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-icon.btn-qr:hover {
+      background: var(--indigo-50);
+      color: var(--indigo-700);
+      border-color: var(--indigo-200);
+    }
+
+    /* ================= Toast ================= */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: var(--navy-900);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.28);
+      animation: toastIn 0.2s ease-out forwards;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Sticky Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <polygon points="16,4 28,11 28,23 16,28 4,23 4,11" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M16 4v12m0 0l12-5m-12 5L4 11m12 5v12" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.5 2" opacity="0.85" />
+            <circle cx="16" cy="16" r="2.2" fill="#FDE68A" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 id="brandTitle" class="brand-title">數學互動教學總覽</h1>
+          <p id="brandSubtitle" class="brand-subtitle">HKDSE 數學互動工具・視覺化教材・課堂活動統一入口</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button id="btnLangZh" type="button" onclick="setLanguage('zh')" class="lang-btn active">繁中</button>
+          <button id="btnLangEn" type="button" onclick="setLanguage('en')" class="lang-btn">EN</button>
+        </div>
+
+        <button id="btnPortalQr" type="button" onclick="openPortalQr()" class="btn btn-outline" title="顯示主頁 QR Code">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3h-1"/><path d="M14 20h3"/><path d="M20 20h1v-1"/></svg>
+          <span id="btnPortalQrLabel" class="hide-sm">主頁 QR</span>
+        </button>
+
+        <button type="button" onclick="openConfigModal()" class="btn btn-outline" title="匯出或備份網站設定">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span id="btnConfigLabel" class="hide-sm">設定備份</span>
+        </button>
+
+        <button type="button" onclick="openSiteModal(null)" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span id="btnAddLabel">新增網站</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container hero-layout">
+      <div class="hero-copy">
+        <div class="hero-badge">
+          <span class="hero-dot"></span>
+          <span id="heroBadge">S1–S6 ‧ HKDSE 數學互動資源中心</span>
+        </div>
+        <h2 id="heroTitle" class="hero-title">一站式整理所有數學互動網站與課堂工具</h2>
+        <p id="heroDesc" class="hero-desc">
+          快速切換幾何證明、3D 立體模型、試題繪圖工具箱及各類課堂活動。可按分類或年級篩選，亦可隨時新增或更新網站連結。
+        </p>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-box">
+          <div id="statLive" class="stat-val dse-math-serif">2</div>
+          <div id="statLiveLabel" class="stat-label">已上線網站</div>
+        </div>
+        <div class="stat-box">
+          <div id="statTotal" class="stat-val amber dse-math-serif">6</div>
+          <div id="statTotalLabel" class="stat-label">收錄卡片數</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val emerald dse-math-serif">S1–S6</div>
+          <div id="statLevelLabel" class="stat-label">涵蓋年級</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="main-wrap">
+    <div class="container">
+
+      <!-- Filter & Search Bar -->
+      <div class="filter-panel">
+        <div class="filter-top-row">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="searchInput" type="search" oninput="onSearchChange(this.value)" placeholder="搜尋網站名稱、課題、年級（如 3D、S5、幾何）…" class="search-input" />
+          </div>
+
+          <div class="grade-row">
+            <span id="gradeFilterLabel" class="grade-label">年級：</span>
+            <div id="gradeFilterGroup" class="grade-group"></div>
+          </div>
+        </div>
+
+        <div class="filter-bottom-row">
+          <div id="categoryFilterGroup" class="cat-group"></div>
+          <div id="resultCount" class="result-count"></div>
+        </div>
+      </div>
+
+      <!-- Website Cards Grid -->
+      <div id="sitesGrid" class="sites-grid"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state hidden">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <h3 id="emptyTitle">找不到符合條件的網站</h3>
+        <p id="emptyDesc">請嘗試更改關鍵字、分類或年級篩選。</p>
+        <button type="button" onclick="resetFilters()" id="btnResetFilters" class="btn btn-indigo-soft">
+          重設所有篩選
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div id="footerLeft">數學互動教學總覽 ‧ 單檔便攜架構（支援 GitHub Pages 及 Google Sites）</div>
+      <div class="footer-right">
+        <button type="button" onclick="resetToDefaults()" id="btnRestoreDefault" class="link-btn">還原預設清單</button>
+        <span>‧</span>
+        <span class="dse-math-serif">HKDSE S1–S6</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Add / Edit Site Modal -->
+  <div id="siteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modalTitle">新增／編輯網站</h3>
+        <button type="button" onclick="closeSiteModal()" class="modal-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form id="siteForm" onsubmit="saveSiteForm(event)" class="modal-body">
+        <input type="hidden" id="editSiteId" />
+
+        <div class="form-grid-2">
+          <div>
+            <label for="inputTitleZh" id="lblTitleZh" class="field-label">網站名稱（繁體中文）*</label>
+            <input id="inputTitleZh" type="text" required placeholder="例如：概率互動探索平台" class="field-input" />
+          </div>
+          <div>
+            <label for="inputTitleEn" id="lblTitleEn" class="field-label">Website Title (English)*</label>
+            <input id="inputTitleEn" type="text" required placeholder="e.g., Probability Explorer" class="field-input" />
+          </div>
+        </div>
+
+        <div>
+          <label for="inputUrl" id="lblUrl" class="field-label">網站連結（URL，可留空作預留卡片）</label>
+          <input id="inputUrl" type="url" placeholder="https://leenicholes1214.github.io/..." class="field-input field-mono" />
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label for="inputCategory" id="lblCategory" class="field-label">分類</label>
+            <select id="inputCategory" class="field-select"></select>
+          </div>
+          <div>
+            <label for="inputIcon" id="lblIcon" class="field-label">預覽圖示風格</label>
+            <select id="inputIcon" class="field-select"></select>
+          </div>
+        </div>
+
+        <div>
+          <span id="lblLevels" class="field-label">適用年級（可多選）</span>
+          <div id="modalLevelChecks" class="level-checks"></div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label for="inputDescZh" id="lblDescZh" class="field-label">簡介（繁體中文）</label>
+            <textarea id="inputDescZh" rows="2" placeholder="簡短說明功能與課堂用途…" class="field-textarea"></textarea>
+          </div>
+          <div>
+            <label for="inputDescEn" id="lblDescEn" class="field-label">Description (English)</label>
+            <textarea id="inputDescEn" rows="2" placeholder="Short summary of features..." class="field-textarea"></textarea>
+          </div>
+        </div>
+
+        <div>
+          <label for="inputHighlights" id="lblHighlights" class="field-label">關鍵標籤（以逗號分隔，如：3D 旋轉, DSE 題庫）</label>
+          <input id="inputHighlights" type="text" placeholder="3D 旋轉, 逐步證明, iPad 觸控" class="field-input" />
+        </div>
+
+        <div class="modal-footer">
+          <button id="btnDeleteSite" type="button" onclick="deleteCurrentSite()" class="btn btn-danger-ghost hidden">
+            刪除此卡片
+          </button>
+          <div class="modal-footer-right">
+            <button type="button" onclick="closeSiteModal()" id="btnCancelModal" class="btn btn-outline">取消</button>
+            <button type="submit" id="btnSaveModal" class="btn btn-primary">儲存設定</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Export / Import Config Modal -->
+  <div id="configModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="configModalTitle">
+    <div class="modal-dialog wide">
+      <div class="modal-header">
+        <h3 id="configModalTitle">匯出／匯入網站清單設定</h3>
+        <button type="button" onclick="closeConfigModal()" class="modal-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="configModalDesc" class="config-desc">
+          在瀏覽器新增或修改的網站會自動儲存於本機（localStorage）。如需永久寫入 home.html 並發布至 GitHub Pages，可複製下方 JSON 貼回檔案中的 DEFAULT_SITES，或貼上備份 JSON 一鍵匯入。
+        </p>
+        <textarea id="configTextarea" rows="10" class="config-textarea field-mono"></textarea>
+        <div class="modal-footer-right">
+          <button type="button" onclick="copyConfigJson()" id="btnCopyJson" class="btn btn-indigo-soft">複製 JSON</button>
+          <button type="button" onclick="importConfigJson()" id="btnImportJson" class="btn btn-primary">套用並匯入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Code Classroom Modal -->
+  <div id="qrModal" class="modal-backdrop qr-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qrModalHeading">
+    <div class="modal-dialog qr-modal-dialog">
+      <div class="modal-header">
+        <h3 id="qrModalHeading">課堂掃描 QR Code</h3>
+        <button type="button" onclick="closeQrModal()" class="modal-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="qr-stage">
+          <div class="qr-meta">
+            <h4 id="qrSiteTitle" class="qr-site-title"></h4>
+            <span id="qrLevelPill" class="qr-level-pill dse-math-serif"></span>
+          </div>
+          <div id="qrSvgWrap" class="qr-frame" aria-label="QR Code"></div>
+          <p id="qrHintText" class="qr-hint">請以 iPad 或手機相機掃描上方 QR Code 即時開啟</p>
+          <div id="qrUrlBox" class="qr-url-box field-mono"></div>
+          <div class="qr-actions">
+            <button type="button" onclick="toggleQrLargeMode()" id="btnQrLarge" class="btn btn-indigo-soft">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              <span id="btnQrLargeLabel">投影放大</span>
+            </button>
+            <button type="button" onclick="copyQrUrl()" id="btnQrCopy" class="btn btn-outline">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span id="btnQrCopyLabel">複製網址</span>
+            </button>
+            <button type="button" onclick="downloadQrPng()" id="btnQrDownload" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span id="btnQrDownloadLabel">下載 PNG</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT WEBSITES CONFIG (Edit here to permanently add/update sites!)
+    // =========================================================================
+    const DEFAULT_SITES = [
+      {
+        id: 'math-hub-geometry',
+        category: 'geometry',
+        icon: 'geometry3d',
+        url: 'https://leenicholes1214.github.io/math-hub/',
+        levels: ['S1', 'S2', 'S3', 'S4', 'S5', 'S6'],
+        title: {
+          zh: '互動數學幾何與立體學習平台',
+          en: 'Interactive Geometry & 3D Learning Hub'
+        },
+        desc: {
+          zh: '涵蓋圓形幾何、三角形四心、多邊形證明、立體體積與截面、求角練習及 33 道 HKDSE 歷屆 3D 試題立體模型。',
+          en: '42 interactive units across circles, triangle centres, polygon proofs, 3D cross-sections, angle drills, and 33 HKDSE 3D past-paper models.'
+        },
+        tags: {
+          zh: ['42 個單元', '33 題 DSE 3D', '雙語證明'],
+          en: ['42 Units', '33 DSE 3D Models', 'Bilingual Proofs']
+        }
+      },
+      {
+        id: 'dse-3d-builder',
+        category: 'tools',
+        icon: 'builder',
+        url: 'https://leenicholes1214.github.io/3d-figure-builder/',
+        levels: ['S1', 'S2', 'S3', 'S4', 'S5', 'S6'],
+        title: {
+          zh: 'HKDSE 3D 試題繪圖工具箱',
+          en: 'HKDSE 3D Figure Builder'
+        },
+        desc: {
+          zh: '專為製作數學試卷與簡報而設的 3D 幾何建模繪圖工具，支援正交投影、動態隱藏虛線及頂點標籤拖曳微調。',
+          en: 'Orthographic 3D figure authoring tool with dynamic hidden-line rendering, draggable vertex labels, and exam-ready vector export.'
+        },
+        tags: {
+          zh: ['正交 3D 投影', '試卷插圖', '教師工具'],
+          en: ['Orthographic 3D', 'Exam Diagrams', 'Authoring Tool']
+        }
+      },
+      {
+        id: 'probability-hub',
+        category: 'dse',
+        icon: 'probability',
+        url: 'https://leenicholes1214.github.io/math-hub/probability.html',
+        levels: ['S4', 'S5', 'S6'],
+        title: {
+          zh: 'DSE 概率歷屆試題圖像解碼器',
+          en: 'HKDSE Past Paper Probability Visualiser'
+        },
+        desc: {
+          zh: '收錄 2012–2025 年 HKDSE 概率歷屆試題互動圖像拆解，清晰展示樹形圖、條件概率及排列組合思路。',
+          en: 'Interactive 2012–2025 HKDSE past-paper probability visualiser illustrating tree diagrams, conditional probability, and combinatorics.'
+        },
+        tags: {
+          zh: ['2012–2025 DSE', '概率圖像', 'P(A|B)'],
+          en: ['2012–2025 DSE', 'Visualiser', 'P(A|B)']
+        }
+      },
+      {
+        id: 'polynomial-drill',
+        category: 'games',
+        icon: 'functions',
+        url: 'https://leenicholes1214.github.io/math-hub/polynomial-drill/',
+        levels: ['S1', 'S2', 'S3'],
+        title: {
+          zh: '多項式乘法特訓',
+          en: 'Polynomial Multiplication Drill'
+        },
+        desc: {
+          zh: '專為初中學生設計的多項式展開與乘法互動特訓工具，即時核對步驟、分級挑戰，鞏固代數運算基本功。',
+          en: 'Interactive junior-secondary polynomial expansion and multiplication drill with instant feedback and graded practice levels.'
+        },
+        tags: {
+          zh: ['多項式展開', '初中特訓', '即時批改'],
+          en: ['Expansion', 'Junior Drill', 'Instant Feedback']
+        }
+      },
+      {
+        id: 'classroom-games',
+        category: 'games',
+        icon: 'games',
+        url: '',
+        levels: ['S1', 'S2', 'S3', 'S4', 'S5', 'S6'],
+        title: {
+          zh: '課堂數學對戰與互動遊戲',
+          en: 'Classroom Math Games Arena'
+        },
+        desc: {
+          zh: '預留卡片：適合電子白板及分組競賽的課堂數學遊戲（如 Math Wars、校園版吹水王、快問快答等）。',
+          en: 'Reserved slot: interactive whole-class math games and team competitions designed for classroom projectors and iPads.'
+        },
+        tags: {
+          zh: ['分組對戰', '課堂互動', '待填入網址'],
+          en: ['Team Battle', 'Interactive Class', 'URL Pending']
+        }
+      },
+      {
+        id: 'custom-resource-portal',
+        category: 'tools',
+        icon: 'portal',
+        url: '',
+        levels: ['S1', 'S2', 'S3', 'S4', 'S5', 'S6'],
+        title: {
+          zh: '個人數學資源庫／Google Sites',
+          en: 'Math Resource Library / Google Sites'
+        },
+        desc: {
+          zh: '預留卡片：可連結至 Google Sites 教學主頁、工作紙下載區或其他個人網站專案。',
+          en: 'Reserved slot: link your Google Sites teaching page, worksheet archive, or other standalone web tools.'
+        },
+        tags: {
+          zh: ['資源整合', '自訂連結', '待填入網址'],
+          en: ['Resource Hub', 'Custom Link', 'URL Pending']
+        }
+      }
+    ];
+
+    const STORAGE_KEY = 'math_portal_sites_v2';
+    const LANG_KEY = 'math_portal_lang_v1';
+    const ALL_LEVELS = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6'];
+
+    const CATEGORIES = {
+      all: { zh: '全部網站', en: 'All Sites' },
+      geometry: { zh: '互動幾何', en: 'Interactive Geometry' },
+      dse: { zh: 'DSE 備試', en: 'HKDSE Exam' },
+      games: { zh: '課堂遊戲', en: 'Classroom Games' },
+      tools: { zh: '教師工具', en: 'Teacher Tools' }
+    };
+
+    const ICON_OPTIONS = [
+      { id: 'geometry3d', zh: '立體幾何與圓形', en: '3D Geometry & Circles' },
+      { id: 'builder', zh: '3D 繪圖工具箱', en: '3D Figure Builder' },
+      { id: 'probability', zh: '概率與統計', en: 'Probability & Stats' },
+      { id: 'games', zh: '課堂遊戲競賽', en: 'Classroom Games' },
+      { id: 'functions', zh: '函數與坐標圖像', en: 'Functions & Graphs' },
+      { id: 'portal', zh: '綜合資源入口', en: 'Resource Portal' }
+    ];
+
+    const UI_TEXT = {
+      zh: {
+        pageTitle: '數學互動教學總覽 | Interactive Math Teaching Portal',
+        brandTitle: '數學互動教學總覽',
+        brandSubtitle: 'HKDSE 數學互動工具・視覺化教材・課堂活動統一入口',
+        btnPortalQrLabel: '主頁 QR',
+        btnConfigLabel: '設定備份',
+        btnAddLabel: '新增網站',
+        heroBadge: 'S1–S6 ‧ HKDSE 數學互動資源中心',
+        heroTitle: '一站式整理所有數學互動網站與課堂工具',
+        heroDesc: '快速切換幾何證明、3D 立體模型、試題繪圖工具箱及各類課堂活動。可按分類或年級篩選，亦可隨時新增或更新網站連結。',
+        statLiveLabel: '已上線網站',
+        statTotalLabel: '收錄卡片數',
+        statLevelLabel: '涵蓋年級',
+        searchPlaceholder: '搜尋網站名稱、課題、年級（如 3D、S5、幾何）…',
+        gradeFilterLabel: '年級：',
+        gradeAll: '全部',
+        resultCount: (shown, total) => `顯示 ${shown} / ${total} 個網站`,
+        statusLive: '已上線',
+        statusPlaceholder: '待填入網址',
+        btnOpenSite: '開啟網站',
+        btnSetUrl: '填入網址',
+        btnQrTip: '顯示課堂 QR Code',
+        btnEditTip: '編輯卡片',
+        emptyTitle: '找不到符合條件的網站',
+        emptyDesc: '請嘗試更改關鍵字、分類或年級篩選。',
+        btnResetFilters: '重設所有篩選',
+        footerLeft: '數學互動教學總覽 ‧ 單檔便攜架構（支援 GitHub Pages 及 Google Sites）',
+        btnRestoreDefault: '還原預設清單',
+        modalAddTitle: '新增網站卡片',
+        modalEditTitle: '編輯網站卡片',
+        lblTitleZh: '網站名稱（繁體中文）*',
+        lblTitleEn: 'Website Title (English)*',
+        lblUrl: '網站連結（URL，可留空作預留卡片）',
+        lblCategory: '分類',
+        lblIcon: '預覽圖示風格',
+        lblLevels: '適用年級（可多選）',
+        lblDescZh: '簡介（繁體中文）',
+        lblDescEn: 'Description (English)',
+        lblHighlights: '關鍵標籤（以逗號分隔，如：3D 旋轉, DSE 題庫）',
+        btnDeleteSite: '刪除此卡片',
+        btnCancelModal: '取消',
+        btnSaveModal: '儲存設定',
+        configModalTitle: '匯出／匯入網站清單設定',
+        configModalDesc: '在瀏覽器新增或修改的網站會自動儲存於本機（localStorage）。如需永久寫入 home.html 並發布至 GitHub Pages，可複製下方 JSON 貼回檔案中的 DEFAULT_SITES，或貼上備份 JSON 一鍵匯入。',
+        btnCopyJson: '複製 JSON',
+        btnImportJson: '套用並匯入',
+        qrModalHeading: '課堂掃描 QR Code',
+        qrHintText: '請以 iPad 或手機相機掃描上方 QR Code 即時開啟',
+        btnQrLargeLabel: '投影放大',
+        btnQrSmallLabel: '還原大小',
+        btnQrCopyLabel: '複製網址',
+        btnQrDownloadLabel: '下載 PNG',
+        toastSaved: '已儲存網站卡片',
+        toastDeleted: '已刪除網站卡片',
+        toastCopied: '已複製設定 JSON 至剪貼簿',
+        toastUrlCopied: '已複製網站連結至剪貼簿',
+        toastQrDownloaded: '已下載高解像度 QR Code PNG',
+        toastQrErr: '無法為此網址生成 QR Code',
+        toastImported: '已成功匯入網站清單',
+        toastImportErr: 'JSON 格式有誤，請檢查後重試',
+        toastRestored: '已還原預設網站清單'
+      },
+      en: {
+        pageTitle: 'Interactive Math Teaching Portal | 數學互動教學總覽',
+        brandTitle: 'Interactive Math Portal',
+        brandSubtitle: 'Unified Hub for HKDSE Visualizations, Classroom Games & Authoring Tools',
+        btnPortalQrLabel: 'Portal QR',
+        btnConfigLabel: 'Backup',
+        btnAddLabel: 'Add Site',
+        heroBadge: 'S1–S6 ‧ HKDSE Interactive Mathematics Hub',
+        heroTitle: 'All Your Interactive Math Websites in One Place',
+        heroDesc: 'Launch geometry proofs, 3D models, exam figure builders, and classroom games from a single responsive portal. Filter by topic or form level, and add new links anytime.',
+        statLiveLabel: 'Live Sites',
+        statTotalLabel: 'Total Cards',
+        statLevelLabel: 'Form Levels',
+        searchPlaceholder: 'Search sites, topics, levels (e.g. 3D, S5, geometry)...',
+        gradeFilterLabel: 'Level:',
+        gradeAll: 'All',
+        resultCount: (shown, total) => `Showing ${shown} of ${total} sites`,
+        statusLive: 'Live',
+        statusPlaceholder: 'Set URL',
+        btnOpenSite: 'Open Site',
+        btnSetUrl: 'Set URL',
+        btnQrTip: 'Show classroom QR Code',
+        btnEditTip: 'Edit card',
+        emptyTitle: 'No matching websites found',
+        emptyDesc: 'Try adjusting your search query, category, or grade filter.',
+        btnResetFilters: 'Reset All Filters',
+        footerLeft: 'Interactive Math Portal ‧ Single-File Architecture (GitHub Pages & Google Sites Ready)',
+        btnRestoreDefault: 'Restore Defaults',
+        modalAddTitle: 'Add Website Card',
+        modalEditTitle: 'Edit Website Card',
+        lblTitleZh: 'Website Title (Traditional Chinese)*',
+        lblTitleEn: 'Website Title (English)*',
+        lblUrl: 'Website URL (leave blank for a reserved slot)',
+        lblCategory: 'Category',
+        lblIcon: 'Preview Illustration',
+        lblLevels: 'Target Form Levels',
+        lblDescZh: 'Description (Traditional Chinese)',
+        lblDescEn: 'Description (English)',
+        lblHighlights: 'Tags (comma-separated, e.g. 3D Rotation, DSE Bank)',
+        btnDeleteSite: 'Delete Card',
+        btnCancelModal: 'Cancel',
+        btnSaveModal: 'Save Changes',
+        configModalTitle: 'Export / Import Site Configuration',
+        configModalDesc: 'Edits made here are saved automatically to your browser (localStorage). To make them permanent in home.html for GitHub Pages, copy the JSON below into DEFAULT_SITES, or paste a backup JSON to import.',
+        btnCopyJson: 'Copy JSON',
+        btnImportJson: 'Apply & Import',
+        qrModalHeading: 'Classroom QR Code',
+        qrHintText: 'Scan with an iPad or phone camera to open directly',
+        btnQrLargeLabel: 'Large View',
+        btnQrSmallLabel: 'Normal Size',
+        btnQrCopyLabel: 'Copy Link',
+        btnQrDownloadLabel: 'Save PNG',
+        toastSaved: 'Website card saved',
+        toastDeleted: 'Website card removed',
+        toastCopied: 'Configuration JSON copied to clipboard',
+        toastUrlCopied: 'Website link copied to clipboard',
+        toastQrDownloaded: 'Downloaded high-resolution QR Code PNG',
+        toastQrErr: 'Unable to generate QR Code for this URL',
+        toastImported: 'Website list imported successfully',
+        toastImportErr: 'Invalid JSON format. Please check and try again.',
+        toastRestored: 'Restored default website list'
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let state = {
+      lang: loadLang(),
+      sites: loadSites(),
+      category: 'all',
+      grade: 'all',
+      query: ''
+    };
+
+    function loadLang() {
+      try {
+        const saved = localStorage.getItem(LANG_KEY);
+        return saved === 'en' ? 'en' : 'zh';
+      } catch (e) {
+        return 'zh';
+      }
+    }
+
+    function loadSites() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_SITES));
+    }
+
+    function persistSites() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.sites));
+      } catch (e) {}
+    }
+
+    function getSiteTags(site, lang) {
+      if (!site.tags) return [];
+      if (Array.isArray(site.tags)) return site.tags;
+      return site.tags[lang] || site.tags.zh || site.tags.en || [];
+    }
+
+    // =========================================================================
+    // 3. CUSTOM SVG PREVIEW ARTWORKS (Math Typography in Times New Roman)
+    // =========================================================================
+    function getPreviewSvg(iconType) {
+      switch (iconType) {
+        case 'geometry3d':
+          return `
+            <svg viewBox="0 0 280 116" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="g-geo" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#EEF2FF"/>
+                  <stop offset="100%" stop-color="#E0E7FF"/>
+                </linearGradient>
+              </defs>
+              <rect width="280" height="116" fill="url(#g-geo)"/>
+              <circle cx="80" cy="68" r="30" fill="#FFFFFF" fill-opacity="0.72" stroke="#4338CA" stroke-width="1.8"/>
+              <polygon points="80,38 55,83 105,83" fill="rgba(67,56,202,0.08)" stroke="#4338CA" stroke-width="1.5"/>
+              <line x1="80" y1="68" x2="55" y2="83" stroke="#6366F1" stroke-width="1.3" stroke-dasharray="3 2.5"/>
+              <line x1="80" y1="68" x2="105" y2="83" stroke="#6366F1" stroke-width="1.3" stroke-dasharray="3 2.5"/>
+              <circle cx="80" cy="68" r="2.5" fill="#4338CA"/>
+              <text x="84" y="65" class="dse-math-serif" font-size="11" font-style="italic" fill="#312E81">O</text>
+              <text x="86" y="42" class="dse-math-serif" font-size="11" font-style="italic" fill="#312E81">A</text>
+              <text x="74" y="57" class="dse-math-serif" font-size="11" font-style="italic" fill="#4338CA">θ</text>
+              <polygon points="196,26 156,87 212,95 240,71" fill="rgba(79,70,229,0.10)" stroke="#312E81" stroke-width="1.7" stroke-linejoin="round"/>
+              <line x1="196" y1="26" x2="212" y2="95" stroke="#312E81" stroke-width="1.7"/>
+              <line x1="156" y1="87" x2="240" y2="71" stroke="#4338CA" stroke-width="1.3" stroke-dasharray="3.5 2.5"/>
+              <line x1="196" y1="26" x2="196" y2="80" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="3 2"/>
+              <circle cx="196" cy="26" r="2.5" fill="#312E81"/>
+              <text x="202" y="31" class="dse-math-serif" font-size="11" font-style="italic" fill="#312E81">V</text>
+            </svg>`;
+
+        case 'builder':
+          return `
+            <svg viewBox="0 0 280 116" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="g-bld" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ECFDF5"/>
+                  <stop offset="100%" stop-color="#D1FAE5"/>
+                </linearGradient>
+              </defs>
+              <rect width="280" height="116" fill="url(#g-bld)"/>
+              <g stroke="#047857" stroke-opacity="0.14" stroke-width="1">
+                <line x1="0" y1="29" x2="280" y2="29"/><line x1="0" y1="58" x2="280" y2="58"/><line x1="0" y1="87" x2="280" y2="87"/>
+                <line x1="70" y1="0" x2="70" y2="116"/><line x1="140" y1="0" x2="140" y2="116"/><line x1="210" y1="0" x2="210" y2="116"/>
+              </g>
+              <polygon points="104,38 168,28 196,46 132,56" fill="#FFFFFF" fill-opacity="0.88" stroke="#065F46" stroke-width="1.7" stroke-linejoin="round"/>
+              <polygon points="104,38 132,56 132,92 104,74" fill="rgba(16,185,129,0.16)" stroke="#065F46" stroke-width="1.7" stroke-linejoin="round"/>
+              <polygon points="132,56 196,46 196,82 132,92" fill="rgba(5,150,105,0.08)" stroke="#065F46" stroke-width="1.7" stroke-linejoin="round"/>
+              <line x1="168" y1="28" x2="168" y2="64" stroke="#059669" stroke-width="1.3" stroke-dasharray="3 2.5"/>
+              <line x1="104" y1="74" x2="168" y2="64" stroke="#059669" stroke-width="1.3" stroke-dasharray="3 2.5"/>
+              <line x1="168" y1="64" x2="196" y2="82" stroke="#059669" stroke-width="1.3" stroke-dasharray="3 2.5"/>
+              <circle cx="104" cy="38" r="3" fill="#047857"/><circle cx="196" cy="46" r="3" fill="#047857"/><circle cx="132" cy="92" r="3" fill="#D97706"/>
+              <text x="90" y="38" class="dse-math-serif" font-size="11" font-style="italic" fill="#064E3B">A</text>
+              <text x="202" y="47" class="dse-math-serif" font-size="11" font-style="italic" fill="#064E3B">B</text>
+              <text x="128" y="106" class="dse-math-serif" font-size="11" font-style="italic" fill="#064E3B">C</text>
+            </svg>`;
+
+        case 'probability':
+          return `
+            <svg viewBox="0 0 280 116" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="g-prb" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#FFF1F2"/>
+                  <stop offset="100%" stop-color="#FFE4E6"/>
+                </linearGradient>
+              </defs>
+              <rect width="280" height="116" fill="url(#g-prb)"/>
+              <line x1="54" y1="64" x2="120" y2="42" stroke="#BE123C" stroke-width="1.8"/>
+              <line x1="54" y1="64" x2="120" y2="88" stroke="#BE123C" stroke-width="1.8"/>
+              <line x1="120" y1="42" x2="188" y2="32" stroke="#E11D48" stroke-width="1.5"/>
+              <line x1="120" y1="42" x2="188" y2="56" stroke="#E11D48" stroke-width="1.5"/>
+              <line x1="120" y1="88" x2="188" y2="76" stroke="#E11D48" stroke-width="1.5"/>
+              <line x1="120" y1="88" x2="188" y2="100" stroke="#E11D48" stroke-width="1.5"/>
+              <circle cx="54" cy="64" r="4" fill="#9F1239"/>
+              <circle cx="120" cy="42" r="3.5" fill="#BE123C"/>
+              <circle cx="120" cy="88" r="3.5" fill="#BE123C"/>
+              <circle cx="188" cy="32" r="3" fill="#FB7185"/>
+              <circle cx="188" cy="56" r="3" fill="#FB7185"/>
+              <circle cx="188" cy="76" r="3" fill="#FB7185"/>
+              <circle cx="188" cy="100" r="3" fill="#FB7185"/>
+              <text x="198" y="60" class="dse-math-serif" font-size="12" font-style="italic" fill="#881337">P(A ∩ B)</text>
+              <text x="78" y="45" class="dse-math-serif" font-size="11" font-style="italic" fill="#9F1239">p</text>
+              <text x="70" y="92" class="dse-math-serif" font-size="11" font-style="italic" fill="#9F1239">1 − p</text>
+            </svg>`;
+
+        case 'games':
+          return `
+            <svg viewBox="0 0 280 116" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="g-gam" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#FFFBEB"/>
+                  <stop offset="100%" stop-color="#FEF3C7"/>
+                </linearGradient>
+              </defs>
+              <rect width="280" height="116" fill="url(#g-gam)"/>
+              <rect x="44" y="27" width="66" height="62" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8"/>
+              <text x="77" y="55" text-anchor="middle" class="dse-math-serif" font-size="17" font-weight="bold" fill="#92400E">VS</text>
+              <text x="77" y="75" text-anchor="middle" font-size="10" font-weight="600" fill="#B45309">TEAM A</text>
+              <rect x="170" y="27" width="66" height="62" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8"/>
+              <text x="203" y="55" text-anchor="middle" class="dse-math-serif" font-size="16" font-weight="bold" fill="#92400E">x² + 1</text>
+              <text x="203" y="75" text-anchor="middle" font-size="10" font-weight="600" fill="#B45309">TEAM B</text>
+              <polygon points="140,37 145,49 158,50 148,58 151,71 140,64 129,71 132,58 122,50 135,49" fill="#F59E0B" stroke="#B45309" stroke-width="1.4" stroke-linejoin="round"/>
+            </svg>`;
+
+        case 'functions':
+          return `
+            <svg viewBox="0 0 280 116" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="g-fnc" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#EFF6FF"/>
+                  <stop offset="100%" stop-color="#DBEAFE"/>
+                </linearGradient>
+              </defs>
+              <rect width="280" height="116" fill="url(#g-fnc)"/>
+              <line x1="36" y1="87" x2="244" y2="87" stroke="#64748B" stroke-width="1.3"/>
+              <line x1="140" y1="16" x2="140" y2="99" stroke="#64748B" stroke-width="1.3"/>
+              <path d="M 74 25 Q 140 127 206 25" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="140" cy="76" r="3.5" fill="#DC2626"/>
+              <text x="246" y="91" class="dse-math-serif" font-size="12" font-style="italic" fill="#334155">x</text>
+              <text x="145" y="24" class="dse-math-serif" font-size="12" font-style="italic" fill="#334155">y</text>
+              <text x="196" y="45" class="dse-math-serif" font-size="12" font-style="italic" fill="#1E40AF">y = ax² + bx + c</text>
+            </svg>`;
+
+        default:
+          return `
+            <svg viewBox="0 0 280 116" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="g-prt" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#F8FAFC"/>
+                  <stop offset="100%" stop-color="#E2E8F0"/>
+                </linearGradient>
+              </defs>
+              <rect width="280" height="116" fill="url(#g-prt)"/>
+              <rect x="52" y="25" width="176" height="66" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.6"/>
+              <rect x="66" y="37" width="60" height="10" rx="3" fill="#CBD5E1"/>
+              <rect x="66" y="55" width="148" height="7" rx="3" fill="#E2E8F0"/>
+              <rect x="66" y="69" width="110" height="7" rx="3" fill="#E2E8F0"/>
+              <circle cx="206" cy="42" r="6" fill="#0F172A"/>
+              <path d="M204 42h4m-2-2v4" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>`;
+      }
+    }
+
+    // =========================================================================
+    // 4. RENDERING FUNCTIONS
+    // =========================================================================
+    function formatLevelRange(levels) {
+      if (!Array.isArray(levels) || levels.length === 0) return 'S1–S6';
+      const sorted = ALL_LEVELS.filter(l => levels.includes(l));
+      if (sorted.length === 1) return sorted[0];
+      const indices = sorted.map(l => ALL_LEVELS.indexOf(l));
+      const isContiguous = indices.every((val, i) => i === 0 || val === indices[i - 1] + 1);
+      if (isContiguous) return `${sorted[0]}–${sorted[sorted.length - 1]}`;
+      return sorted.join(', ');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getFilteredSites() {
+      const q = state.query.trim().toLowerCase();
+      return state.sites.filter(site => {
+        if (state.category !== 'all' && site.category !== state.category) return false;
+        if (state.grade !== 'all' && !(site.levels || []).includes(state.grade)) return false;
+        if (q) {
+          const allTags = [
+            ...getSiteTags(site, 'zh'),
+            ...getSiteTags(site, 'en')
+          ];
+          const hay = [
+            site.title?.zh,
+            site.title?.en,
+            site.desc?.zh,
+            site.desc?.en,
+            allTags.join(' '),
+            (site.levels || []).join(' '),
+            CATEGORIES[site.category]?.zh,
+            CATEGORIES[site.category]?.en
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderStaticText() {
+      const t = UI_TEXT[state.lang];
+      document.documentElement.lang = state.lang === 'zh' ? 'zh-Hant' : 'en';
+      document.title = t.pageTitle;
+
+      const textIds = [
+        'brandTitle', 'brandSubtitle', 'btnPortalQrLabel', 'btnConfigLabel', 'btnAddLabel',
+        'heroBadge', 'heroTitle', 'heroDesc', 'statLiveLabel', 'statTotalLabel',
+        'statLevelLabel', 'gradeFilterLabel', 'emptyTitle', 'emptyDesc',
+        'btnResetFilters', 'footerLeft', 'btnRestoreDefault',
+        'lblTitleZh', 'lblTitleEn', 'lblUrl', 'lblCategory', 'lblIcon',
+        'lblLevels', 'lblDescZh', 'lblDescEn', 'lblHighlights',
+        'btnDeleteSite', 'btnCancelModal', 'btnSaveModal',
+        'configModalTitle', 'configModalDesc', 'btnCopyJson', 'btnImportJson',
+        'qrModalHeading', 'qrHintText', 'btnQrCopyLabel', 'btnQrDownloadLabel'
+      ];
+      textIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && typeof t[id] === 'string') el.textContent = t[id];
+      });
+
+      const qrLargeLbl = document.getElementById('btnQrLargeLabel');
+      if (qrLargeLbl) {
+        const isLarge = document.getElementById('qrModal').classList.contains('is-large');
+        qrLargeLbl.textContent = isLarge ? t.btnQrSmallLabel : t.btnQrLargeLabel;
+      }
+
+      const searchEl = document.getElementById('searchInput');
+      if (searchEl) searchEl.placeholder = t.searchPlaceholder;
+
+      document.getElementById('btnLangZh').classList.toggle('active', state.lang === 'zh');
+      document.getElementById('btnLangEn').classList.toggle('active', state.lang === 'en');
+    }
+
+    function renderFilters() {
+      const t = UI_TEXT[state.lang];
+
+      const catEl = document.getElementById('categoryFilterGroup');
+      catEl.innerHTML = Object.keys(CATEGORIES).map(key => {
+        const cat = CATEGORIES[key];
+        const active = state.category === key ? 'active' : '';
+        const count = key === 'all'
+          ? state.sites.length
+          : state.sites.filter(s => s.category === key).length;
+        return `
+          <button type="button" onclick="setCategory('${key}')" class="cat-pill ${active}">
+            <span>${escapeHtml(cat[state.lang])}</span>
+            <span class="cat-count dse-math-serif">${count}</span>
+          </button>`;
+      }).join('');
+
+      const gradeEl = document.getElementById('gradeFilterGroup');
+      const grades = ['all', ...ALL_LEVELS];
+      gradeEl.innerHTML = grades.map(g => {
+        const active = state.grade === g ? 'active' : '';
+        const label = g === 'all' ? t.gradeAll : g;
+        const serif = g !== 'all' ? 'dse-math-serif' : '';
+        return `
+          <button type="button" onclick="setGrade('${g}')" class="grade-pill ${serif} ${active}">
+            ${escapeHtml(label)}
+          </button>`;
+      }).join('');
+    }
+
+    function renderStatsAndGrid() {
+      const t = UI_TEXT[state.lang];
+      const liveCount = state.sites.filter(s => s.url && s.url.trim().length > 0).length;
+      document.getElementById('statLive').textContent = liveCount;
+      document.getElementById('statTotal').textContent = state.sites.length;
+
+      const filtered = getFilteredSites();
+      document.getElementById('resultCount').textContent = t.resultCount(filtered.length, state.sites.length);
+
+      const grid = document.getElementById('sitesGrid');
+      const empty = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(site => {
+        const isLive = Boolean(site.url && site.url.trim());
+        const catKey = CATEGORIES[site.category] ? site.category : 'tools';
+        const cat = CATEGORIES[catKey];
+        const title = site.title?.[state.lang] || site.title?.zh || site.title?.en || '';
+        const desc = site.desc?.[state.lang] || site.desc?.zh || site.desc?.en || '';
+        const levelText = formatLevelRange(site.levels);
+        const tags = getSiteTags(site, state.lang).slice(0, 3);
+        const tagsHtml = tags.map(tag => `<span class="tag-chip">${escapeHtml(tag)}</span>`).join('');
+
+        const actionBtn = isLive
+          ? `<a href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary card-cta">
+               <span>${escapeHtml(t.btnOpenSite)}</span>
+               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+             </a>`
+          : `<button type="button" onclick="openSiteModal('${escapeHtml(site.id)}')" class="btn btn-indigo-soft card-cta">
+               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+               <span>${escapeHtml(t.btnSetUrl)}</span>
+             </button>`;
+
+        const qrBtn = isLive
+          ? `<button type="button" onclick="openSiteQr('${escapeHtml(site.id)}')" title="${escapeHtml(t.btnQrTip)}" class="btn-icon btn-qr" aria-label="${escapeHtml(t.btnQrTip)}">
+               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3h-1"/><path d="M14 20h3"/><path d="M20 20h1v-1"/></svg>
+             </button>`
+          : '';
+
+        return `
+          <article class="site-card ${isLive ? '' : 'is-placeholder'}">
+            <div class="card-banner">
+              ${getPreviewSvg(site.icon)}
+              <span class="badge-cat ${catKey}">${escapeHtml(cat[state.lang])}</span>
+              <span class="badge-grade dse-math-serif">${escapeHtml(levelText)}</span>
+            </div>
+
+            <div class="card-body">
+              <div class="card-head">
+                <h3 class="card-title">${escapeHtml(title)}</h3>
+                <span class="status-pill ${isLive ? 'live' : 'placeholder'}">
+                  <span class="status-dot"></span>
+                  ${escapeHtml(isLive ? t.statusLive : t.statusPlaceholder)}
+                </span>
+              </div>
+
+              <p class="card-desc">${escapeHtml(desc)}</p>
+
+              ${tagsHtml ? `<div class="card-tags">${tagsHtml}</div>` : ''}
+
+              <div class="card-actions">
+                ${actionBtn}
+                ${qrBtn}
+                <button type="button" onclick="openSiteModal('${escapeHtml(site.id)}')" title="${escapeHtml(t.btnEditTip)}" class="btn-icon" aria-label="${escapeHtml(t.btnEditTip)}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderStaticText();
+      renderFilters();
+      renderStatsAndGrid();
+    }
+
+    // =========================================================================
+    // 5. INTERACTIONS & FILTER HANDLERS
+    // =========================================================================
+    function setLanguage(lang) {
+      state.lang = lang;
+      try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+      renderAll();
+    }
+
+    function setCategory(cat) {
+      state.category = cat;
+      renderFilters();
+      renderStatsAndGrid();
+    }
+
+    function setGrade(grade) {
+      state.grade = grade;
+      renderFilters();
+      renderStatsAndGrid();
+    }
+
+    function onSearchChange(val) {
+      state.query = val;
+      renderStatsAndGrid();
+    }
+
+    function resetFilters() {
+      state.category = 'all';
+      state.grade = 'all';
+      state.query = '';
+      document.getElementById('searchInput').value = '';
+      renderFilters();
+      renderStatsAndGrid();
+    }
+
+    // =========================================================================
+    // 6. ADD / EDIT SITE MODAL
+    // =========================================================================
+    function populateModalSelects(selectedLevels) {
+      const catSel = document.getElementById('inputCategory');
+      catSel.innerHTML = Object.keys(CATEGORIES)
+        .filter(k => k !== 'all')
+        .map(k => `<option value="${k}">${escapeHtml(CATEGORIES[k][state.lang])}</option>`)
+        .join('');
+
+      const iconSel = document.getElementById('inputIcon');
+      iconSel.innerHTML = ICON_OPTIONS
+        .map(opt => `<option value="${opt.id}">${escapeHtml(opt[state.lang])}</option>`)
+        .join('');
+
+      const lvlWrap = document.getElementById('modalLevelChecks');
+      lvlWrap.innerHTML = ALL_LEVELS.map(lvl => {
+        const checked = selectedLevels.includes(lvl) ? 'checked' : '';
+        return `
+          <label class="level-check-item dse-math-serif">
+            <input type="checkbox" name="siteLevel" value="${lvl}" ${checked} />
+            <span>${lvl}</span>
+          </label>`;
+      }).join('');
+    }
+
+    function openSiteModal(siteId) {
+      const t = UI_TEXT[state.lang];
+      const existing = siteId ? state.sites.find(s => s.id === siteId) : null;
+
+      document.getElementById('modalTitle').textContent = existing ? t.modalEditTitle : t.modalAddTitle;
+      document.getElementById('editSiteId').value = existing ? existing.id : '';
+
+      populateModalSelects(existing ? (existing.levels || ALL_LEVELS) : ALL_LEVELS);
+
+      document.getElementById('inputTitleZh').value = existing ? (existing.title?.zh || '') : '';
+      document.getElementById('inputTitleEn').value = existing ? (existing.title?.en || '') : '';
+      document.getElementById('inputUrl').value = existing ? (existing.url || '') : '';
+      document.getElementById('inputCategory').value = existing ? (existing.category || 'geometry') : 'geometry';
+      document.getElementById('inputIcon').value = existing ? (existing.icon || 'portal') : 'portal';
+      document.getElementById('inputDescZh').value = existing ? (existing.desc?.zh || '') : '';
+      document.getElementById('inputDescEn').value = existing ? (existing.desc?.en || '') : '';
+      document.getElementById('inputHighlights').value = existing ? getSiteTags(existing, state.lang).join(', ') : '';
+
+      document.getElementById('btnDeleteSite').classList.toggle('hidden', !existing);
+      document.getElementById('siteModal').classList.remove('hidden');
+    }
+
+    function closeSiteModal() {
+      document.getElementById('siteModal').classList.add('hidden');
+    }
+
+    function saveSiteForm(ev) {
+      ev.preventDefault();
+      const id = document.getElementById('editSiteId').value;
+      const checkedLevels = Array.from(document.querySelectorAll('input[name="siteLevel"]:checked')).map(el => el.value);
+      const rawTags = document.getElementById('inputHighlights').value;
+      const tags = rawTags.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+
+      const record = {
+        id: id || ('site-' + Date.now()),
+        category: document.getElementById('inputCategory').value,
+        icon: document.getElementById('inputIcon').value,
+        url: document.getElementById('inputUrl').value.trim(),
+        levels: checkedLevels.length > 0 ? checkedLevels : ALL_LEVELS.slice(),
+        title: {
+          zh: document.getElementById('inputTitleZh').value.trim(),
+          en: document.getElementById('inputTitleEn').value.trim()
+        },
+        desc: {
+          zh: document.getElementById('inputDescZh').value.trim(),
+          en: document.getElementById('inputDescEn').value.trim()
+        },
+        tags
+      };
+
+      if (id) {
+        const idx = state.sites.findIndex(s => s.id === id);
+        if (idx >= 0) state.sites[idx] = record;
+      } else {
+        state.sites.unshift(record);
+      }
+
+      persistSites();
+      closeSiteModal();
+      renderAll();
+      showToast(UI_TEXT[state.lang].toastSaved);
+    }
+
+    function deleteCurrentSite() {
+      const id = document.getElementById('editSiteId').value;
+      if (!id) return;
+      state.sites = state.sites.filter(s => s.id !== id);
+      persistSites();
+      closeSiteModal();
+      renderAll();
+      showToast(UI_TEXT[state.lang].toastDeleted);
+    }
+
+    // =========================================================================
+    // 7. EXPORT / IMPORT & RESTORE DEFAULTS (No native alert/confirm/prompt)
+    // =========================================================================
+    function openConfigModal() {
+      document.getElementById('configTextarea').value = JSON.stringify(state.sites, null, 2);
+      document.getElementById('configModal').classList.remove('hidden');
+    }
+
+    function closeConfigModal() {
+      document.getElementById('configModal').classList.add('hidden');
+    }
+
+    function copyConfigJson() {
+      const ta = document.getElementById('configTextarea');
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (e) {}
+      if (!copied && navigator.clipboard) {
+        navigator.clipboard.writeText(ta.value).catch(() => {});
+      }
+      showToast(UI_TEXT[state.lang].toastCopied);
+    }
+
+    function importConfigJson() {
+      const raw = document.getElementById('configTextarea').value.trim();
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error('Not array');
+        state.sites = parsed;
+        persistSites();
+        closeConfigModal();
+        renderAll();
+        showToast(UI_TEXT[state.lang].toastImported);
+      } catch (e) {
+        showToast(UI_TEXT[state.lang].toastImportErr);
+      }
+    }
+
+    function resetToDefaults() {
+      state.sites = JSON.parse(JSON.stringify(DEFAULT_SITES));
+      persistSites();
+      resetFilters();
+      renderAll();
+      showToast(UI_TEXT[state.lang].toastRestored);
+    }
+
+    // =========================================================================
+    // 8. SELF-CONTAINED ISO/IEC 18004 QR CODE ENGINE (Byte Mode, ECC Level M)
+    // =========================================================================
+    const QRCodeGen = (() => {
+      const VER_M = [
+        null,
+        [26, 10, 1, 16, 0, 0],
+        [44, 16, 1, 28, 0, 0],
+        [70, 26, 1, 44, 0, 0],
+        [100, 18, 2, 32, 0, 0],
+        [134, 24, 2, 43, 0, 0],
+        [172, 16, 4, 27, 0, 0],
+        [196, 18, 4, 31, 0, 0],
+        [242, 22, 2, 38, 2, 39],
+        [292, 22, 3, 36, 2, 37],
+        [346, 26, 4, 43, 1, 44],
+        [404, 30, 1, 50, 4, 51],
+        [466, 22, 6, 36, 2, 37],
+        [532, 22, 8, 37, 1, 38],
+        [581, 24, 4, 40, 5, 41],
+        [655, 24, 5, 41, 5, 42],
+        [733, 28, 7, 45, 3, 46],
+        [815, 28, 10, 46, 1, 47],
+        [901, 26, 9, 43, 4, 44],
+        [991, 26, 3, 44, 11, 45],
+        [1085, 26, 3, 41, 13, 42]
+      ];
+
+      function gfMul(x, y) {
+        let z = 0;
+        for (let i = 7; i >= 0; i--) {
+          z = (z << 1) ^ ((z >>> 7) * 0x11D);
+          z ^= ((y >>> i) & 1) * x;
+        }
+        return z;
+      }
+
+      function rsDivisor(degree) {
+        const res = new Uint8Array(degree);
+        res[degree - 1] = 1;
+        let root = 1;
+        for (let i = 0; i < degree; i++) {
+          for (let j = 0; j < degree; j++) {
+            res[j] = gfMul(res[j], root);
+            if (j + 1 < degree) res[j] ^= res[j + 1];
+          }
+          root = gfMul(root, 0x02);
+        }
+        return res;
+      }
+
+      function rsRemainder(data, div) {
+        const res = new Uint8Array(div.length);
+        for (let k = 0; k < data.length; k++) {
+          const factor = data[k] ^ res[0];
+          res.copyWithin(0, 1);
+          res[res.length - 1] = 0;
+          for (let i = 0; i < div.length; i++) res[i] ^= gfMul(div[i], factor);
+        }
+        return res;
+      }
+
+      function alignCoords(ver) {
+        if (ver === 1) return [];
+        const numAlign = Math.floor(ver / 7) + 2;
+        const step = ver === 32 ? 26 : Math.ceil((ver * 4 + 4) / (numAlign * 2 - 2)) * 2;
+        const res = [6];
+        for (let pos = ver * 4 + 10; res.length < numAlign; pos -= step) res.splice(1, 0, pos);
+        return res;
+      }
+
+      function toUtf8(str) {
+        if (typeof TextEncoder !== 'undefined') return Array.from(new TextEncoder().encode(str));
+        const out = [];
+        for (let i = 0; i < str.length; i++) {
+          const c = str.charCodeAt(i);
+          if (c < 0x80) out.push(c);
+          else if (c < 0x800) out.push(0xC0 | (c >> 6), 0x80 | (c & 0x3F));
+          else out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 0x3F), 0x80 | (c & 0x3F));
+        }
+        return out;
+      }
+
+      function encode(text) {
+        const bytes = toUtf8(String(text || ''));
+        let ver = 0;
+        for (let v = 1; v < VER_M.length; v++) {
+          const capData = VER_M[v][2] * VER_M[v][3] + VER_M[v][4] * VER_M[v][5];
+          const needed = 4 + (v < 10 ? 8 : 16) + bytes.length * 8;
+          if (needed <= capData * 8) { ver = v; break; }
+        }
+        if (!ver) throw new Error('URL exceeds QR capacity');
+
+        const [, ecLen, b1, d1, b2, d2] = VER_M[ver];
+        const dataCap = b1 * d1 + b2 * d2;
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+        };
+
+        pushBits(0b0100, 4);
+        pushBits(bytes.length, ver < 10 ? 8 : 16);
+        for (let i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+
+        const maxBits = dataCap * 8;
+        pushBits(0, Math.min(4, maxBits - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+        for (let pad = 0xEC; bits.length < maxBits; pad ^= 0xEC ^ 0x11) pushBits(pad, 8);
+
+        const dataCW = new Uint8Array(dataCap);
+        for (let i = 0; i < dataCap; i++) {
+          let val = 0;
+          for (let j = 0; j < 8; j++) val = (val << 1) | bits[i * 8 + j];
+          dataCW[i] = val;
+        }
+
+        const div = rsDivisor(ecLen);
+        const dataBlocks = [], ecBlocks = [];
+        let off = 0;
+        for (let i = 0; i < b1; i++) {
+          const blk = dataCW.slice(off, off + d1);
+          off += d1;
+          dataBlocks.push(blk);
+          ecBlocks.push(rsRemainder(blk, div));
+        }
+        for (let i = 0; i < b2; i++) {
+          const blk = dataCW.slice(off, off + d2);
+          off += d2;
+          dataBlocks.push(blk);
+          ecBlocks.push(rsRemainder(blk, div));
+        }
+
+        const finalCW = [];
+        const maxD = Math.max(d1, d2);
+        for (let i = 0; i < maxD; i++) {
+          for (let k = 0; k < dataBlocks.length; k++) {
+            if (i < dataBlocks[k].length) finalCW.push(dataBlocks[k][i]);
+          }
+        }
+        for (let i = 0; i < ecLen; i++) {
+          for (let k = 0; k < ecBlocks.length; k++) finalCW.push(ecBlocks[k][i]);
+        }
+
+        const size = ver * 4 + 17;
+        const modules = Array.from({ length: size }, () => new Uint8Array(size));
+        const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+        const setFunc = (x, y, dark) => {
+          if (x >= 0 && x < size && y >= 0 && y < size) {
+            modules[y][x] = dark ? 1 : 0;
+            isFunc[y][x] = 1;
+          }
+        };
+
+        for (let i = 0; i < size; i++) {
+          setFunc(6, i, i % 2 === 0);
+          setFunc(i, 6, i % 2 === 0);
+        }
+
+        const drawFinder = (cx, cy) => {
+          for (let dy = -4; dy <= 4; dy++) {
+            for (let dx = -4; dx <= 4; dx++) {
+              const dist = Math.max(Math.abs(dx), Math.abs(dy));
+              setFunc(cx + dx, cy + dy, dist !== 2 && dist !== 4);
+            }
+          }
+        };
+        drawFinder(3, 3);
+        drawFinder(size - 4, 3);
+        drawFinder(3, size - 4);
+
+        const coords = alignCoords(ver);
+        for (let i = 0; i < coords.length; i++) {
+          for (let j = 0; j < coords.length; j++) {
+            if ((i === 0 && j === 0) || (i === 0 && j === coords.length - 1) || (i === coords.length - 1 && j === 0)) continue;
+            const cx = coords[i], cy = coords[j];
+            for (let dy = -2; dy <= 2; dy++) {
+              for (let dx = -2; dx <= 2; dx++) {
+                setFunc(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+              }
+            }
+          }
+        }
+
+        const drawFormat = (mask) => {
+          const data = (0b00 << 3) | mask;
+          let rem = data;
+          for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+          const fmt = ((data << 10) | rem) ^ 0x5412;
+          for (let i = 0; i <= 5; i++) setFunc(8, i, ((fmt >>> i) & 1) !== 0);
+          setFunc(8, 7, ((fmt >>> 6) & 1) !== 0);
+          setFunc(8, 8, ((fmt >>> 7) & 1) !== 0);
+          setFunc(7, 8, ((fmt >>> 8) & 1) !== 0);
+          for (let i = 9; i < 15; i++) setFunc(14 - i, 8, ((fmt >>> i) & 1) !== 0);
+          for (let i = 0; i < 8; i++) setFunc(size - 1 - i, 8, ((fmt >>> i) & 1) !== 0);
+          for (let i = 8; i < 15; i++) setFunc(8, size - 15 + i, ((fmt >>> i) & 1) !== 0);
+          setFunc(8, size - 8, true);
+        };
+        drawFormat(0);
+
+        if (ver >= 7) {
+          let rem = ver;
+          for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+          const vBits = (ver << 12) | rem;
+          for (let i = 0; i < 18; i++) {
+            const bit = ((vBits >>> i) & 1) !== 0;
+            const a = size - 11 + (i % 3);
+            const b = Math.floor(i / 3);
+            setFunc(a, b, bit);
+            setFunc(b, a, bit);
+          }
+        }
+
+        let bitIdx = 0;
+        const totalBits = finalCW.length * 8;
+        for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (let vert = 0; vert < size; vert++) {
+            for (let j = 0; j < 2; j++) {
+              const x = right - j;
+              const y = ((right + 1) & 2) === 0 ? size - 1 - vert : vert;
+              if (!isFunc[y][x] && bitIdx < totalBits) {
+                modules[y][x] = (finalCW[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1;
+                bitIdx++;
+              }
+            }
+          }
+        }
+
+        const applyMask = (mask) => {
+          for (let y = 0; y < size; y++) {
+            for (let x = 0; x < size; x++) {
+              if (isFunc[y][x]) continue;
+              let inv = false;
+              switch (mask) {
+                case 0: inv = (x + y) % 2 === 0; break;
+                case 1: inv = y % 2 === 0; break;
+                case 2: inv = x % 3 === 0; break;
+                case 3: inv = (x + y) % 3 === 0; break;
+                case 4: inv = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; break;
+                case 5: inv = ((x * y) % 2) + ((x * y) % 3) === 0; break;
+                case 6: inv = (((x * y) % 2) + ((x * y) % 3)) % 2 === 0; break;
+                case 7: inv = (((x + y) % 2) + ((x * y) % 3)) % 2 === 0; break;
+              }
+              if (inv) modules[y][x] ^= 1;
+            }
+          }
+        };
+
+        const penalty = () => {
+          let score = 0;
+          for (let y = 0; y < size; y++) {
+            let c = modules[y][0], len = 1;
+            for (let x = 1; x < size; x++) {
+              if (modules[y][x] === c) { len++; if (len === 5) score += 3; else if (len > 5) score += 1; }
+              else { c = modules[y][x]; len = 1; }
+            }
+          }
+          for (let x = 0; x < size; x++) {
+            let c = modules[0][x], len = 1;
+            for (let y = 1; y < size; y++) {
+              if (modules[y][x] === c) { len++; if (len === 5) score += 3; else if (len > 5) score += 1; }
+              else { c = modules[y][x]; len = 1; }
+            }
+          }
+          for (let y = 0; y < size - 1; y++) {
+            for (let x = 0; x < size - 1; x++) {
+              const c = modules[y][x];
+              if (c === modules[y][x + 1] && c === modules[y + 1][x] && c === modules[y + 1][x + 1]) score += 3;
+            }
+          }
+          const pat1 = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+          const pat2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+          const checkLine = (getBit) => {
+            let hits = 0;
+            for (let i = 0; i <= size - 11; i++) {
+              let p1 = true, p2 = true;
+              for (let k = 0; k < 11; k++) {
+                const b = getBit(i + k);
+                if (b !== pat1[k]) p1 = false;
+                if (b !== pat2[k]) p2 = false;
+              }
+              if (p1) hits++;
+              if (p2) hits++;
+            }
+            return hits * 40;
+          };
+          for (let y = 0; y < size; y++) score += checkLine(x => modules[y][x]);
+          for (let x = 0; x < size; x++) score += checkLine(y => modules[y][x]);
+          let dark = 0;
+          for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) dark += modules[y][x];
+          score += Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+          return score;
+        };
+
+        let bestMask = 0, minP = Infinity;
+        for (let m = 0; m < 8; m++) {
+          applyMask(m);
+          drawFormat(m);
+          const p = penalty();
+          if (p < minP) { minP = p; bestMask = m; }
+          applyMask(m);
+        }
+        applyMask(bestMask);
+        drawFormat(bestMask);
+        return { size, modules };
+      }
+
+      function toSvg(qr, quietZone = 4) {
+        const total = qr.size + quietZone * 2;
+        const paths = [];
+        for (let y = 0; y < qr.size; y++) {
+          for (let x = 0; x < qr.size; x++) {
+            if (qr.modules[y][x]) {
+              paths.push(`M${x + quietZone},${y + quietZone}h1v1h-1z`);
+            }
+          }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" role="img" aria-label="QR Code"><rect width="${total}" height="${total}" fill="#FFFFFF"/><path d="${paths.join('')}" fill="#0F172A"/></svg>`;
+      }
+
+      return { encode, toSvg };
+    })();
+
+    let activeQr = null;
+
+    function openQrDialog({ title, levelText, url, filenameSlug }) {
+      const t = UI_TEXT[state.lang];
+      try {
+        const qr = QRCodeGen.encode(url);
+        activeQr = { qr, title, levelText, url, filenameSlug };
+        document.getElementById('qrSiteTitle').textContent = title;
+        const lvlEl = document.getElementById('qrLevelPill');
+        if (levelText) {
+          lvlEl.textContent = levelText;
+          lvlEl.classList.remove('hidden');
+        } else {
+          lvlEl.classList.add('hidden');
+        }
+        document.getElementById('qrSvgWrap').innerHTML = QRCodeGen.toSvg(qr, 4);
+        document.getElementById('qrUrlBox').textContent = url;
+
+        const modal = document.getElementById('qrModal');
+        modal.classList.remove('is-large');
+        document.getElementById('btnQrLargeLabel').textContent = t.btnQrLargeLabel;
+        modal.classList.remove('hidden');
+      } catch (err) {
+        showToast(t.toastQrErr);
+      }
+    }
+
+    function openSiteQr(siteId) {
+      const site = state.sites.find(s => s.id === siteId);
+      if (!site || !site.url || !site.url.trim()) return;
+      const title = site.title?.[state.lang] || site.title?.zh || site.title?.en || '';
+      openQrDialog({
+        title,
+        levelText: formatLevelRange(site.levels),
+        url: site.url.trim(),
+        filenameSlug: site.id || 'math-site'
+      });
+    }
+
+    function openPortalQr() {
+      const t = UI_TEXT[state.lang];
+      const isPublicHttp = /^https?:\/\//i.test(window.location.href) &&
+        !/^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)/i.test(window.location.href);
+      const portalUrl = isPublicHttp
+        ? window.location.href.split('#')[0]
+        : 'https://leenicholes1214.github.io/math-hub/home.html';
+      openQrDialog({
+        title: t.brandTitle,
+        levelText: 'S1–S6',
+        url: portalUrl,
+        filenameSlug: 'math-portal-home'
+      });
+    }
+
+    function closeQrModal() {
+      const modal = document.getElementById('qrModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('is-large');
+    }
+
+    function toggleQrLargeMode() {
+      const t = UI_TEXT[state.lang];
+      const modal = document.getElementById('qrModal');
+      const isLarge = modal.classList.toggle('is-large');
+      document.getElementById('btnQrLargeLabel').textContent = isLarge ? t.btnQrSmallLabel : t.btnQrLargeLabel;
+    }
+
+    function copyQrUrl() {
+      if (!activeQr) return;
+      const ta = document.createElement('textarea');
+      ta.value = activeQr.url;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (!copied && navigator.clipboard) {
+        navigator.clipboard.writeText(activeQr.url).catch(() => {});
+      }
+      showToast(UI_TEXT[state.lang].toastUrlCopied);
+    }
+
+    function downloadQrPng() {
+      if (!activeQr) return;
+      const { qr, filenameSlug } = activeQr;
+      const quiet = 4;
+      const total = qr.size + quiet * 2;
+      const scale = Math.max(12, Math.floor(1024 / total));
+      const dim = total * scale;
+      const canvas = document.createElement('canvas');
+      canvas.width = dim;
+      canvas.height = dim;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, dim, dim);
+      ctx.fillStyle = '#0F172A';
+      for (let y = 0; y < qr.size; y++) {
+        for (let x = 0; x < qr.size; x++) {
+          if (qr.modules[y][x]) {
+            ctx.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale);
+          }
+        }
+      }
+      const link = document.createElement('a');
+      link.download = `qr-${filenameSlug}.png`;
+      link.href = canvas.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast(UI_TEXT[state.lang].toastQrDownloaded);
+    }
+
+    // =========================================================================
+    // 9. TOAST HELPER & MODAL KEYBOARD/BACKDROP CLOSE
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2600);
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeSiteModal();
+        closeConfigModal();
+        closeQrModal();
+      }
+    });
+
+    document.getElementById('siteModal').addEventListener('click', e => {
+      if (e.target.id === 'siteModal') closeSiteModal();
+    });
+    document.getElementById('configModal').addEventListener('click', e => {
+      if (e.target.id === 'configModal') closeConfigModal();
+    });
+    document.getElementById('qrModal').addEventListener('click', e => {
+      if (e.target.id === 'qrModal') closeQrModal();
+    });
+
+    // Boot
+    renderAll();
+  </script>
+</body>
+</html>
