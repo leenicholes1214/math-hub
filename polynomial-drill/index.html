@@ -1,0 +1,3163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#5A180F" />
+    <title>多項式乘法特訓 | Polynomial Drill</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237B2418'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Times New Roman,serif' font-style='italic' font-weight='bold' font-size='34' fill='%23FFE17D'%3Ex%3C/text%3E%3Ctext x='47' y='26' text-anchor='middle' font-family='Times New Roman,serif' font-weight='bold' font-size='18' fill='%23FFE17D'%3E2%3C/text%3E%3C/svg%3E" />
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #E7E5E4; }
+        body, h1, h2, h3, h4, p { margin: 0; }
+        button { font-family: inherit; cursor: pointer; background: transparent; padding: 0; color: inherit; }
+        button:disabled { cursor: default; }
+        svg { display: block; flex-shrink: 0; }
+
+        :root {
+            --brand-maroon: #7B2418;
+            --brand-maroon-dark: #5A180F;
+            --brand-gold: #FFE17D;
+            --brand-gold-deep: #D99B16;
+            --surface-bg: #FAF7F5;
+        }
+        html, body {
+            font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--surface-bg);
+            color: #1F1918;
+            -webkit-tap-highlight-color: transparent;
+            line-height: 1.5;
+        }
+
+        /* Self-contained layout, spacing, color & responsive utilities (works offline & in sandboxed iframes) */
+        .hidden { display: none !important; }
+        .block { display: block; }
+        .inline-block { display: inline-block; }
+        .flex { display: flex; }
+        .inline-flex { display: inline-flex; }
+        .grid { display: grid; }
+        .flex-col { flex-direction: column; }
+        .flex-wrap { flex-wrap: wrap; }
+        .flex-1 { flex: 1 1 0%; }
+        .flex-grow { flex-grow: 1; }
+        .shrink-0 { flex-shrink: 0; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .items-end { align-items: flex-end; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-around { justify-content: space-around; }
+        .justify-end { justify-content: flex-end; }
+        .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .col-span-2 { grid-column: span 2 / span 2; }
+        .relative { position: relative; }
+        .sticky { position: sticky; }
+        .top-0 { top: 0; }
+        .z-20 { z-index: 20; }
+        .min-h-screen { min-height: 100vh; }
+        .min-w-0 { min-width: 0; }
+        .w-full { width: 100%; }
+        .w-px { width: 1px; }
+        .w-3\.5 { width: 0.875rem; } .h-3\.5 { height: 0.875rem; }
+        .w-4 { width: 1rem; } .h-4 { height: 1rem; }
+        .w-5 { width: 1.25rem; } .h-5 { height: 1.25rem; }
+        .w-6 { width: 1.5rem; } .h-6 { height: 1.5rem; }
+        .w-8 { width: 2rem; } .h-8 { height: 2rem; }
+        .w-9 { width: 2.25rem; } .h-7 { height: 1.75rem; }
+        .w-10 { width: 2.5rem; } .h-10 { height: 2.5rem; }
+        .w-16 { width: 4rem; } .h-16 { height: 4rem; }
+        .w-20 { width: 5rem; } .h-20 { height: 5rem; }
+        .h-2\.5 { height: 0.625rem; }
+        .h-10 { height: 2.5rem; }
+        .h-11 { height: 2.75rem; }
+        .max-w-4xl { max-width: 56rem; }
+        .max-w-2xl { max-width: 42rem; }
+        .max-w-lg { max-width: 32rem; }
+        .max-w-md { max-width: 28rem; }
+        .max-w-\[270px\] { max-width: 270px; }
+        .max-w-\[290px\] { max-width: 290px; }
+        .max-h-96 { max-height: 24rem; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+        .mr-2\.5 { margin-right: 0.625rem; } .mr-3\.5 { margin-right: 0.875rem; }
+        .mt-0\.5 { margin-top: 0.125rem; } .mt-3\.5 { margin-top: 0.875rem; } .mt-6 { margin-top: 1.5rem; }
+        .mb-1 { margin-bottom: 0.25rem; } .mb-1\.5 { margin-bottom: 0.375rem; } .mb-2 { margin-bottom: 0.5rem; }
+        .mb-2\.5 { margin-bottom: 0.625rem; } .mb-3 { margin-bottom: 0.75rem; } .mb-4 { margin-bottom: 1rem; }
+        .mb-5 { margin-bottom: 1.25rem; } .mb-6 { margin-bottom: 1.5rem; } .mb-7 { margin-bottom: 1.75rem; } .mb-8 { margin-bottom: 2rem; }
+        .p-1 { padding: 0.25rem; } .p-2\.5 { padding: 0.625rem; } .p-3 { padding: 0.75rem; } .p-3\.5 { padding: 0.875rem; }
+        .p-4 { padding: 1rem; } .p-5 { padding: 1.25rem; } .p-6 { padding: 1.5rem; }
+        .px-0\.5 { padding-left: 0.125rem; padding-right: 0.125rem; }
+        .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+        .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+        .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+        .px-8 { padding-left: 2rem; padding-right: 2rem; }
+        .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+        .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+        .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+        .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+        .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+        .pt-1 { padding-top: 0.25rem; } .pt-1\.5 { padding-top: 0.375rem; } .pt-4 { padding-top: 1rem; } .pr-1 { padding-right: 0.25rem; }
+        .gap-1 { gap: 0.25rem; } .gap-1\.5 { gap: 0.375rem; } .gap-2 { gap: 0.5rem; } .gap-2\.5 { gap: 0.625rem; } .gap-3 { gap: 0.75rem; } .gap-3\.5 { gap: 0.875rem; }
+        .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+        .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+        .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+        .overflow-hidden { overflow: hidden; } .overflow-visible { overflow: visible; } .overflow-y-auto { overflow-y: auto; }
+        .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .text-center { text-align: center; } .text-left { text-align: left; }
+        .uppercase { text-transform: uppercase; }
+        .tracking-wide { letter-spacing: 0.025em; } .tracking-wider { letter-spacing: 0.05em; }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        .leading-none { line-height: 1; } .leading-tight { line-height: 1.25; } .leading-relaxed { line-height: 1.625; }
+        .font-medium { font-weight: 500; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; } .font-extrabold { font-weight: 800; }
+        .text-\[10px\] { font-size: 10px; line-height: 1.2; }
+        .text-\[11px\] { font-size: 11px; line-height: 1.3; }
+        .text-xs { font-size: 0.75rem; line-height: 1rem; }
+        .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+        .text-base { font-size: 1rem; line-height: 1.5rem; }
+        .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+        .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+        .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+        .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+        .text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+        .rounded { border-radius: 0.25rem; } .rounded-md { border-radius: 0.375rem; } .rounded-lg { border-radius: 0.5rem; }
+        .rounded-xl { border-radius: 0.75rem; } .rounded-2xl { border-radius: 1rem; } .rounded-full { border-radius: 9999px; }
+        .border { border-width: 1px; } .border-2 { border-width: 2px; } .border-t { border-top-width: 1px; } .border-b { border-bottom-width: 1px; }
+        .shadow-sm { box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .shadow-md { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1); }
+        .shadow-lg { box-shadow: 0 10px 15px -3px rgba(123,36,24,0.16), 0 4px 6px -4px rgba(123,36,24,0.1); }
+        .shadow-xl { box-shadow: 0 20px 25px -5px rgba(90,24,15,0.07), 0 8px 10px -6px rgba(90,24,15,0.05); }
+        .shadow-inner { box-shadow: inset 0 2px 4px rgba(0,0,0,0.06); }
+        .opacity-45 { opacity: 0.45; }
+        .transition { transition: all 0.16s ease; }
+        .transition-all { transition: all 0.3s ease; }
+        .translate-x-0 { transform: translateX(0); }
+        .translate-x-4 { transform: translateX(1rem); }
+
+        /* Brand & semantic colors */
+        .bg-white { background-color: #ffffff; }
+        .bg-white\/95 { background-color: rgba(255,255,255,0.95); }
+        .bg-white\/10 { background-color: rgba(255,255,255,0.1); }
+        .bg-black\/25 { background-color: rgba(0,0,0,0.25); }
+        .bg-\[\#5A180F\] { background-color: #5A180F; }
+        .bg-\[\#7B2418\] { background-color: #7B2418; }
+        .bg-\[\#7B2418\]\/10 { background-color: rgba(123,36,24,0.1); }
+        .bg-\[\#7B2418\]\/5 { background-color: rgba(123,36,24,0.05); }
+        .bg-\[\#E8DFDA\] { background-color: #E8DFDA; }
+        .bg-\[\#FAF7F5\] { background-color: #FAF7F5; }
+        .bg-\[\#FFE17D\] { background-color: #FFE17D; }
+        .bg-\[\#FFE17D\]\/45 { background-color: rgba(255,225,125,0.45); }
+        .bg-\[\#FFE17D\]\/60 { background-color: rgba(255,225,125,0.6); }
+        .bg-gradient-to-r.from-\[\#7B2418\].to-\[\#B45309\] { background-image: linear-gradient(to right, #7B2418, #B45309); }
+        .bg-stone-100 { background-color: #F5F5F4; } .bg-stone-200 { background-color: #E7E5E4; }
+        .bg-stone-200\/70 { background-color: rgba(231,229,228,0.7); } .bg-stone-300 { background-color: #D6D3D1; }
+        .bg-emerald-50 { background-color: #ECFDF5; } .bg-emerald-50\/80 { background-color: rgba(236,253,245,0.85); }
+        .bg-emerald-100 { background-color: #D1FAE5; } .bg-emerald-600 { background-color: #059669; }
+        .bg-rose-50 { background-color: #FFF1F2; } .bg-rose-50\/80 { background-color: rgba(255,241,242,0.85); }
+        .bg-rose-100 { background-color: #FFE4E6; } .bg-rose-600 { background-color: #E11D48; }
+        .bg-amber-50 { background-color: #FFFBEB; } .bg-amber-100\/80 { background-color: rgba(254,243,199,0.8); }
+        .bg-teal-50 { background-color: #F0FDFA; } .bg-teal-50\/80 { background-color: rgba(240,253,250,0.8); }
+        .bg-blue-50 { background-color: #EFF6FF; }
+
+        .text-white { color: #ffffff; }
+        .text-\[\#1F1918\] { color: #1F1918; }
+        .text-\[\#5A180F\] { color: #5A180F; }
+        .text-\[\#7B2418\] { color: #7B2418; }
+        .text-\[\#FFE17D\] { color: #FFE17D; }
+        .text-\[\#FFE17D\]\/90 { color: rgba(255,225,125,0.9); }
+        .text-stone-400 { color: #A8A29E; } .text-stone-500 { color: #78716C; } .text-stone-600 { color: #57534E; }
+        .text-stone-700 { color: #44403C; } .text-stone-800 { color: #292524; } .text-stone-900 { color: #1C1917; }
+        .text-emerald-600 { color: #059669; } .text-emerald-800 { color: #065F46; } .text-emerald-900 { color: #064E3B; }
+        .text-rose-600 { color: #E11D48; } .text-rose-800 { color: #9F1239; } .text-rose-900 { color: #881337; }
+        .text-amber-700 { color: #B45309; } .text-amber-800 { color: #92400E; } .text-amber-900 { color: #78350F; }
+        .text-teal-700 { color: #0F766E; } .text-teal-800 { color: #115E59; } .text-teal-900 { color: #134E4A; } .text-teal-950 { color: #042F2E; }
+        .text-blue-700 { color: #1D4ED8; } .text-blue-900 { color: #1E3A8A; }
+
+        .border-\[\#7B2418\] { border-color: #7B2418; }
+        .border-\[\#7B2418\]\/15 { border-color: rgba(123,36,24,0.15); }
+        .border-\[\#7B2418\]\/20 { border-color: rgba(123,36,24,0.2); }
+        .border-\[\#7B2418\]\/25 { border-color: rgba(123,36,24,0.25); }
+        .border-\[\#D99B16\]\/30 { border-color: rgba(217,155,22,0.3); }
+        .border-\[\#E8DFDA\] { border-color: #E8DFDA; }
+        .border-\[\#FFE17D\]\/25 { border-color: rgba(255,225,125,0.25); }
+        .border-\[\#FFE17D\]\/30 { border-color: rgba(255,225,125,0.3); }
+        .border-\[\#FFE17D\]\/40 { border-color: rgba(255,225,125,0.4); }
+        .border-white\/25 { border-color: rgba(255,255,255,0.25); }
+        .border-stone-100 { border-color: #F5F5F4; } .border-stone-200 { border-color: #E7E5E4; }
+        .border-stone-200\/70 { border-color: rgba(231,229,228,0.7); } .border-stone-200\/90 { border-color: rgba(231,229,228,0.9); }
+        .border-emerald-200 { border-color: #A7F3D0; } .border-emerald-500 { border-color: #10B981; }
+        .border-rose-200 { border-color: #FECDD3; } .border-rose-200\/70 { border-color: rgba(254,205,211,0.7); } .border-rose-500 { border-color: #F43F5E; }
+        .border-amber-200\/80 { border-color: rgba(253,230,138,0.8); }
+        .border-teal-200\/70 { border-color: rgba(153,246,228,0.7); } .border-teal-200\/80 { border-color: rgba(153,246,228,0.8); }
+        .border-blue-200\/80 { border-color: rgba(191,219,254,0.8); }
+
+        /* Hover states */
+        .hover\:bg-\[\#5A180F\]:hover { background-color: #5A180F; }
+        .hover\:bg-\[\#7B2418\]:hover { background-color: #7B2418; }
+        .hover\:bg-\[\#8E2B1D\]:hover { background-color: #8E2B1D; }
+        .hover\:bg-\[\#F5C84C\]:hover { background-color: #F5C84C; }
+        .hover\:bg-\[\#FAF7F5\]:hover { background-color: #FAF7F5; }
+        .hover\:bg-stone-200:hover { background-color: #E7E5E4; }
+        .hover\:bg-white\/20:hover { background-color: rgba(255,255,255,0.2); }
+        .hover\:border-\[\#7B2418\]:hover { border-color: #7B2418; }
+        .hover\:border-\[\#7B2418\]\/40:hover { border-color: rgba(123,36,24,0.4); }
+        .hover\:border-\[\#7B2418\]\/60:hover { border-color: rgba(123,36,24,0.6); }
+        .hover\:text-\[\#7B2418\]:hover { color: #7B2418; }
+
+        /* Responsive sm: breakpoint (>= 640px) */
+        @media (min-width: 640px) {
+            .sm\:flex-row { flex-direction: row; }
+            .sm\:flex-none { flex: none; }
+            .sm\:items-center { align-items: center; }
+            .sm\:justify-end { justify-content: flex-end; }
+            .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .sm\:w-auto { width: auto; }
+            .sm\:gap-2 { gap: 0.5rem; }
+            .sm\:p-5 { padding: 1.25rem; } .sm\:p-6 { padding: 1.5rem; } .sm\:p-8 { padding: 2rem; } .sm\:p-9 { padding: 2.25rem; } .sm\:p-10 { padding: 2.5rem; }
+            .sm\:px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+            .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+            .sm\:text-xs { font-size: 0.75rem; line-height: 1rem; }
+            .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+            .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
+            .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+            .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+            .sm\:text-2xl { font-size: 1.5rem; line-height: 2rem; }
+            .sm\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+            .sm\:text-5xl { font-size: 3rem; line-height: 1; }
+        }
+        .dse-math {
+            font-family: 'Times New Roman', Times, Georgia, serif;
+            letter-spacing: 0.015em;
+        }
+        .dse-math i {
+            font-style: italic;
+            padding-right: 0.04em;
+        }
+        .dse-math sup {
+            font-size: 0.68em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+            top: -0.46em;
+            font-style: normal;
+            margin-left: 0.03em;
+        }
+        .option-btn {
+            transition: transform 0.16s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+            touch-action: manipulation;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+        .fade-in {
+            animation: fadeIn 0.28s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .step-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.22rem 0.55rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+        }
+        .toggle-track {
+            transition: background-color 0.2s ease;
+        }
+        .toggle-thumb {
+            transition: transform 0.2s ease;
+        }
+        /* Subtle custom scrollbar for mistakes review */
+        .thin-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .thin-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .thin-scroll::-webkit-scrollbar-thumb {
+            background: #D6C7C2;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#FFE17D]/60 selection:text-[#5A180F]">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-[#5A180F] text-white border-b border-[#7B2418] sticky top-0 z-20 shadow-md">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="returnHome()" class="w-10 h-10 bg-[#7B2418] hover:bg-[#8E2B1D] border border-[#FFE17D]/40 rounded-xl flex items-center justify-center text-[#FFE17D] shadow-sm shrink-0 transition" title="Home / 主頁">
+                    <span class="dse-math text-xl font-bold leading-none"><i>x</i><sup>2</sup></span>
+                </button>
+                <div class="min-w-0">
+                    <h1 id="header-title" class="font-bold text-white text-base sm:text-lg leading-tight truncate">多項式乘法特訓</h1>
+                    <p id="header-subtitle" class="text-[11px] sm:text-xs text-[#FFE17D]/90 font-medium truncate">中一數學・單項式與二項式陷阱訓練</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Live Stats during Quiz -->
+                <div id="header-stats" class="hidden flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold">
+                    <span id="timer-badge" class="hidden items-center gap-1 bg-black/25 text-[#FFE17D] px-2.5 py-1.5 rounded-lg border border-[#FFE17D]/25 tabular-nums">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path stroke-linecap="round" d="M12 9v4l2.5 1.5M9.5 2h5"/></svg>
+                        <span id="live-timer">00:00</span>
+                    </span>
+                    <span class="bg-[#7B2418] text-white px-2.5 sm:px-3 py-1.5 rounded-lg border border-[#FFE17D]/30 tabular-nums">
+                        <span id="score-label">得分</span>: <span id="live-score" class="text-[#FFE17D] font-bold">0</span>
+                    </span>
+                    <button id="end-early-btn" type="button" onclick="showResults()" class="hidden px-2.5 sm:px-3 py-1.5 bg-[#FFE17D] hover:bg-[#F5C84C] text-[#5A180F] rounded-lg text-xs font-bold transition shadow-sm">
+                        結束
+                    </button>
+                </div>
+
+                <!-- Language Switcher -->
+                <button id="lang-toggle-btn" type="button" onclick="toggleLanguage()" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/25 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5" title="Switch Language / 切換語言">
+                    <svg class="w-4 h-4 text-[#FFE17D]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                    <span id="lang-toggle-text">English</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-2xl">
+
+            <!-- 1. START SCREEN -->
+            <section id="start-screen" class="bg-white rounded-2xl shadow-xl shadow-[#5A180F]/5 border border-[#E8DFDA] p-6 sm:p-9 text-center fade-in">
+                <div class="w-16 h-16 bg-[#7B2418]/10 text-[#7B2418] rounded-2xl flex items-center justify-center mx-auto mb-4 border border-[#7B2418]/15 shadow-inner">
+                    <span class="dse-math text-3xl font-bold">(<i>x</i>+<i>a</i>)</span>
+                </div>
+                <h2 id="start-title" class="text-2xl sm:text-3xl font-bold text-[#1F1918] mb-2">多項式乘法特訓</h2>
+                <p id="start-desc" class="text-stone-600 mb-6 max-w-lg mx-auto text-sm sm:text-base leading-relaxed">
+                    選擇題型與題數，透過即時陷阱診斷與視覺化展開步驟，熟練掌握單項式與二項式乘法！
+                </p>
+
+                <!-- Step 1: Question Type Selector -->
+                <div class="max-w-lg mx-auto mb-5">
+                    <label id="step1-label" class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-2.5">1. 選擇題目類型</label>
+                    <div class="grid grid-cols-3 gap-2.5" id="type-selector">
+                        <button type="button" onclick="selectQuestionType('monomial')" id="btn-type-monomial" class="type-choice-btn p-3 rounded-xl border-2 border-[#7B2418] bg-[#7B2418]/5 text-[#5A180F] font-semibold text-xs sm:text-sm transition flex flex-col items-center justify-center gap-1 shadow-sm">
+                            <span class="dse-math text-sm sm:text-base text-[#7B2418] font-bold">(<i>ax</i><sup><i>m</i></sup>)(<i>bx</i><sup><i>n</i></sup>)</span>
+                            <span id="type-monomial-label">單項式乘法</span>
+                        </button>
+                        <button type="button" onclick="selectQuestionType('binomial')" id="btn-type-binomial" class="type-choice-btn p-3 rounded-xl border-2 border-stone-200 bg-white hover:border-[#7B2418]/40 text-stone-700 font-semibold text-xs sm:text-sm transition flex flex-col items-center justify-center gap-1">
+                            <span class="dse-math text-sm sm:text-base text-stone-600 font-bold">(<i>x</i> + <i>a</i>)(<i>x</i> + <i>b</i>)</span>
+                            <span id="type-binomial-label">二項式乘法</span>
+                        </button>
+                        <button type="button" onclick="selectQuestionType('mixed')" id="btn-type-mixed" class="type-choice-btn p-3 rounded-xl border-2 border-stone-200 bg-white hover:border-[#7B2418]/40 text-stone-700 font-semibold text-xs sm:text-sm transition flex flex-col items-center justify-center gap-1">
+                            <span id="type-mixed-sub" class="text-xs sm:text-sm text-stone-500 font-bold">全部題型</span>
+                            <span id="type-mixed-label">混合練習</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Traps Preview Grid -->
+                <div id="traps-preview-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left mb-6 max-w-lg mx-auto">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <!-- Step 2: Question Count & Optional Timer -->
+                <div class="max-w-lg mx-auto mb-6 bg-[#FAF7F5] rounded-xl p-4 border border-[#E8DFDA]">
+                    <label id="step2-label" class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-3">2. 題數設定與計時器</label>
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <!-- Question Count Segmented Control -->
+                        <div class="inline-flex bg-white p-1 rounded-xl border border-stone-200 shadow-sm w-full sm:w-auto justify-center">
+                            <button type="button" id="btn-count-5" onclick="selectQuestionCount(5)" class="count-btn flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-stone-600 hover:text-[#7B2418] transition">5 題</button>
+                            <button type="button" id="btn-count-10" onclick="selectQuestionCount(10)" class="count-btn flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#7B2418] text-white shadow-sm transition">10 題</button>
+                            <button type="button" id="btn-count-20" onclick="selectQuestionCount(20)" class="count-btn flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-stone-600 hover:text-[#7B2418] transition">20 題</button>
+                        </div>
+
+                        <!-- Optional Elapsed Timer Switch -->
+                        <button type="button" id="timer-toggle-btn" onclick="toggleTimerOption()" role="switch" aria-checked="false" class="flex items-center justify-between sm:justify-end gap-2.5 px-3 py-1.5 rounded-xl bg-white border border-stone-200 hover:border-[#7B2418]/40 transition w-full sm:w-auto">
+                            <span class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-stone-700">
+                                <svg class="w-4 h-4 text-[#7B2418]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path stroke-linecap="round" d="M12 9v4l2.5 1.5M9.5 2h5"/></svg>
+                                <span id="timer-opt-label">顯示計時器</span>
+                            </span>
+                            <span id="timer-track" class="toggle-track w-9 h-5 bg-stone-300 rounded-full relative inline-flex items-center px-0.5">
+                                <span id="timer-thumb" class="toggle-thumb w-4 h-4 bg-white rounded-full shadow-sm translate-x-0"></span>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Start Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button type="button" onclick="startQuiz(false)" class="w-full sm:w-auto px-8 py-3.5 bg-[#7B2418] hover:bg-[#5A180F] text-white font-bold rounded-xl shadow-lg shadow-[#7B2418]/20 transition flex items-center justify-center gap-2">
+                        <span id="start-drill-btn-text">開始練習（10 題）</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                    </button>
+                    <button id="endless-btn" type="button" onclick="startQuiz(true)" class="w-full sm:w-auto px-6 py-3.5 bg-white hover:bg-[#FAF7F5] text-[#5A180F] font-bold rounded-xl border-2 border-[#7B2418]/25 hover:border-[#7B2418] transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4 text-[#7B2418]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                        <span id="endless-btn-text">無限陷阱生成器</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 2. QUIZ SCREEN -->
+            <section id="quiz-screen" class="hidden fade-in">
+                <!-- Progress Bar & Question Counter -->
+                <div class="mb-4">
+                    <div class="flex justify-between items-end mb-2 gap-2">
+                        <div>
+                            <span id="topic-badge" class="inline-block px-2.5 py-1 bg-[#7B2418]/10 text-[#7B2418] border border-[#7B2418]/15 text-xs font-bold tracking-wide rounded-md mb-1">
+                                基礎單項式乘法
+                            </span>
+                            <h3 id="q-counter-wrap" class="text-sm font-semibold text-stone-500">
+                                第 <span id="current-q-num" class="text-stone-900 font-bold">1</span> 題（共 <span id="total-q-num">10</span> 題）
+                            </h3>
+                        </div>
+                        <span id="progress-percent" class="text-xs font-bold text-[#7B2418] tabular-nums">10%</span>
+                    </div>
+                    <div class="w-full bg-[#E8DFDA] rounded-full h-2.5 overflow-hidden">
+                        <div id="progress-bar" class="bg-gradient-to-r from-[#7B2418] to-[#B45309] h-2.5 rounded-full transition-all duration-300" style="width: 10%"></div>
+                    </div>
+                </div>
+
+                <!-- Question Card -->
+                <div class="bg-white rounded-2xl shadow-xl shadow-[#5A180F]/5 border border-[#E8DFDA] p-5 sm:p-8">
+                    <!-- Question Text -->
+                    <div id="question-text" class="text-lg sm:text-xl font-semibold text-[#1F1918] mb-6 leading-relaxed flex flex-wrap items-center gap-2">
+                        載入題目中...
+                    </div>
+
+                    <!-- Options Container -->
+                    <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Options injected via JS -->
+                    </div>
+
+                    <!-- Step-by-Step Explanation & Visual Breakdown Box -->
+                    <div id="explanation-box" class="hidden mt-6 p-4 sm:p-5 rounded-xl border text-sm leading-relaxed fade-in">
+                        <div class="flex items-start gap-3">
+                            <div id="feedback-icon" class="mt-0.5 shrink-0"></div>
+                            <div class="flex-1 min-w-0">
+                                <h4 id="feedback-title" class="font-bold text-base mb-1.5"></h4>
+                                <div id="explanation-text" class="text-stone-700 space-y-2"></div>
+                                <!-- Visual Step-by-Step Diagram Container -->
+                                <div id="visual-steps-container" class="mt-3.5"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Next Button -->
+                    <div class="mt-6 flex justify-end">
+                        <button id="next-btn" type="button" onclick="nextQuestion()" class="hidden w-full sm:w-auto px-6 py-3 bg-[#5A180F] hover:bg-[#7B2418] text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                            <span id="next-btn-text">下一題</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. RESULTS SCREEN -->
+            <section id="results-screen" class="hidden bg-white rounded-2xl shadow-xl shadow-[#5A180F]/5 border border-[#E8DFDA] p-6 sm:p-10 text-center fade-in">
+                <div id="result-badge" class="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl shadow-inner">
+                    🏆
+                </div>
+                <h2 id="results-title" class="text-2xl sm:text-3xl font-bold text-[#1F1918] mb-2">乘法訓練完成！</h2>
+                <p id="result-message" class="text-stone-600 mb-6 text-sm sm:text-base"></p>
+
+                <!-- Score Summary Card -->
+                <div class="bg-[#FAF7F5] rounded-2xl p-5 sm:p-6 border border-[#E8DFDA] max-w-md mx-auto mb-7">
+                    <div class="text-4xl sm:text-5xl font-extrabold text-[#7B2418] mb-1 tabular-nums">
+                        <span id="final-score">0</span> <span class="text-2xl text-stone-400 font-semibold">/ <span id="final-total">10</span></span>
+                    </div>
+                    <div id="final-percentage" class="text-sm font-bold text-stone-500 uppercase tracking-wider mb-4">0% 準確率</div>
+
+                    <div id="results-stats-grid" class="grid grid-cols-2 gap-3 pt-4 border-t border-[#E8DFDA] text-sm">
+                        <div class="bg-white p-3 rounded-xl border border-stone-200/70">
+                            <span id="stat-correct-label" class="block text-xs text-stone-400 font-semibold">答對</span>
+                            <span id="stat-correct" class="text-lg font-bold text-emerald-600 tabular-nums">0</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-stone-200/70">
+                            <span id="stat-wrong-label" class="block text-xs text-stone-400 font-semibold">中陷阱 / 答錯</span>
+                            <span id="stat-wrong" class="text-lg font-bold text-rose-600 tabular-nums">0</span>
+                        </div>
+                        <div id="stat-time-card" class="hidden col-span-2 bg-white p-3 rounded-xl border border-stone-200/70 flex items-center justify-around">
+                            <div>
+                                <span id="stat-time-label" class="block text-xs text-stone-400 font-semibold">總用時</span>
+                                <span id="stat-time-val" class="text-base font-bold text-[#5A180F] tabular-nums">00:00</span>
+                            </div>
+                            <div class="h-7 w-px bg-stone-200"></div>
+                            <div>
+                                <span id="stat-avg-label" class="block text-xs text-stone-400 font-semibold">平均每題</span>
+                                <span id="stat-avg-val" class="text-base font-bold text-[#7B2418] tabular-nums">0 秒</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review Missed Questions Section -->
+                <div id="review-section" class="hidden text-left mb-8">
+                    <h3 class="font-bold text-[#1F1918] text-base mb-3 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-[#7B2418]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span id="review-section-title">陷阱分析（重溫錯題）</span>
+                    </h3>
+                    <div id="mistakes-list" class="space-y-3 max-h-96 overflow-y-auto pr-1 thin-scroll">
+                        <!-- Missed questions injected here -->
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button type="button" onclick="startQuiz(isEndlessMode)" class="w-full sm:w-auto px-8 py-3.5 bg-[#7B2418] hover:bg-[#5A180F] text-white font-bold rounded-xl shadow-lg shadow-[#7B2418]/20 transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <span id="practice-again-text">再次練習</span>
+                    </button>
+                    <button id="back-menu-btn" type="button" onclick="returnHome()" class="w-full sm:w-auto px-6 py-3.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold rounded-xl transition">
+                        返回主選單
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer id="footer-text" class="py-4 text-center text-xs text-stone-400">
+        中一數學 &bull; 多項式乘法特訓
+    </footer>
+
+    <script>
+        /* =========================================================
+         * 1. HKDSE Math Formatting Utilities (Times New Roman + True Minus −)
+         * ========================================================= */
+        const MINUS = "\u2212"; // U+2212 true mathematical minus sign
+
+        function mVar(v, pow) {
+            if (pow === 0) return "";
+            if (pow === 1 || pow === undefined || pow === null) return `<i>${v}</i>`;
+            return `<i>${v}</i><sup>${pow}</sup>`;
+        }
+
+        function fmtSignedNum(n, isFirst) {
+            if (n < 0) return isFirst ? `${MINUS}${Math.abs(n)}` : `${MINUS} ${Math.abs(n)}`;
+            return isFirst ? `${n}` : `+ ${n}`;
+        }
+
+        function fmtMono(coeff, xPow = 0, yPow = 0, isFirst = true) {
+            if (coeff === 0) return isFirst ? "0" : "";
+            const neg = coeff < 0;
+            const absC = Math.abs(coeff);
+            const hasVars = xPow > 0 || yPow > 0;
+            const numStr = (hasVars && absC === 1) ? "" : `${absC}`;
+            const varStr = `${mVar("x", xPow)}${mVar("y", yPow)}`;
+            const sign = neg ? (isFirst ? MINUS : `${MINUS} `) : (isFirst ? "" : "+ ");
+            return `${sign}${numStr}${varStr}`;
+        }
+
+        function fmtPoly(terms) {
+            // terms: array of { c, x, y }
+            const nonZero = terms.filter(t => t.c !== 0);
+            if (nonZero.length === 0) return "0";
+            return nonZero.map((t, idx) => fmtMono(t.c, t.x || 0, t.y || 0, idx === 0)).join(" ");
+        }
+
+        function fmtQuad(a, b, c) {
+            return fmtPoly([
+                { c: a, x: 2 },
+                { c: b, x: 1 },
+                { c: c, x: 0 }
+            ]);
+        }
+
+        function fmtLinearBinomial(a, b) {
+            // (ax + b)
+            return `(${fmtPoly([{ c: a, x: 1 }, { c: b, x: 0 }])})`;
+        }
+
+        function fmtTermTag(coeff, xPow = 0, yPow = 0, forcePlus = false) {
+            const neg = coeff < 0;
+            const absC = Math.abs(coeff);
+            const hasVars = xPow > 0 || yPow > 0;
+            const numStr = (hasVars && absC === 1) ? "" : `${absC}`;
+            const varStr = `${mVar("x", xPow)}${mVar("y", yPow)}`;
+            if (neg) return `${MINUS}${numStr}${varStr}`;
+            return `${forcePlus ? "+" : ""}${numStr}${varStr}`;
+        }
+
+        function normalizeOptionKey(html) {
+            return html
+                .replace(/<[^>]*>/g, "")
+                .replace(/&minus;/g, "-")
+                .replace(/\u2212/g, "-")
+                .replace(/\s+/g, "")
+                .trim();
+        }
+
+        /* =========================================================
+         * 2. Bilingual UI Translations (Traditional Chinese default)
+         * ========================================================= */
+        const uiTranslations = {
+            zh: {
+                docTitle: "多項式乘法特訓 | Polynomial Drill",
+                headerTitle: "多項式乘法特訓",
+                headerSubtitle: "中一數學・單項式與二項式陷阱訓練",
+                scoreLabel: "得分",
+                finishBtn: "結束查看成績",
+                toggleText: "English",
+                startTitle: "多項式乘法特訓",
+                startDesc: "選擇題型與題數，透過即時陷阱診斷與視覺化展開步驟，熟練掌握單項式與二項式乘法！",
+                step1Label: "1. 選擇題目類型",
+                typeMonomial: "單項式乘法",
+                typeBinomial: "二項式乘法",
+                typeMixedSub: "全部題型",
+                typeMixed: "混合練習",
+                step2Label: "2. 題數設定與計時器",
+                countLabel: (n) => `${n} 題`,
+                timerOptLabel: "顯示計時器",
+                startDrillBtn: (n) => `開始練習（${n} 題）`,
+                endlessBtn: "無限陷阱生成器",
+                endlessTitle: "無限隨機生成包含常見錯誤選項的乘法題目！",
+                questionCounter: (cur, tot) => `第 <span id="current-q-num" class="text-stone-900 font-bold">${cur}</span> 題（共 <span id="total-q-num">${tot}</span> 題）`,
+                endlessLabel: "無限模式",
+                spotOnTitle: "完全正確！成功避開陷阱。",
+                trapTitle: "小心 —— 墜入運算陷阱！",
+                correctMethodPrefix: "正確做法：",
+                visualBreakdownTitle: "視覺化分步拆解",
+                coeffStepLabel: "係數相乘",
+                indexStepLabel: "同底數指數相加",
+                hiddenOneNote: "隱藏係數 / 指數 1",
+                distributiveStepLabel: "分配律展開",
+                foilStepLabel: "交叉相乘（FOIL）",
+                combineLikeLabel: "合併同類項",
+                cancelZeroLabel: "中間項互相抵消",
+                nextQuestion: "下一題",
+                viewResults: "查看成績",
+                resultsTitle: "乘法訓練完成！",
+                accuracySuffix: "% 準確率",
+                statCorrect: "答對",
+                statWrong: "中陷阱 / 答錯",
+                statTimeLabel: "總用時",
+                statAvgLabel: "平均每題",
+                secUnit: (s) => `${s} 秒`,
+                reviewTitle: "陷阱分析（重溫錯題）",
+                yourAnswerLabel: "你的答案：",
+                correctLabel: "正確答案：",
+                practiceAgain: "再次練習",
+                backMenu: "返回主選單",
+                footerText: "中一數學 &bull; 多項式乘法特訓",
+                msgEmpty: "尚未作答任何題目，準備好隨時開始！",
+                msgPerfect: "完美表現！你成功避開了所有乘法陷阱。",
+                msgGood: "表現不錯！重溫以下錯題與展開步驟，即可衝擊 100%。",
+                msgWarmup: "很好的熱身！仔細看看下方的陷阱分析與拆解步驟，鞏固法則。",
+                trapDescriptions: {
+                    monomial: [
+                        "指數相乘 vs. 指數相加",
+                        "隱藏係數與指數「1」",
+                        "負負得正符號陷阱",
+                        "多變數與三項相乘"
+                    ],
+                    binomial: [
+                        "分配律：乘以括號內每一項",
+                        "括號內外負號運算",
+                        "遺漏中間交叉項與雙負號",
+                        "二項式平方與平方差陷阱"
+                    ],
+                    mixed: [
+                        "指數定律與隱藏的「1」",
+                        "高次單項式分配律展開",
+                        "交叉相乘（FOIL）與符號",
+                        "完全平方與平方差恆等式"
+                    ]
+                }
+            },
+            en: {
+                docTitle: "Polynomial Drill | S1 Multiplication Mastery",
+                headerTitle: "Polynomial Drill",
+                headerSubtitle: "S1 Mathematics · Monomial & Binomial Trap Mastery",
+                scoreLabel: "Score",
+                finishBtn: "Finish",
+                toggleText: "繁體中文",
+                startTitle: "Polynomial Multiplication Drill",
+                startDesc: "Pick your focus and length! Avoid classic exam traps with instant diagnostics and color-coded visual step breakdowns.",
+                step1Label: "1. Select Question Type",
+                typeMonomial: "Monomials",
+                typeBinomial: "Binomials",
+                typeMixedSub: "All Types",
+                typeMixed: "Mixed",
+                step2Label: "2. Length & Optional Timer",
+                countLabel: (n) => `${n} Qs`,
+                timerOptLabel: "Show Timer",
+                startDrillBtn: (n) => `Start Drill (${n} Qs)`,
+                endlessBtn: "Endless Trap Generator",
+                endlessTitle: "Generates infinite randomized multiplication questions with misleading distractors!",
+                questionCounter: (cur, tot) => `Question <span id="current-q-num" class="text-stone-900 font-bold">${cur}</span> of <span id="total-q-num">${tot}</span>`,
+                endlessLabel: "Endless",
+                spotOnTitle: "Spot On! Trap Avoided.",
+                trapTitle: "Careful — Operational Trap!",
+                correctMethodPrefix: "Correct Method:",
+                visualBreakdownTitle: "Visual Step-by-Step Breakdown",
+                coeffStepLabel: "Multiply Coefficients",
+                indexStepLabel: "Add Same-Base Indices",
+                hiddenOneNote: "Hidden '1' Revealed",
+                distributiveStepLabel: "Distributive Law",
+                foilStepLabel: "Cross-Multiply (FOIL)",
+                combineLikeLabel: "Combine Like Terms",
+                cancelZeroLabel: "Middle Terms Cancel",
+                nextQuestion: "Next Question",
+                viewResults: "View Results",
+                resultsTitle: "Multiplication Drill Completed!",
+                accuracySuffix: "% Accuracy",
+                statCorrect: "Correct",
+                statWrong: "Trapped / Wrong",
+                statTimeLabel: "Total Time",
+                statAvgLabel: "Avg / Question",
+                secUnit: (s) => `${s}s`,
+                reviewTitle: "Trap Analysis (Review Your Mistakes)",
+                yourAnswerLabel: "Your answer:",
+                correctLabel: "Correct:",
+                practiceAgain: "Practice Again",
+                backMenu: "Back to Menu",
+                footerText: "S1 Mathematics &bull; Polynomial Drill",
+                msgEmpty: "No questions answered yet. Ready when you are!",
+                msgPerfect: "Flawless! You didn't fall for a single multiplication trap.",
+                msgGood: "Solid work! Review the few traps below to hit 100%.",
+                msgWarmup: "Good warm-up! Check the trap analysis and visual breakdowns below to sharpen your rules.",
+                trapDescriptions: {
+                    monomial: [
+                        "Multiplying vs. Adding Indices",
+                        "Hidden Coefficient &amp; Power '1'",
+                        "Negative × Negative Sign Traps",
+                        "Multi-Variable &amp; 3-Term Products"
+                    ],
+                    binomial: [
+                        "Distributing to Every Term",
+                        "Negative Signs in Brackets",
+                        "Missing Cross-Terms &amp; Double Negatives",
+                        "Squared (x ± a)<sup>2</sup> &amp; Difference of Squares"
+                    ],
+                    mixed: [
+                        "Index Laws &amp; Hidden '1's",
+                        "Higher-Power Distributive Law",
+                        "FOIL Cross-Terms &amp; Sign Traps",
+                        "Perfect Square &amp; Difference of Squares"
+                    ]
+                }
+            }
+        };
+
+        /* =========================================================
+         * 3. Visual Step-by-Step Breakdown Renderer
+         * ========================================================= */
+        function renderVisualBreakdown(v) {
+            if (!v) return "";
+            const t = uiTranslations[currentLang];
+
+            if (v.kind === "monomial") {
+                const coeffExpr = v.coeffs.map(c => `(${c})`).join(" &times; ");
+                const varRows = v.vars.map(vr => `
+                    <div class="flex items-center justify-between gap-2 bg-teal-50/80 border border-teal-200/80 rounded-lg px-3 py-2">
+                        <span class="text-xs font-bold text-teal-800 shrink-0">${t.indexStepLabel} (${mVar(vr.base, 1)})</span>
+                        <span class="dse-math text-sm sm:text-base font-bold text-teal-950">
+                            ${vr.powers.map(p => mVar(vr.base, p)).join(" &times; ")} = <i>${vr.base}</i><sup>${vr.powers.join(" + ")}</sup> = ${mVar(vr.base, vr.resultPow)}
+                        </span>
+                    </div>
+                `).join("");
+
+                const hiddenBanner = v.hiddenNote ? `
+                    <div class="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200/80 rounded-lg px-2.5 py-1 inline-flex items-center gap-1.5">
+                        <span>💡 ${t.hiddenOneNote}:</span>
+                        <span class="dse-math text-xs">${v.hiddenNote}</span>
+                    </div>
+                ` : "";
+
+                return `
+                    <div class="bg-white/95 rounded-xl border border-stone-200/90 p-3.5 space-y-2.5 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-stone-500">${t.visualBreakdownTitle}</span>
+                            ${hiddenBanner}
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2 bg-[#7B2418]/5 border border-[#7B2418]/20 rounded-lg px-3 py-2">
+                                <span class="text-xs font-bold text-[#7B2418] shrink-0">${t.coeffStepLabel}</span>
+                                <span class="dse-math text-sm sm:text-base font-bold text-[#5A180F]">${coeffExpr} = ${v.coeffResult}</span>
+                            </div>
+                            ${varRows}
+                        </div>
+                        <div class="pt-1.5 border-t border-stone-100 flex items-center justify-end gap-2">
+                            <span class="text-xs font-semibold text-stone-500">&rArr;</span>
+                            <span class="dse-math text-base sm:text-lg font-bold text-[#5A180F] bg-[#FFE17D]/45 px-3 py-0.5 rounded-lg border border-[#D99B16]/30">${v.finalExpr}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (v.kind === "mono_bi") {
+                // Distributive Rainbow Arcs SVG + Color-coded steps
+                return `
+                    <div class="bg-white/95 rounded-xl border border-stone-200/90 p-3.5 space-y-3 shadow-sm">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500">${t.visualBreakdownTitle} · ${t.distributiveStepLabel}</div>
+                        <div class="flex flex-col items-center bg-[#FAF7F5] rounded-lg py-2.5 px-3 border border-stone-200/70">
+                            <svg viewBox="0 0 280 46" class="w-full max-w-[270px] h-11 overflow-visible" aria-hidden="true">
+                                <defs>
+                                    <marker id="arr-m1" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto">
+                                        <path d="M0,0.5 L5.5,3 L0,5.5 Z" fill="#7B2418"/>
+                                    </marker>
+                                    <marker id="arr-m2" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto">
+                                        <path d="M0,0.5 L5.5,3 L0,5.5 Z" fill="#B45309"/>
+                                    </marker>
+                                </defs>
+                                <path d="M 52 42 Q 100 22 148 40" fill="none" stroke="#7B2418" stroke-width="2" marker-end="url(#arr-m1)"/>
+                                <circle cx="100" cy="31" r="7" fill="#7B2418"/><text x="100" y="34.5" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">1</text>
+                                <path d="M 52 42 Q 140 -4 226 40" fill="none" stroke="#B45309" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#arr-m2)"/>
+                                <circle cx="154" cy="11" r="7" fill="#B45309"/><text x="154" y="14.5" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">2</text>
+                            </svg>
+                            <div class="dse-math text-lg sm:text-xl font-bold text-[#1F1918] flex items-center justify-center gap-1.5 w-full max-w-[270px]">
+                                <span class="px-2 py-0.5 rounded bg-[#7B2418]/10 text-[#7B2418]">${v.outer}</span>
+                                <span class="text-stone-400">(</span>
+                                <span class="px-2 py-0.5 rounded bg-[#7B2418]/10 text-[#5A180F]">${v.t1}</span>
+                                <span class="px-2 py-0.5 rounded bg-amber-100/80 text-amber-900">${v.t2}</span>
+                                <span class="text-stone-400">)</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+                            <div class="flex items-center justify-between bg-[#7B2418]/5 border border-[#7B2418]/20 rounded-lg px-3 py-1.5">
+                                <span class="font-bold text-[#7B2418]">①</span>
+                                <span class="dse-math font-semibold text-stone-800">(${v.outer})(${v.t1}) = <strong class="text-[#7B2418]">${v.p1}</strong></span>
+                            </div>
+                            <div class="flex items-center justify-between bg-amber-50 border border-amber-200/80 rounded-lg px-3 py-1.5">
+                                <span class="font-bold text-amber-700">②</span>
+                                <span class="dse-math font-semibold text-stone-800">(${v.outer})(${v.t2}) = <strong class="text-amber-800">${v.p2}</strong></span>
+                            </div>
+                        </div>
+                        <div class="pt-1 border-t border-stone-100 flex items-center justify-end gap-2">
+                            <span class="text-xs font-semibold text-stone-500">&rArr;</span>
+                            <span class="dse-math text-base sm:text-lg font-bold text-[#5A180F] bg-[#FFE17D]/45 px-3 py-0.5 rounded-lg border border-[#D99B16]/30">${v.finalExpr}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (v.kind === "bi_bi") {
+                // FOIL / Cross-Multiplication Rainbow Arcs Diagram
+                const rewriteRow = v.rewrite ? `
+                    <div class="text-xs font-semibold text-[#7B2418] bg-[#7B2418]/5 border border-[#7B2418]/15 rounded-lg px-3 py-1.5 text-center">
+                        <span class="dse-math text-sm">${v.rewrite}</span>
+                    </div>
+                ` : "";
+
+                const combineLabel = v.cancels ? t.cancelZeroLabel : t.combineLikeLabel;
+
+                return `
+                    <div class="bg-white/95 rounded-xl border border-stone-200/90 p-3.5 space-y-3 shadow-sm">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500">${t.visualBreakdownTitle} · ${t.foilStepLabel}</div>
+                        ${rewriteRow}
+                        <div class="flex flex-col items-center bg-[#FAF7F5] rounded-lg py-2 px-3 border border-stone-200/70">
+                            <!-- Top 2 arcs (from first term a to c and d) -->
+                            <svg viewBox="0 0 300 46" class="w-full max-w-[290px] h-11 overflow-visible" aria-hidden="true">
+                                <defs>
+                                    <marker id="f-a1" markerWidth="5.5" markerHeight="5.5" refX="4.2" refY="2.75" orient="auto"><path d="M0,0.5 L5,2.75 L0,5 Z" fill="#7B2418"/></marker>
+                                    <marker id="f-a2" markerWidth="5.5" markerHeight="5.5" refX="4.2" refY="2.75" orient="auto"><path d="M0,0.5 L5,2.75 L0,5 Z" fill="#B45309"/></marker>
+                                </defs>
+                                <path d="M 46 42 Q 112 22 178 40" fill="none" stroke="#7B2418" stroke-width="2" marker-end="url(#f-a1)"/>
+                                <circle cx="112" cy="31" r="7" fill="#7B2418"/><text x="112" y="34.5" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">1</text>
+                                <path d="M 46 42 Q 150 -6 250 40" fill="none" stroke="#B45309" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#f-a2)"/>
+                                <circle cx="164" cy="11" r="7" fill="#B45309"/><text x="164" y="14.5" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">2</text>
+                            </svg>
+
+                            <!-- Binomial Expression -->
+                            <div class="dse-math text-lg sm:text-xl font-bold text-[#1F1918] flex items-center justify-between w-full max-w-[290px] px-2">
+                                <div class="flex items-center gap-1">
+                                    <span class="text-stone-400">(</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-[#7B2418]/10 text-[#7B2418]">${v.a}</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-800">${v.b}</span>
+                                    <span class="text-stone-400">)</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <span class="text-stone-400">(</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-stone-200/70 text-stone-900">${v.c}</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-stone-200/70 text-stone-900">${v.d}</span>
+                                    <span class="text-stone-400">)</span>
+                                </div>
+                            </div>
+
+                            <!-- Bottom 2 arcs (from second term b to c and d) -->
+                            <svg viewBox="0 0 300 46" class="w-full max-w-[290px] h-11 overflow-visible" aria-hidden="true">
+                                <defs>
+                                    <marker id="f-a3" markerWidth="5.5" markerHeight="5.5" refX="4.2" refY="2.75" orient="auto"><path d="M0,0.5 L5,2.75 L0,5 Z" fill="#0F766E"/></marker>
+                                    <marker id="f-a4" markerWidth="5.5" markerHeight="5.5" refX="4.2" refY="2.75" orient="auto"><path d="M0,0.5 L5,2.75 L0,5 Z" fill="#1D4ED8"/></marker>
+                                </defs>
+                                <path d="M 104 4 Q 141 24 178 6" fill="none" stroke="#0F766E" stroke-width="2" marker-end="url(#f-a3)"/>
+                                <circle cx="141" cy="15" r="7" fill="#0F766E"/><text x="141" y="18.5" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">3</text>
+                                <path d="M 104 4 Q 180 52 250 6" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#f-a4)"/>
+                                <circle cx="194" cy="35" r="7" fill="#1D4ED8"/><text x="194" y="38.5" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">4</text>
+                            </svg>
+                        </div>
+
+                        <!-- 4 Color-Coded Expanded Terms -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center">
+                            <div class="bg-[#7B2418]/5 border border-[#7B2418]/20 rounded-lg px-2 py-1.5">
+                                <span class="block text-[10px] font-bold text-[#7B2418]">①</span>
+                                <span class="dse-math text-sm font-bold text-[#5A180F]">${v.products[0]}</span>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200/80 rounded-lg px-2 py-1.5">
+                                <span class="block text-[10px] font-bold text-amber-700">②</span>
+                                <span class="dse-math text-sm font-bold text-amber-900">${v.products[1]}</span>
+                            </div>
+                            <div class="bg-teal-50 border border-teal-200/80 rounded-lg px-2 py-1.5">
+                                <span class="block text-[10px] font-bold text-teal-700">③</span>
+                                <span class="dse-math text-sm font-bold text-teal-900">${v.products[2]}</span>
+                            </div>
+                            <div class="bg-blue-50 border border-blue-200/80 rounded-lg px-2 py-1.5">
+                                <span class="block text-[10px] font-bold text-blue-700">④</span>
+                                <span class="dse-math text-sm font-bold text-blue-900">${v.products[3]}</span>
+                            </div>
+                        </div>
+
+                        <!-- Middle Terms Combination + Final Result -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1.5 border-t border-stone-100">
+                            <div class="text-xs text-stone-600 flex items-center gap-1.5 flex-wrap">
+                                <span class="font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200/70">② + ③ ${combineLabel}</span>
+                                <span class="dse-math text-sm font-bold text-stone-800">${v.middleCombine}</span>
+                            </div>
+                            <div class="flex items-center justify-end gap-2 shrink-0">
+                                <span class="text-xs font-semibold text-stone-500">&rArr;</span>
+                                <span class="dse-math text-base sm:text-lg font-bold text-[#5A180F] bg-[#FFE17D]/45 px-3 py-0.5 rounded-lg border border-[#D99B16]/30">${v.finalExpr}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            return "";
+        }
+
+        /* =========================================================
+         * 4. Question Builder with Strict Deduplication Guarantee
+         * ========================================================= */
+        function buildTrapObj(topic, promptType, expr, correctText, distractors, explanation, visual) {
+            const seen = new Set([normalizeOptionKey(correctText)]);
+            const uniqueDistractors = [];
+            for (const d of distractors) {
+                const key = normalizeOptionKey(d.text);
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    uniqueDistractors.push(d);
+                }
+            }
+            if (uniqueDistractors.length < 3) {
+                return null; // Caller will regenerate
+            }
+
+            const allOptions = [{ text: correctText, isCorrect: true, reason: null }];
+            uniqueDistractors.slice(0, 3).forEach(d => allOptions.push({ text: d.text, isCorrect: false, reason: d.reason }));
+
+            // Fisher-Yates shuffle
+            for (let i = allOptions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [allOptions[i], allOptions[j]] = [allOptions[j], allOptions[i]];
+            }
+
+            const correctIndex = allOptions.findIndex(o => o.isCorrect);
+            const trapFeedback = {};
+            allOptions.forEach((o, idx) => {
+                if (!o.isCorrect) trapFeedback[idx] = o.reason;
+            });
+
+            return {
+                topic,
+                promptType,
+                expr,
+                options: allOptions.map(o => o.text),
+                correctIndex,
+                trapFeedback,
+                explanation,
+                visual
+            };
+        }
+
+        function shuffleCuratedQuestion(raw) {
+            const correctText = raw.options[raw.correctIndex];
+            const distractors = raw.options
+                .map((opt, idx) => idx === raw.correctIndex ? null : { text: opt, reason: raw.trapFeedback[idx] })
+                .filter(Boolean);
+            return buildTrapObj(raw.topic, raw.promptType, raw.expr, correctText, distractors, raw.explanation, raw.visual);
+        }
+
+        /* =========================================================
+         * 5. Curated S1 Question Banks (HKDSE Times New Roman + Visual Steps)
+         * ========================================================= */
+        const monomialQuestionBank = [
+            {
+                topic: { en: "Basic Monomials", zh: "基礎單項式乘法" },
+                promptType: "simplify",
+                expr: "(4<i>x</i><sup>3</sup>)(5<i>x</i><sup>2</sup>)",
+                options: ["20<i>x</i><sup>5</sup>", "20<i>x</i><sup>6</sup>", "9<i>x</i><sup>5</sup>", "9<i>x</i><sup>6</sup>"],
+                correctIndex: 0,
+                trapFeedback: {
+                    1: {
+                        en: "<strong>Trap!</strong> You multiplied the indices (3 &times; 2 = 6). For the same base, <em>add</em> indices: <i>x</i><sup>3+2</sup> = <i>x</i><sup>5</sup>.",
+                        zh: "<strong>陷阱！</strong> 你把指數相乘了（3 &times; 2 = 6）。同底數冪相乘時，應把指數<em>相加</em>：<i>x</i><sup>3+2</sup> = <i>x</i><sup>5</sup>。"
+                    },
+                    2: {
+                        en: "<strong>Trap!</strong> You added the coefficients (4 + 5 = 9) instead of multiplying them (4 &times; 5 = 20).",
+                        zh: "<strong>陷阱！</strong> 你把係數相加了（4 + 5 = 9），係數應該相乘（4 &times; 5 = 20）。"
+                    },
+                    3: {
+                        en: "<strong>Trap!</strong> You added the coefficients and multiplied the indices—the exact reverse of the rules!",
+                        zh: "<strong>陷阱！</strong> 你把係數相加、指數相乘，剛好把法則完全弄反了！"
+                    }
+                },
+                explanation: {
+                    en: "Multiply coefficients (4 &times; 5 = <strong>20</strong>) and add indices (<i>x</i><sup>3+2</sup> = <strong><i>x</i><sup>5</sup></strong>) &rarr; <strong class='dse-math'>20<i>x</i><sup>5</sup></strong>.",
+                    zh: "係數相乘（4 &times; 5 = <strong>20</strong>），指數相加（<i>x</i><sup>3+2</sup> = <strong><i>x</i><sup>5</sup></strong>），得出 <strong class='dse-math'>20<i>x</i><sup>5</sup></strong>。"
+                },
+                visual: {
+                    kind: "monomial",
+                    coeffs: ["4", "5"],
+                    coeffResult: "20",
+                    vars: [{ base: "x", powers: [3, 2], resultPow: 5 }],
+                    finalExpr: "20<i>x</i><sup>5</sup>"
+                }
+            },
+            {
+                topic: { en: "Basic Monomials", zh: "基礎單項式乘法" },
+                promptType: "simplify",
+                expr: "(7<i>x</i><sup>4</sup>)(2<i>x</i><sup>5</sup>)",
+                options: ["14<i>x</i><sup>20</sup>", "9<i>x</i><sup>9</sup>", "14<i>x</i><sup>9</sup>", "7<i>x</i><sup>9</sup>"],
+                correctIndex: 2,
+                trapFeedback: {
+                    0: {
+                        en: "<strong>Trap!</strong> You multiplied the indices (4 &times; 5 = 20) instead of adding them (4 + 5 = 9).",
+                        zh: "<strong>陷阱！</strong> 你把指數相乘了（4 &times; 5 = 20），應該把指數相加（4 + 5 = 9）。"
+                    },
+                    1: {
+                        en: "<strong>Trap!</strong> You added the coefficients (7 + 2 = 9) instead of multiplying them (7 &times; 2 = 14).",
+                        zh: "<strong>陷阱！</strong> 你把係數相加了（7 + 2 = 9），應該把係數相乘（7 &times; 2 = 14）。"
+                    },
+                    3: {
+                        en: "<strong>Trap!</strong> You forgot to multiply 7 by 2!",
+                        zh: "<strong>陷阱！</strong> 你忘記把係數 7 乘以 2 了！"
+                    }
+                },
+                explanation: {
+                    en: "Multiply coefficients: 7 &times; 2 = <strong>14</strong>. Add indices: 4 + 5 = <strong>9</strong> &rarr; <strong class='dse-math'>14<i>x</i><sup>9</sup></strong>.",
+                    zh: "係數相乘：7 &times; 2 = <strong>14</strong>。指數相加：4 + 5 = <strong>9</strong> &rarr; <strong class='dse-math'>14<i>x</i><sup>9</sup></strong>。"
+                },
+                visual: {
+                    kind: "monomial",
+                    coeffs: ["7", "2"],
+                    coeffResult: "14",
+                    vars: [{ base: "x", powers: [4, 5], resultPow: 9 }],
+                    finalExpr: "14<i>x</i><sup>9</sup>"
+                }
+            },
+            {
+                topic: { en: "Hidden Coefficient '1'", zh: "隱藏係數「1」" },
+                promptType: "simplify",
+                expr: "(<i>x</i><sup>2</sup>)(<i>x</i><sup>7</sup>)",
+                options: ["<i>x</i><sup>14</sup>", "2<i>x</i><sup>9</sup>", "<i>x</i><sup>9</sup>", "2<i>x</i><sup>14</sup>"],
+                correctIndex: 2,
+                trapFeedback: {
+                    0: {
+                        en: "<strong>Trap!</strong> You multiplied the indices (2 &times; 7 = 14) instead of adding them (2 + 7 = 9).",
+                        zh: "<strong>陷阱！</strong> 你把指數相乘了（2 &times; 7 = 14），應該把指數相加（2 + 7 = 9）。"
+                    },
+                    1: {
+                        en: "<strong>Trap!</strong> Each term has a coefficient of 1, and 1 &times; 1 = 1 (not 1 + 1 = 2).",
+                        zh: "<strong>陷阱！</strong> 每一項的隱藏係數都是 1，而 1 &times; 1 = 1（不是 1 + 1 = 2）。"
+                    },
+                    3: {
+                        en: "<strong>Trap!</strong> Both the coefficient (1 &times; 1) and the index law (2 + 7) were misapplied.",
+                        zh: "<strong>陷阱！</strong> 係數相乘（1 &times; 1）與指數定律（2 + 7）都用錯了。"
+                    }
+                },
+                explanation: {
+                    en: "Since 1 &times; 1 = 1 and <i>x</i><sup>2</sup> &times; <i>x</i><sup>7</sup> = <i>x</i><sup>2+7</sup> = <i>x</i><sup>9</sup>, the result is <strong class='dse-math'><i>x</i><sup>9</sup></strong>.",
+                    zh: "由於 1 &times; 1 = 1 且 <i>x</i><sup>2</sup> &times; <i>x</i><sup>7</sup> = <i>x</i><sup>2+7</sup> = <i>x</i><sup>9</sup>，結果為 <strong class='dse-math'><i>x</i><sup>9</sup></strong>。"
+                },
+                visual: {
+                    kind: "monomial",
+                    hiddenNote: "<i>x</i><sup>2</sup> = 1<i>x</i><sup>2</sup>，<i>x</i><sup>7</sup> = 1<i>x</i><sup>7</sup>",
+                    coeffs: ["1", "1"],
+                    coeffResult: "1",
+                    vars: [{ base: "x", powers: [2, 7], resultPow: 9 }],
+                    finalExpr: "<i>x</i><sup>9</sup>"
+                }
+            },
+            {
+                topic: { en: "Hidden Coefficient '1'", zh: "隱藏係數「1」" },
+                promptType: "simplify",
+                expr: "(8<i>x</i><sup>4</sup>)(<i>x</i><sup>3</sup>)",
+                options: ["8<i>x</i><sup>12</sup>", "9<i>x</i><sup>7</sup>", "<i>x</i><sup>7</sup>", "8<i>x</i><sup>7</sup>"],
+                correctIndex: 3,
+                trapFeedback: {
+                    0: {
+                        en: "<strong>Trap!</strong> You multiplied the indices (4 &times; 3 = 12) instead of adding them (4 + 3 = 7).",
+                        zh: "<strong>陷阱！</strong> 你把指數相乘了（4 &times; 3 = 12），應該把指數相加（4 + 3 = 7）。"
+                    },
+                    1: {
+                        en: "<strong>Trap!</strong> You added 8 + 1 = 9 instead of multiplying 8 &times; 1 = 8.",
+                        zh: "<strong>陷阱！</strong> 你計算了 8 + 1 = 9，係數應該相乘（8 &times; 1 = 8）。"
+                    },
+                    2: {
+                        en: "<strong>Trap!</strong> You dropped the coefficient 8!",
+                        zh: "<strong>陷阱！</strong> 你漏掉了係數 8！"
+                    }
+                },
+                explanation: {
+                    en: "The coefficient of <i>x</i><sup>3</sup> is 1, so 8 &times; 1 = <strong>8</strong>. Adding indices gives 4 + 3 = <strong>7</strong> &rarr; <strong class='dse-math'>8<i>x</i><sup>7</sup></strong>.",
+                    zh: "<i>x</i><sup>3</sup> 的係數是 1，所以 8 &times; 1 = <strong>8</strong>。指數相加 4 + 3 = <strong>7</strong> &rarr; <strong class='dse-math'>8<i>x</i><sup>7</sup></strong>。"
+                },
+                visual: {
+                    kind: "monomial",
+                    hiddenNote: "<i>x</i><sup>3</sup> = 1<i>x</i><sup>3</sup>",
+                    coeffs: ["8", "1"],
+                    coeffResult: "8",
+                    vars: [{ base: "x", powers: [4, 3], resultPow: 7 }],
+                    finalExpr: "8<i>x</i><sup>7</sup>"
+                }
+            },
+            {
+                topic: { en: "Negative Coefficients", zh: "負係數乘法" },
+                promptType: "simplify",
+                expr: `(${MINUS}10<i>x</i><sup>2</sup>)(3<i>x</i><sup>2</sup>)`,
+                options: [`${MINUS}30<i>x</i><sup>4</sup>`, `30<i>x</i><sup>4</sup>`, `${MINUS}7<i>x</i><sup>4</sup>`, `${MINUS}30<i>x</i><sup>2</sup>`],
+                correctIndex: 0,
+                trapFeedback: {
+                    1: {
+                        en: `<strong>Trap!</strong> Watch your signs: negative &times; positive = negative (${MINUS}10 &times; 3 = ${MINUS}30).`,
+                        zh: `<strong>陷阱！</strong> 注意正負號：負正得負（${MINUS}10 &times; 3 = ${MINUS}30）。`
+                    },
+                    2: {
+                        en: `<strong>Trap!</strong> You calculated ${MINUS}10 + 3 = ${MINUS}7 instead of multiplying ${MINUS}10 &times; 3 = ${MINUS}30.`,
+                        zh: `<strong>陷阱！</strong> 你計算了 ${MINUS}10 + 3 = ${MINUS}7，係數應該相乘（${MINUS}10 &times; 3 = ${MINUS}30）。`
+                    },
+                    3: {
+                        en: "<strong>Trap!</strong> Don't forget to add the indices: <i>x</i><sup>2</sup> &times; <i>x</i><sup>2</sup> = <i>x</i><sup>4</sup>, not <i>x</i><sup>2</sup>.",
+                        zh: "<strong>陷阱！</strong> 別忘了把指數相加：<i>x</i><sup>2</sup> &times; <i>x</i><sup>2</sup> = <i>x</i><sup>4</sup>，而不是 <i>x</i><sup>2</sup>。"
+                    }
+                },
+                explanation: {
+                    en: `Multiply coefficients: (${MINUS}10) &times; 3 = <strong>${MINUS}30</strong>. Add indices: 2 + 2 = <strong>4</strong> &rarr; <strong class='dse-math'>${MINUS}30<i>x</i><sup>4</sup></strong>.`,
+                    zh: `係數相乘：(${MINUS}10) &times; 3 = <strong>${MINUS}30</strong>。指數相加：2 + 2 = <strong>4</strong> &rarr; <strong class='dse-math'>${MINUS}30<i>x</i><sup>4</sup></strong>。`
+                },
+                visual: {
+                    kind: "monomial",
+                    coeffs: [`${MINUS}10`, "3"],
+                    coeffResult: `${MINUS}30`,
+                    vars: [{ base: "x", powers: [2, 2], resultPow: 4 }],
+                    finalExpr: `${MINUS}30<i>x</i><sup>4</sup>`
+                }
+            },
+            {
+                topic: { en: "Negative × Negative", zh: "負負得正" },
+                promptType: "simplify",
+                expr: `(${MINUS}4<i>x</i><sup>3</sup>)(${MINUS}5<i>x</i><sup>4</sup>)`,
+                options: [`${MINUS}20<i>x</i><sup>7</sup>`, `20<i>x</i><sup>12</sup>`, `20<i>x</i><sup>7</sup>`, `${MINUS}9<i>x</i><sup>7</sup>`],
+                correctIndex: 2,
+                trapFeedback: {
+                    0: {
+                        en: `<strong>Trap!</strong> Negative &times; Negative = Positive! (${MINUS}4) &times; (${MINUS}5) = +20.`,
+                        zh: `<strong>陷阱！</strong> 負負得正！(${MINUS}4) &times; (${MINUS}5) = +20。`
+                    },
+                    1: {
+                        en: "<strong>Trap!</strong> Sign is right (+20), but add the indices (3 + 4 = 7) instead of multiplying them.",
+                        zh: "<strong>陷阱！</strong> 正負號算對了（+20），但指數應該相加（3 + 4 = 7）而不是相乘。"
+                    },
+                    3: {
+                        en: `<strong>Trap!</strong> You added the coefficients (${MINUS}4 + ${MINUS}5 = ${MINUS}9) instead of multiplying them.`,
+                        zh: `<strong>陷阱！</strong> 你把係數相加了（${MINUS}4 + ${MINUS}5 = ${MINUS}9），應該把係數相乘。`
+                    }
+                },
+                explanation: {
+                    en: `(${MINUS}4) &times; (${MINUS}5) = <strong>+20</strong>, and <i>x</i><sup>3</sup> &times; <i>x</i><sup>4</sup> = <i>x</i><sup>3+4</sup> = <strong><i>x</i><sup>7</sup></strong> &rarr; <strong class='dse-math'>20<i>x</i><sup>7</sup></strong>.`,
+                    zh: `(${MINUS}4) &times; (${MINUS}5) = <strong>+20</strong>，且 <i>x</i><sup>3</sup> &times; <i>x</i><sup>4</sup> = <i>x</i><sup>3+4</sup> = <strong><i>x</i><sup>7</sup></strong> &rarr; <strong class='dse-math'>20<i>x</i><sup>7</sup></strong>。`
+                },
+                visual: {
+                    kind: "monomial",
+                    coeffs: [`${MINUS}4`, `${MINUS}5`],
+                    coeffResult: "20",
+                    vars: [{ base: "x", powers: [3, 4], resultPow: 7 }],
+                    finalExpr: "20<i>x</i><sup>7</sup>"
+                }
+            },
+            {
+                topic: { en: "Hidden Power '1'", zh: "隱藏指數「1」" },
+                promptType: "simplify",
+                expr: `(6<i>x</i><sup>4</sup>)(${MINUS}2<i>x</i>)`,
+                options: [`${MINUS}12<i>x</i><sup>4</sup>`, `${MINUS}12<i>x</i><sup>5</sup>`, `4<i>x</i><sup>5</sup>`, `${MINUS}12<i>x</i><sup>3</sup>`],
+                correctIndex: 1,
+                trapFeedback: {
+                    0: {
+                        en: "<strong>Trap!</strong> Remember that <i>x</i> has an invisible index of 1 (<i>x</i> = <i>x</i><sup>1</sup>), so 4 + 1 = 5!",
+                        zh: "<strong>陷阱！</strong> 記住 <i>x</i> 的隱藏指數是 1（<i>x</i> = <i>x</i><sup>1</sup>），所以 4 + 1 = 5！"
+                    },
+                    2: {
+                        en: `<strong>Trap!</strong> You added 6 + (${MINUS}2) = 4 instead of multiplying 6 &times; (${MINUS}2) = ${MINUS}12.`,
+                        zh: `<strong>陷阱！</strong> 你計算了 6 + (${MINUS}2) = 4，應該相乘：6 &times; (${MINUS}2) = ${MINUS}12。`
+                    },
+                    3: {
+                        en: `<strong>Trap!</strong> You subtracted the indices (4 ${MINUS} 1 = 3) instead of adding them.`,
+                        zh: `<strong>陷阱！</strong> 你把指數相減了（4 ${MINUS} 1 = 3），乘法時指數應該相加。`
+                    }
+                },
+                explanation: {
+                    en: `Since <i>x</i> = <i>x</i><sup>1</sup>, add indices: 4 + 1 = <strong>5</strong>. Multiply coefficients: 6 &times; (${MINUS}2) = <strong>${MINUS}12</strong> &rarr; <strong class='dse-math'>${MINUS}12<i>x</i><sup>5</sup></strong>.`,
+                    zh: `由於 <i>x</i> = <i>x</i><sup>1</sup>，指數相加：4 + 1 = <strong>5</strong>。係數相乘：6 &times; (${MINUS}2) = <strong>${MINUS}12</strong> &rarr; <strong class='dse-math'>${MINUS}12<i>x</i><sup>5</sup></strong>。`
+                },
+                visual: {
+                    kind: "monomial",
+                    hiddenNote: `${MINUS}2<i>x</i> = ${MINUS}2<i>x</i><sup>1</sup>`,
+                    coeffs: ["6", `${MINUS}2`],
+                    coeffResult: `${MINUS}12`,
+                    vars: [{ base: "x", powers: [4, 1], resultPow: 5 }],
+                    finalExpr: `${MINUS}12<i>x</i><sup>5</sup>`
+                }
+            },
+            {
+                topic: { en: "Hidden Power '1'", zh: "隱藏指數「1」" },
+                promptType: "simplify",
+                expr: `(${MINUS}<i>x</i>)(${MINUS}9<i>x</i><sup>5</sup>)`,
+                options: [`${MINUS}9<i>x</i><sup>6</sup>`, `9<i>x</i><sup>5</sup>`, `9<i>x</i><sup>6</sup>`, `${MINUS}10<i>x</i><sup>6</sup>`],
+                correctIndex: 2,
+                trapFeedback: {
+                    0: {
+                        en: `<strong>Trap!</strong> Negative &times; Negative = Positive! (${MINUS}1) &times; (${MINUS}9) = +9.`,
+                        zh: `<strong>陷阱！</strong> 負負得正！(${MINUS}1) &times; (${MINUS}9) = +9。`
+                    },
+                    1: {
+                        en: "<strong>Trap!</strong> Remember that <i>x</i> has an invisible power of 1 (<i>x</i><sup>1</sup>), so 1 + 5 = 6!",
+                        zh: "<strong>陷阱！</strong> 記住 <i>x</i> 的隱藏指數是 1（<i>x</i><sup>1</sup>），所以 1 + 5 = 6！"
+                    },
+                    3: {
+                        en: `<strong>Trap!</strong> You added ${MINUS}1 + (${MINUS}9) = ${MINUS}10 instead of multiplying (${MINUS}1) &times; (${MINUS}9) = +9.`,
+                        zh: `<strong>陷阱！</strong> 你計算了 ${MINUS}1 + (${MINUS}9) = ${MINUS}10，應該相乘：(${MINUS}1) &times; (${MINUS}9) = +9。`
+                    }
+                },
+                explanation: {
+                    en: `(${MINUS}1) &times; (${MINUS}9) = <strong>+9</strong> and <i>x</i><sup>1</sup> &times; <i>x</i><sup>5</sup> = <strong><i>x</i><sup>6</sup></strong> &rarr; <strong class='dse-math'>9<i>x</i><sup>6</sup></strong>.`,
+                    zh: `(${MINUS}1) &times; (${MINUS}9) = <strong>+9</strong> 且 <i>x</i><sup>1</sup> &times; <i>x</i><sup>5</sup> = <strong><i>x</i><sup>6</sup></strong> &rarr; <strong class='dse-math'>9<i>x</i><sup>6</sup></strong>。`
+                },
+                visual: {
+                    kind: "monomial",
+                    hiddenNote: `${MINUS}<i>x</i> = ${MINUS}1<i>x</i><sup>1</sup>`,
+                    coeffs: [`${MINUS}1`, `${MINUS}9`],
+                    coeffResult: "9",
+                    vars: [{ base: "x", powers: [1, 5], resultPow: 6 }],
+                    finalExpr: "9<i>x</i><sup>6</sup>"
+                }
+            },
+            {
+                topic: { en: "Multi-Variable Product", zh: "多變數單項式乘法" },
+                promptType: "simplify",
+                expr: "(4<i>x</i><sup>2</sup><i>y</i>)(3<i>x</i><i>y</i><sup>3</sup>)",
+                options: ["12<i>x</i><sup>3</sup><i>y</i><sup>4</sup>", "12<i>x</i><sup>2</sup><i>y</i><sup>3</sup>", "7<i>x</i><sup>3</sup><i>y</i><sup>4</sup>", "12<i>x</i><sup>3</sup><i>y</i><sup>3</sup>"],
+                correctIndex: 0,
+                trapFeedback: {
+                    1: {
+                        en: "<strong>Trap!</strong> You multiplied the indices (2 &times; 1 and 1 &times; 3) instead of adding them!",
+                        zh: "<strong>陷阱！</strong> 你把指數相乘了（2 &times; 1 與 1 &times; 3），同底數相乘時指數應相加！"
+                    },
+                    2: {
+                        en: "<strong>Trap!</strong> You added 4 + 3 = 7 instead of multiplying 4 &times; 3 = 12.",
+                        zh: "<strong>陷阱！</strong> 你計算了 4 + 3 = 7，係數應該相乘（4 &times; 3 = 12）。"
+                    },
+                    3: {
+                        en: "<strong>Trap!</strong> Remember that <i>y</i> has power 1, so <i>y</i><sup>1</sup> &times; <i>y</i><sup>3</sup> = <i>y</i><sup>4</sup>.",
+                        zh: "<strong>陷阱！</strong> 記住 <i>y</i> 的指數是 1，所以 <i>y</i><sup>1</sup> &times; <i>y</i><sup>3</sup> = <i>y</i><sup>4</sup>。"
+                    }
+                },
+                explanation: {
+                    en: "Multiply coefficients: 4 &times; 3 = 12. Add indices per variable: <i>x</i><sup>2+1</sup> = <i>x</i><sup>3</sup> and <i>y</i><sup>1+3</sup> = <i>y</i><sup>4</sup> &rarr; <strong class='dse-math'>12<i>x</i><sup>3</sup><i>y</i><sup>4</sup></strong>.",
+                    zh: "係數相乘：4 &times; 3 = 12。相同變數的指數相加：<i>x</i><sup>2+1</sup> = <i>x</i><sup>3</sup>，<i>y</i><sup>1+3</sup> = <i>y</i><sup>4</sup> &rarr; <strong class='dse-math'>12<i>x</i><sup>3</sup><i>y</i><sup>4</sup></strong>。"
+                },
+                visual: {
+                    kind: "monomial",
+                    hiddenNote: "<i>x</i> = <i>x</i><sup>1</sup>，<i>y</i> = <i>y</i><sup>1</sup>",
+                    coeffs: ["4", "3"],
+                    coeffResult: "12",
+                    vars: [
+                        { base: "x", powers: [2, 1], resultPow: 3 },
+                        { base: "y", powers: [1, 3], resultPow: 4 }
+                    ],
+                    finalExpr: "12<i>x</i><sup>3</sup><i>y</i><sup>4</sup>"
+                }
+            },
+            {
+                topic: { en: "Three-Monomial Product", zh: "三個單項式相乘" },
+                promptType: "simplify",
+                expr: "(2<i>x</i><sup>2</sup>)(3<i>x</i><sup>3</sup>)(4<i>x</i>)",
+                options: ["24<i>x</i><sup>5</sup>", "9<i>x</i><sup>6</sup>", "24<i>x</i><sup>6</sup>", "24<i>x</i><sup>7</sup>"],
+                correctIndex: 2,
+                trapFeedback: {
+                    0: {
+                        en: "<strong>Trap!</strong> Don't forget the invisible power 1 on 4<i>x</i>! 2 + 3 + 1 = 6, not 5.",
+                        zh: "<strong>陷阱！</strong> 別忘了 4<i>x</i> 上的隱藏指數 1！2 + 3 + 1 = 6，而不是 5。"
+                    },
+                    1: {
+                        en: "<strong>Trap!</strong> You added the coefficients (2 + 3 + 4 = 9) instead of multiplying (2 &times; 3 &times; 4 = 24).",
+                        zh: "<strong>陷阱！</strong> 你把係數相加了（2 + 3 + 4 = 9），應該把係數相乘（2 &times; 3 &times; 4 = 24）。"
+                    },
+                    3: {
+                        en: "<strong>Trap!</strong> Check your index addition: 2 + 3 + 1 = 6.",
+                        zh: "<strong>陷阱！</strong> 檢查指數加法：2 + 3 + 1 = 6。"
+                    }
+                },
+                explanation: {
+                    en: "Multiply coefficients: 2 &times; 3 &times; 4 = <strong>24</strong>. Add indices: 2 + 3 + 1 = <strong>6</strong> &rarr; <strong class='dse-math'>24<i>x</i><sup>6</sup></strong>.",
+                    zh: "係數相乘：2 &times; 3 &times; 4 = <strong>24</strong>。指數相加：2 + 3 + 1 = <strong>6</strong> &rarr; <strong class='dse-math'>24<i>x</i><sup>6</sup></strong>。"
+                },
+                visual: {
+                    kind: "monomial",
+                    hiddenNote: "4<i>x</i> = 4<i>x</i><sup>1</sup>",
+                    coeffs: ["2", "3", "4"],
+                    coeffResult: "24",
+                    vars: [{ base: "x", powers: [2, 3, 1], resultPow: 6 }],
+                    finalExpr: "24<i>x</i><sup>6</sup>"
+                }
+            }
+        ];
+
+        const binomialQuestionBank = [
+            {
+                topic: { en: "Monomial × Binomial", zh: "單項式 × 二項式" },
+                promptType: "expand",
+                expr: "3<i>x</i>(2<i>x</i> + 5)",
+                options: ["6<i>x</i><sup>2</sup> + 15<i>x</i>", "6<i>x</i><sup>2</sup> + 5", "6<i>x</i> + 15<i>x</i>", "5<i>x</i><sup>2</sup> + 8<i>x</i>"],
+                correctIndex: 0,
+                trapFeedback: {
+                    1: {
+                        en: "<strong>Trap!</strong> You forgot to multiply 3<i>x</i> by the second term (+5)! Distribute to <em>both</em> terms.",
+                        zh: "<strong>陷阱！</strong> 你忘記把 3<i>x</i> 乘以第二項（+5）了！必須分配到括號內的<em>每一項</em>。"
+                    },
+                    2: {
+                        en: "<strong>Trap!</strong> Remember that 3<i>x</i> &times; 2<i>x</i> = 6<i>x</i><sup>1+1</sup> = 6<i>x</i><sup>2</sup>, not 6<i>x</i>.",
+                        zh: "<strong>陷阱！</strong> 記住 3<i>x</i> &times; 2<i>x</i> = 6<i>x</i><sup>1+1</sup> = 6<i>x</i><sup>2</sup>，而不是 6<i>x</i>。"
+                    },
+                    3: {
+                        en: "<strong>Trap!</strong> Multiply the coefficients (3 &times; 2 = 6 and 3 &times; 5 = 15) rather than adding them.",
+                        zh: "<strong>陷阱！</strong> 係數應該相乘（3 &times; 2 = 6 及 3 &times; 5 = 15），而不是相加。"
+                    }
+                },
+                explanation: {
+                    en: "Distribute 3<i>x</i> to both terms: (3<i>x</i>)(2<i>x</i>) + (3<i>x</i>)(5) = <strong class='dse-math'>6<i>x</i><sup>2</sup> + 15<i>x</i></strong>.",
+                    zh: "運用分配律將 3<i>x</i> 乘以括號內兩項：(3<i>x</i>)(2<i>x</i>) + (3<i>x</i>)(5) = <strong class='dse-math'>6<i>x</i><sup>2</sup> + 15<i>x</i></strong>。"
+                },
+                visual: {
+                    kind: "mono_bi",
+                    outer: "3<i>x</i>", t1: "2<i>x</i>", t2: "+5",
+                    p1: "6<i>x</i><sup>2</sup>", p2: "+15<i>x</i>",
+                    finalExpr: "6<i>x</i><sup>2</sup> + 15<i>x</i>"
+                }
+            },
+            {
+                topic: { en: "Negative Monomial × Binomial", zh: "負單項式 × 二項式" },
+                promptType: "expand",
+                expr: `${MINUS}4<i>x</i>(3<i>x</i> ${MINUS} 2)`,
+                options: [
+                    `${MINUS}12<i>x</i><sup>2</sup> ${MINUS} 8<i>x</i>`,
+                    `${MINUS}12<i>x</i><sup>2</sup> + 8<i>x</i>`,
+                    `${MINUS}12<i>x</i><sup>2</sup> ${MINUS} 2`,
+                    `12<i>x</i><sup>2</sup> ${MINUS} 8<i>x</i>`
+                ],
+                correctIndex: 1,
+                trapFeedback: {
+                    0: {
+                        en: `<strong>Trap!</strong> Negative &times; Negative = Positive! (${MINUS}4<i>x</i>)(${MINUS}2) = +8<i>x</i>, not ${MINUS}8<i>x</i>.`,
+                        zh: `<strong>陷阱！</strong> 負負得正！(${MINUS}4<i>x</i>)(${MINUS}2) = +8<i>x</i>，而不是 ${MINUS}8<i>x</i>。`
+                    },
+                    2: {
+                        en: `<strong>Trap!</strong> You forgot to multiply ${MINUS}4<i>x</i> by ${MINUS}2!`,
+                        zh: `<strong>陷阱！</strong> 你忘記把 ${MINUS}4<i>x</i> 乘以第二項（${MINUS}2）了！`
+                    },
+                    3: {
+                        en: `<strong>Trap!</strong> (${MINUS}4<i>x</i>)(3<i>x</i>) = ${MINUS}12<i>x</i><sup>2</sup> (negative &times; positive = negative).`,
+                        zh: `<strong>陷阱！</strong> (${MINUS}4<i>x</i>)(3<i>x</i>) = ${MINUS}12<i>x</i><sup>2</sup>（負正得負）。`
+                    }
+                },
+                explanation: {
+                    en: `Distribute ${MINUS}4<i>x</i>: (${MINUS}4<i>x</i>)(3<i>x</i>) = <strong>${MINUS}12<i>x</i><sup>2</sup></strong> and (${MINUS}4<i>x</i>)(${MINUS}2) = <strong>+8<i>x</i></strong> &rarr; <strong class='dse-math'>${MINUS}12<i>x</i><sup>2</sup> + 8<i>x</i></strong>.`,
+                    zh: `將 ${MINUS}4<i>x</i> 分配進去：(${MINUS}4<i>x</i>)(3<i>x</i>) = <strong>${MINUS}12<i>x</i><sup>2</sup></strong>，而 (${MINUS}4<i>x</i>)(${MINUS}2) = <strong>+8<i>x</i></strong> &rarr; <strong class='dse-math'>${MINUS}12<i>x</i><sup>2</sup> + 8<i>x</i></strong>。`
+                },
+                visual: {
+                    kind: "mono_bi",
+                    outer: `${MINUS}4<i>x</i>`, t1: "3<i>x</i>", t2: `${MINUS}2`,
+                    p1: `${MINUS}12<i>x</i><sup>2</sup>`, p2: "+8<i>x</i>",
+                    finalExpr: `${MINUS}12<i>x</i><sup>2</sup> + 8<i>x</i>`
+                }
+            },
+            {
+                topic: { en: "Higher Power × Binomial", zh: "高次單項式 × 二項式" },
+                promptType: "expand",
+                expr: `2<i>x</i><sup>2</sup>(4<i>x</i><sup>3</sup> ${MINUS} 3<i>x</i>)`,
+                options: [
+                    `8<i>x</i><sup>6</sup> ${MINUS} 6<i>x</i><sup>2</sup>`,
+                    `8<i>x</i><sup>5</sup> ${MINUS} 6<i>x</i><sup>3</sup>`,
+                    `8<i>x</i><sup>5</sup> ${MINUS} 3<i>x</i>`,
+                    `6<i>x</i><sup>5</sup> ${MINUS} 5<i>x</i><sup>3</sup>`
+                ],
+                correctIndex: 1,
+                trapFeedback: {
+                    0: {
+                        en: "<strong>Trap!</strong> Add the indices when multiplying: <i>x</i><sup>2</sup> &times; <i>x</i><sup>3</sup> = <i>x</i><sup>5</sup> (not <i>x</i><sup>6</sup>) and <i>x</i><sup>2</sup> &times; <i>x</i><sup>1</sup> = <i>x</i><sup>3</sup>.",
+                        zh: "<strong>陷阱！</strong> 相乘時指數應相加：<i>x</i><sup>2</sup> &times; <i>x</i><sup>3</sup> = <i>x</i><sup>5</sup>（不是 <i>x</i><sup>6</sup>），且 <i>x</i><sup>2</sup> &times; <i>x</i><sup>1</sup> = <i>x</i><sup>3</sup>。"
+                    },
+                    2: {
+                        en: `<strong>Trap!</strong> Don't forget to multiply 2<i>x</i><sup>2</sup> by the second term (${MINUS}3<i>x</i>)!`,
+                        zh: `<strong>陷阱！</strong> 別忘了把 2<i>x</i><sup>2</sup> 乘以第二項（${MINUS}3<i>x</i>）！`
+                    },
+                    3: {
+                        en: `<strong>Trap!</strong> Multiply the coefficients (2 &times; 4 = 8 and 2 &times; ${MINUS}3 = ${MINUS}6) instead of adding them.`,
+                        zh: `<strong>陷阱！</strong> 係數應該相乘（2 &times; 4 = 8 及 2 &times; ${MINUS}3 = ${MINUS}6），而不是相加。`
+                    }
+                },
+                explanation: {
+                    en: `(2<i>x</i><sup>2</sup>)(4<i>x</i><sup>3</sup>) = <strong>8<i>x</i><sup>5</sup></strong> and (2<i>x</i><sup>2</sup>)(${MINUS}3<i>x</i>) = <strong>${MINUS}6<i>x</i><sup>3</sup></strong> &rarr; <strong class='dse-math'>8<i>x</i><sup>5</sup> ${MINUS} 6<i>x</i><sup>3</sup></strong>.`,
+                    zh: `(2<i>x</i><sup>2</sup>)(4<i>x</i><sup>3</sup>) = <strong>8<i>x</i><sup>5</sup></strong> 且 (2<i>x</i><sup>2</sup>)(${MINUS}3<i>x</i>) = <strong>${MINUS}6<i>x</i><sup>3</sup></strong> &rarr; <strong class='dse-math'>8<i>x</i><sup>5</sup> ${MINUS} 6<i>x</i><sup>3</sup></strong>。`
+                },
+                visual: {
+                    kind: "mono_bi",
+                    outer: "2<i>x</i><sup>2</sup>", t1: "4<i>x</i><sup>3</sup>", t2: `${MINUS}3<i>x</i>`,
+                    p1: "8<i>x</i><sup>5</sup>", p2: `${MINUS}6<i>x</i><sup>3</sup>`,
+                    finalExpr: `8<i>x</i><sup>5</sup> ${MINUS} 6<i>x</i><sup>3</sup>`
+                }
+            },
+            {
+                topic: { en: "Binomial × Binomial", zh: "二項式 × 二項式" },
+                promptType: "expand",
+                expr: "(<i>x</i> + 3)(<i>x</i> + 5)",
+                options: ["<i>x</i><sup>2</sup> + 15", "<i>x</i><sup>2</sup> + 8<i>x</i> + 15", "<i>x</i><sup>2</sup> + 15<i>x</i> + 8", "2<i>x</i> + 8"],
+                correctIndex: 1,
+                trapFeedback: {
+                    0: {
+                        en: "<strong>Trap!</strong> You missed the middle cross-terms! 5<i>x</i> + 3<i>x</i> = 8<i>x</i>.",
+                        zh: "<strong>陷阱！</strong> 你漏掉了中間交叉項！5<i>x</i> + 3<i>x</i> = 8<i>x</i>。"
+                    },
+                    2: {
+                        en: "<strong>Trap!</strong> You swapped the middle and constant terms: 3 + 5 = 8 is the <i>x</i>-coefficient, 3 &times; 5 = 15 is the constant.",
+                        zh: "<strong>陷阱！</strong> 你把中間項和常數項調轉了：3 + 5 = 8 是 <i>x</i> 的係數，3 &times; 5 = 15 才是常數項。"
+                    },
+                    3: {
+                        en: "<strong>Trap!</strong> <i>x</i> &times; <i>x</i> = <i>x</i><sup>2</sup> (not 2<i>x</i>), and you must multiply every pair.",
+                        zh: "<strong>陷阱！</strong> <i>x</i> &times; <i>x</i> = <i>x</i><sup>2</sup>（不是 2<i>x</i>），而且還需要計算交叉相乘項。"
+                    }
+                },
+                explanation: {
+                    en: "<i>x</i><sup>2</sup> + 5<i>x</i> + 3<i>x</i> + 15 = <strong class='dse-math'><i>x</i><sup>2</sup> + 8<i>x</i> + 15</strong>.",
+                    zh: "逐項展開：<i>x</i><sup>2</sup> + 5<i>x</i> + 3<i>x</i> + 15 = <strong class='dse-math'><i>x</i><sup>2</sup> + 8<i>x</i> + 15</strong>。"
+                },
+                visual: {
+                    kind: "bi_bi",
+                    a: "<i>x</i>", b: "+3", c: "<i>x</i>", d: "+5",
+                    products: ["<i>x</i><sup>2</sup>", "+5<i>x</i>", "+3<i>x</i>", "+15"],
+                    middleCombine: "5<i>x</i> + 3<i>x</i> = +8<i>x</i>",
+                    finalExpr: "<i>x</i><sup>2</sup> + 8<i>x</i> + 15"
+                }
+            },
+            {
+                topic: { en: "Binomial × Binomial (Signs)", zh: "二項式相乘（正負號）" },
+                promptType: "expand",
+                expr: `(<i>x</i> + 6)(<i>x</i> ${MINUS} 2)`,
+                options: [
+                    `<i>x</i><sup>2</sup> + 4<i>x</i> ${MINUS} 12`,
+                    `<i>x</i><sup>2</sup> ${MINUS} 4<i>x</i> ${MINUS} 12`,
+                    `<i>x</i><sup>2</sup> + 8<i>x</i> ${MINUS} 12`,
+                    `<i>x</i><sup>2</sup> + 4<i>x</i> + 12`
+                ],
+                correctIndex: 0,
+                trapFeedback: {
+                    1: {
+                        en: `<strong>Trap!</strong> Check the middle term: ${MINUS}2<i>x</i> + 6<i>x</i> = +4<i>x</i> (positive, since 6 &gt; 2).`,
+                        zh: `<strong>陷阱！</strong> 檢查中間項：${MINUS}2<i>x</i> + 6<i>x</i> = +4<i>x</i>（正數，因為 6 &gt; 2）。`
+                    },
+                    2: {
+                        en: `<strong>Trap!</strong> Watch the minus sign: 6<i>x</i> ${MINUS} 2<i>x</i> = 4<i>x</i>, not 8<i>x</i>.`,
+                        zh: `<strong>陷阱！</strong> 注意負號：6<i>x</i> ${MINUS} 2<i>x</i> = 4<i>x</i>，而不是 8<i>x</i>。`
+                    },
+                    3: {
+                        en: `<strong>Trap!</strong> Positive &times; Negative = Negative: (+6)(${MINUS}2) = ${MINUS}12, not +12.`,
+                        zh: `<strong>陷阱！</strong> 正負得負：(+6)(${MINUS}2) = ${MINUS}12，而不是 +12。`
+                    }
+                },
+                explanation: {
+                    en: `<i>x</i><sup>2</sup> ${MINUS} 2<i>x</i> + 6<i>x</i> ${MINUS} 12 = <strong class='dse-math'><i>x</i><sup>2</sup> + 4<i>x</i> ${MINUS} 12</strong>.`,
+                    zh: `<i>x</i><sup>2</sup> ${MINUS} 2<i>x</i> + 6<i>x</i> ${MINUS} 12 = <strong class='dse-math'><i>x</i><sup>2</sup> + 4<i>x</i> ${MINUS} 12</strong>。`
+                },
+                visual: {
+                    kind: "bi_bi",
+                    a: "<i>x</i>", b: "+6", c: "<i>x</i>", d: `${MINUS}2`,
+                    products: ["<i>x</i><sup>2</sup>", `${MINUS}2<i>x</i>`, "+6<i>x</i>", `${MINUS}12`],
+                    middleCombine: `${MINUS}2<i>x</i> + 6<i>x</i> = +4<i>x</i>`,
+                    finalExpr: `<i>x</i><sup>2</sup> + 4<i>x</i> ${MINUS} 12`
+                }
+            },
+            {
+                topic: { en: "Double Negatives", zh: "二項式相乘（雙負號）" },
+                promptType: "expand",
+                expr: `(<i>x</i> ${MINUS} 4)(<i>x</i> ${MINUS} 5)`,
+                options: [
+                    `<i>x</i><sup>2</sup> ${MINUS} 9<i>x</i> ${MINUS} 20`,
+                    `<i>x</i><sup>2</sup> + 9<i>x</i> + 20`,
+                    `<i>x</i><sup>2</sup> ${MINUS} 9<i>x</i> + 20`,
+                    `<i>x</i><sup>2</sup> ${MINUS} <i>x</i> + 20`
+                ],
+                correctIndex: 2,
+                trapFeedback: {
+                    0: {
+                        en: `<strong>Trap!</strong> Negative &times; Negative = Positive! (${MINUS}4)(${MINUS}5) = +20, not ${MINUS}20.`,
+                        zh: `<strong>陷阱！</strong> 負負得正！(${MINUS}4)(${MINUS}5) = +20，而不是 ${MINUS}20。`
+                    },
+                    1: {
+                        en: `<strong>Trap!</strong> Combining ${MINUS}5<i>x</i> ${MINUS} 4<i>x</i> gives ${MINUS}9<i>x</i> (negative), not +9<i>x</i>.`,
+                        zh: `<strong>陷阱！</strong> 合併同類項 ${MINUS}5<i>x</i> ${MINUS} 4<i>x</i> 得 ${MINUS}9<i>x</i>（負數），而不是 +9<i>x</i>。`
+                    },
+                    3: {
+                        en: `<strong>Trap!</strong> ${MINUS}5<i>x</i> ${MINUS} 4<i>x</i> = ${MINUS}9<i>x</i> (add the two negatives).`,
+                        zh: `<strong>陷阱！</strong> ${MINUS}5<i>x</i> ${MINUS} 4<i>x</i> = ${MINUS}9<i>x</i>（兩個負數相加）。`
+                    }
+                },
+                explanation: {
+                    en: `<i>x</i><sup>2</sup> ${MINUS} 5<i>x</i> ${MINUS} 4<i>x</i> + (${MINUS}4)(${MINUS}5) = <strong class='dse-math'><i>x</i><sup>2</sup> ${MINUS} 9<i>x</i> + 20</strong>.`,
+                    zh: `<i>x</i><sup>2</sup> ${MINUS} 5<i>x</i> ${MINUS} 4<i>x</i> + (${MINUS}4)(${MINUS}5) = <strong class='dse-math'><i>x</i><sup>2</sup> ${MINUS} 9<i>x</i> + 20</strong>。`
+                },
+                visual: {
+                    kind: "bi_bi",
+                    a: "<i>x</i>", b: `${MINUS}4`, c: "<i>x</i>", d: `${MINUS}5`,
+                    products: ["<i>x</i><sup>2</sup>", `${MINUS}5<i>x</i>`, `${MINUS}4<i>x</i>`, "+20"],
+                    middleCombine: `${MINUS}5<i>x</i> ${MINUS} 4<i>x</i> = ${MINUS}9<i>x</i>`,
+                    finalExpr: `<i>x</i><sup>2</sup> ${MINUS} 9<i>x</i> + 20`
+                }
+            },
+            {
+                topic: { en: "Binomial with Coefficients", zh: "含係數的二項式乘法" },
+                promptType: "expand",
+                expr: "(2<i>x</i> + 1)(3<i>x</i> + 4)",
+                options: ["6<i>x</i><sup>2</sup> + 11<i>x</i> + 4", "6<i>x</i><sup>2</sup> + 4", "5<i>x</i><sup>2</sup> + 11<i>x</i> + 4", "6<i>x</i><sup>2</sup> + 5<i>x</i> + 4"],
+                correctIndex: 0,
+                trapFeedback: {
+                    1: {
+                        en: "<strong>Trap!</strong> Don't skip the middle terms: (2<i>x</i>)(4) + (1)(3<i>x</i>) = 8<i>x</i> + 3<i>x</i> = 11<i>x</i>.",
+                        zh: "<strong>陷阱！</strong> 別漏掉中間交叉項：(2<i>x</i>)(4) + (1)(3<i>x</i>) = 8<i>x</i> + 3<i>x</i> = 11<i>x</i>。"
+                    },
+                    2: {
+                        en: "<strong>Trap!</strong> Multiply 2<i>x</i> &times; 3<i>x</i> = 6<i>x</i><sup>2</sup> (not 2 + 3 = 5<i>x</i><sup>2</sup>).",
+                        zh: "<strong>陷阱！</strong> 2<i>x</i> &times; 3<i>x</i> = 6<i>x</i><sup>2</sup>（係數相乘，不是 2 + 3 = 5<i>x</i><sup>2</sup>）。"
+                    },
+                    3: {
+                        en: "<strong>Trap!</strong> Compute 2<i>x</i>(4) + 1(3<i>x</i>) = 11<i>x</i> instead of adding 1 + 4 = 5.",
+                        zh: "<strong>陷阱！</strong> 中間項應計算 2<i>x</i>(4) + 1(3<i>x</i>) = 11<i>x</i>，而不是直接把 1 + 4 = 5。"
+                    }
+                },
+                explanation: {
+                    en: "6<i>x</i><sup>2</sup> + 8<i>x</i> + 3<i>x</i> + 4 = <strong class='dse-math'>6<i>x</i><sup>2</sup> + 11<i>x</i> + 4</strong>.",
+                    zh: "6<i>x</i><sup>2</sup> + 8<i>x</i> + 3<i>x</i> + 4 = <strong class='dse-math'>6<i>x</i><sup>2</sup> + 11<i>x</i> + 4</strong>。"
+                },
+                visual: {
+                    kind: "bi_bi",
+                    a: "2<i>x</i>", b: "+1", c: "3<i>x</i>", d: "+4",
+                    products: ["6<i>x</i><sup>2</sup>", "+8<i>x</i>", "+3<i>x</i>", "+4"],
+                    middleCombine: "8<i>x</i> + 3<i>x</i> = +11<i>x</i>",
+                    finalExpr: "6<i>x</i><sup>2</sup> + 11<i>x</i> + 4"
+                }
+            },
+            {
+                topic: { en: "Binomial Squared Trap", zh: "二項式平方陷阱" },
+                promptType: "expand",
+                expr: "(<i>x</i> + 4)<sup>2</sup>",
+                options: ["<i>x</i><sup>2</sup> + 16", "<i>x</i><sup>2</sup> + 8<i>x</i> + 16", "<i>x</i><sup>2</sup> + 4<i>x</i> + 16", "2<i>x</i> + 8"],
+                correctIndex: 1,
+                trapFeedback: {
+                    0: {
+                        en: "<strong>Trap!</strong> Classic exam trap! (<i>x</i> + 4)<sup>2</sup> = (<i>x</i> + 4)(<i>x</i> + 4), which includes 4<i>x</i> + 4<i>x</i> = 8<i>x</i>!",
+                        zh: "<strong>陷阱！</strong> 經典考試陷阱！(<i>x</i> + 4)<sup>2</sup> = (<i>x</i> + 4)(<i>x</i> + 4)，中間必須有交叉項 4<i>x</i> + 4<i>x</i> = 8<i>x</i>！"
+                    },
+                    2: {
+                        en: "<strong>Trap!</strong> There are <em>two</em> cross-terms: 4<i>x</i> + 4<i>x</i> = 8<i>x</i>, not just 4<i>x</i>.",
+                        zh: "<strong>陷阱！</strong> 展開後有<em>兩個</em>交叉項：4<i>x</i> + 4<i>x</i> = 8<i>x</i>，而不是只有 4<i>x</i>。"
+                    },
+                    3: {
+                        en: "<strong>Trap!</strong> Squaring means (<i>x</i> + 4)(<i>x</i> + 4), not multiplying each term by 2.",
+                        zh: "<strong>陷阱！</strong> 平方是指 (<i>x</i> + 4)(<i>x</i> + 4) 自乘，而不是把每一項乘以 2。"
+                    }
+                },
+                explanation: {
+                    en: "(<i>x</i> + 4)(<i>x</i> + 4) = <i>x</i><sup>2</sup> + 4<i>x</i> + 4<i>x</i> + 16 = <strong class='dse-math'><i>x</i><sup>2</sup> + 8<i>x</i> + 16</strong>.",
+                    zh: "(<i>x</i> + 4)(<i>x</i> + 4) = <i>x</i><sup>2</sup> + 4<i>x</i> + 4<i>x</i> + 16 = <strong class='dse-math'><i>x</i><sup>2</sup> + 8<i>x</i> + 16</strong>。"
+                },
+                visual: {
+                    kind: "bi_bi",
+                    rewrite: "(<i>x</i> + 4)<sup>2</sup> = (<i>x</i> + 4)(<i>x</i> + 4)",
+                    a: "<i>x</i>", b: "+4", c: "<i>x</i>", d: "+4",
+                    products: ["<i>x</i><sup>2</sup>", "+4<i>x</i>", "+4<i>x</i>", "+16"],
+                    middleCombine: "4<i>x</i> + 4<i>x</i> = +8<i>x</i>",
+                    finalExpr: "<i>x</i><sup>2</sup> + 8<i>x</i> + 16"
+                }
+            },
+            {
+                topic: { en: "Difference of Squares", zh: "平方差恆等式" },
+                promptType: "expand",
+                expr: `(<i>x</i> + 7)(<i>x</i> ${MINUS} 7)`,
+                options: [
+                    `<i>x</i><sup>2</sup> ${MINUS} 14<i>x</i> ${MINUS} 49`,
+                    `<i>x</i><sup>2</sup> + 49`,
+                    `<i>x</i><sup>2</sup> ${MINUS} 49`,
+                    `<i>x</i><sup>2</sup> + 14<i>x</i> ${MINUS} 49`
+                ],
+                correctIndex: 2,
+                trapFeedback: {
+                    0: {
+                        en: `<strong>Trap!</strong> Look at the middle terms: ${MINUS}7<i>x</i> + 7<i>x</i> = 0, so they cancel out!`,
+                        zh: `<strong>陷阱！</strong> 看看中間兩項：${MINUS}7<i>x</i> + 7<i>x</i> = 0，兩者互相抵消了！`
+                    },
+                    1: {
+                        en: `<strong>Trap!</strong> (+7)(${MINUS}7) = ${MINUS}49 (negative), not +49.`,
+                        zh: `<strong>陷阱！</strong> (+7)(${MINUS}7) = ${MINUS}49（負數），而不是 +49。`
+                    },
+                    3: {
+                        en: `<strong>Trap!</strong> ${MINUS}7<i>x</i> + 7<i>x</i> cancels out to 0!`,
+                        zh: `<strong>陷阱！</strong> ${MINUS}7<i>x</i> + 7<i>x</i> 會互相抵消變成 0！`
+                    }
+                },
+                explanation: {
+                    en: `<i>x</i><sup>2</sup> ${MINUS} 7<i>x</i> + 7<i>x</i> ${MINUS} 49 = <strong class='dse-math'><i>x</i><sup>2</sup> ${MINUS} 49</strong> (middle terms cancel).`,
+                    zh: `<i>x</i><sup>2</sup> ${MINUS} 7<i>x</i> + 7<i>x</i> ${MINUS} 49 = <strong class='dse-math'><i>x</i><sup>2</sup> ${MINUS} 49</strong>（中間項互相抵消）。`
+                },
+                visual: {
+                    kind: "bi_bi",
+                    a: "<i>x</i>", b: "+7", c: "<i>x</i>", d: `${MINUS}7`,
+                    products: ["<i>x</i><sup>2</sup>", `${MINUS}7<i>x</i>`, "+7<i>x</i>", `${MINUS}49`],
+                    middleCombine: `${MINUS}7<i>x</i> + 7<i>x</i> = 0`,
+                    cancels: true,
+                    finalExpr: `<i>x</i><sup>2</sup> ${MINUS} 49`
+                }
+            },
+            {
+                topic: { en: "Coefficients with Signs", zh: "含負係數二項式乘法" },
+                promptType: "expand",
+                expr: `(3<i>x</i> ${MINUS} 2)(2<i>x</i> + 5)`,
+                options: [
+                    `6<i>x</i><sup>2</sup> + 11<i>x</i> ${MINUS} 10`,
+                    `6<i>x</i><sup>2</sup> + 19<i>x</i> ${MINUS} 10`,
+                    `6<i>x</i><sup>2</sup> ${MINUS} 11<i>x</i> ${MINUS} 10`,
+                    `6<i>x</i><sup>2</sup> + 11<i>x</i> + 10`
+                ],
+                correctIndex: 0,
+                trapFeedback: {
+                    1: {
+                        en: `<strong>Trap!</strong> Watch the negative sign: 15<i>x</i> ${MINUS} 4<i>x</i> = 11<i>x</i>, not 15<i>x</i> + 4<i>x</i> = 19<i>x</i>.`,
+                        zh: `<strong>陷阱！</strong> 注意負號：15<i>x</i> ${MINUS} 4<i>x</i> = 11<i>x</i>，而不是 15<i>x</i> + 4<i>x</i> = 19<i>x</i>。`
+                    },
+                    2: {
+                        en: `<strong>Trap!</strong> 15<i>x</i> ${MINUS} 4<i>x</i> = +11<i>x</i> (positive, since 15 &gt; 4).`,
+                        zh: `<strong>陷阱！</strong> 15<i>x</i> ${MINUS} 4<i>x</i> = +11<i>x</i>（正數，因為 15 &gt; 4）。`
+                    },
+                    3: {
+                        en: `<strong>Trap!</strong> (${MINUS}2)(+5) = ${MINUS}10, not +10.`,
+                        zh: `<strong>陷阱！</strong> (${MINUS}2)(+5) = ${MINUS}10，而不是 +10。`
+                    }
+                },
+                explanation: {
+                    en: `6<i>x</i><sup>2</sup> + 15<i>x</i> ${MINUS} 4<i>x</i> ${MINUS} 10 = <strong class='dse-math'>6<i>x</i><sup>2</sup> + 11<i>x</i> ${MINUS} 10</strong>.`,
+                    zh: `6<i>x</i><sup>2</sup> + 15<i>x</i> ${MINUS} 4<i>x</i> ${MINUS} 10 = <strong class='dse-math'>6<i>x</i><sup>2</sup> + 11<i>x</i> ${MINUS} 10</strong>。`
+                },
+                visual: {
+                    kind: "bi_bi",
+                    a: "3<i>x</i>", b: `${MINUS}2`, c: "2<i>x</i>", d: "+5",
+                    products: ["6<i>x</i><sup>2</sup>", "+15<i>x</i>", `${MINUS}4<i>x</i>`, `${MINUS}10`],
+                    middleCombine: `15<i>x</i> ${MINUS} 4<i>x</i> = +11<i>x</i>`,
+                    finalExpr: `6<i>x</i><sup>2</sup> + 11<i>x</i> ${MINUS} 10`
+                }
+            }
+        ];
+
+        /* =========================================================
+         * 6. Expanded & Collision-Free Random Question Generators
+         * ========================================================= */
+        const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+        function generateRandomMonomialQuestionOnce() {
+            const types = [
+                "monomial_mult",
+                "monomial_neg",
+                "monomial_neg_both",
+                "monomial_unit",
+                "monomial_hidden_pow",
+                "monomial_multivar",
+                "monomial_three"
+            ];
+            const type = types[Math.floor(Math.random() * types.length)];
+
+            if (type === "monomial_mult") {
+                const c1 = randInt(2, 9);
+                let c2 = randInt(2, 9);
+                if (c1 === 2 && c2 === 2) c2 = 3;
+                const p1 = randInt(2, 6);
+                let p2 = randInt(2, 6);
+                if (p1 === 2 && p2 === 2) p2 = 3;
+
+                const ansC = c1 * c2, wrongC = c1 + c2;
+                const ansP = p1 + p2, wrongP = p1 * p2;
+                const correct = fmtMono(ansC, ansP);
+
+                return buildTrapObj(
+                    { en: "Basic Monomials", zh: "基礎單項式乘法" },
+                    "simplify",
+                    `(${fmtMono(c1, p1)})(${fmtMono(c2, p2)})`,
+                    correct,
+                    [
+                        {
+                            text: fmtMono(ansC, wrongP),
+                            reason: {
+                                en: `<strong>Trap!</strong> You multiplied the indices (${p1} &times; ${p2} = ${wrongP}) instead of adding them (${p1} + ${p2} = ${ansP}).`,
+                                zh: `<strong>陷阱！</strong> 你把指數相乘了（${p1} &times; ${p2} = ${wrongP}），應該把指數相加（${p1} + ${p2} = ${ansP}）。`
+                            }
+                        },
+                        {
+                            text: fmtMono(wrongC, ansP),
+                            reason: {
+                                en: `<strong>Trap!</strong> You added the coefficients (${c1} + ${c2} = ${wrongC}) instead of multiplying them (${c1} &times; ${c2} = ${ansC}).`,
+                                zh: `<strong>陷阱！</strong> 你把係數相加了（${c1} + ${c2} = ${wrongC}），應該把係數相乘（${c1} &times; ${c2} = ${ansC}）。`
+                            }
+                        },
+                        {
+                            text: fmtMono(wrongC, wrongP),
+                            reason: {
+                                en: "<strong>Trap!</strong> You added the coefficients and multiplied the indices—the reverse of the rules!",
+                                zh: "<strong>陷阱！</strong> 你把係數相加、指數相乘，剛好把法則完全弄反了！"
+                            }
+                        }
+                    ],
+                    {
+                        en: `Multiply coefficients (${c1} &times; ${c2} = <strong>${ansC}</strong>) and add indices (${p1} + ${p2} = <strong>${ansP}</strong>) &rarr; <strong class='dse-math'>${correct}</strong>.`,
+                        zh: `係數相乘（${c1} &times; ${c2} = <strong>${ansC}</strong>），指數相加（${p1} + ${p2} = <strong>${ansP}</strong>）&rarr; <strong class='dse-math'>${correct}</strong>。`
+                    },
+                    {
+                        kind: "monomial",
+                        coeffs: [`${c1}`, `${c2}`],
+                        coeffResult: `${ansC}`,
+                        vars: [{ base: "x", powers: [p1, p2], resultPow: ansP }],
+                        finalExpr: correct
+                    }
+                );
+            }
+
+            if (type === "monomial_neg") {
+                const a1 = randInt(3, 11);
+                const c2 = randInt(2, 7);
+                const c1 = -a1;
+                const p1 = randInt(2, 5);
+                let p2 = randInt(2, 5);
+                if (p1 === 2 && p2 === 2) p2 = 3;
+
+                const ansC = c1 * c2;
+                const sumC = c1 + c2;
+                const ansP = p1 + p2, prodP = p1 * p2;
+                const correct = fmtMono(ansC, ansP);
+                const sumOpt = sumC === 0 ? "0" : fmtMono(sumC, ansP);
+
+                return buildTrapObj(
+                    { en: "Negative Coefficients", zh: "負係數乘法" },
+                    "simplify",
+                    `(${fmtMono(c1, p1)})(${fmtMono(c2, p2)})`,
+                    correct,
+                    [
+                        {
+                            text: fmtMono(Math.abs(ansC), ansP),
+                            reason: {
+                                en: `<strong>Trap!</strong> Sign error: (${MINUS}${a1}) &times; ${c2} must be negative (${MINUS}${Math.abs(ansC)}).`,
+                                zh: `<strong>陷阱！</strong> 正負號錯誤：(${MINUS}${a1}) &times; ${c2} 應為負數（${MINUS}${Math.abs(ansC)}）。`
+                            }
+                        },
+                        {
+                            text: sumOpt,
+                            reason: {
+                                en: `<strong>Trap!</strong> You added ${MINUS}${a1} + ${c2} = ${fmtSignedNum(sumC, true)} instead of multiplying (${MINUS}${a1}) &times; ${c2}.`,
+                                zh: `<strong>陷阱！</strong> 你計算了 ${MINUS}${a1} + ${c2} = ${fmtSignedNum(sumC, true)}，係數應該相乘。`
+                            }
+                        },
+                        {
+                            text: fmtMono(ansC, prodP),
+                            reason: {
+                                en: `<strong>Trap!</strong> Add the indices (${p1} + ${p2} = ${ansP}) instead of multiplying them (${p1} &times; ${p2} = ${prodP}).`,
+                                zh: `<strong>陷阱！</strong> 指數應該相加（${p1} + ${p2} = ${ansP}），而不是相乘（${p1} &times; ${p2} = ${prodP}）。`
+                            }
+                        }
+                    ],
+                    {
+                        en: `(${MINUS}${a1}) &times; ${c2} = <strong>${MINUS}${Math.abs(ansC)}</strong> and ${p1} + ${p2} = <strong>${ansP}</strong> &rarr; <strong class='dse-math'>${correct}</strong>.`,
+                        zh: `(${MINUS}${a1}) &times; ${c2} = <strong>${MINUS}${Math.abs(ansC)}</strong>，指數相加 ${p1} + ${p2} = <strong>${ansP}</strong> &rarr; <strong class='dse-math'>${correct}</strong>。`
+                    },
+                    {
+                        kind: "monomial",
+                        coeffs: [`${MINUS}${a1}`, `${c2}`],
+                        coeffResult: `${MINUS}${Math.abs(ansC)}`,
+                        vars: [{ base: "x", powers: [p1, p2], resultPow: ansP }],
+                        finalExpr: correct
+                    }
+                );
+            }
+
+            if (type === "monomial_neg_both") {
+                const a1 = randInt(2, 8);
+                let a2 = randInt(2, 8);
+                // Fix collision bug: avoid a1 = 2, a2 = 2 where -a1*a2 == -(a1+a2)
+                if (a1 === 2 && a2 === 2) a2 = 3;
+                const p1 = randInt(2, 5);
+                let p2 = randInt(2, 5);
+                if (p1 === 2 && p2 === 2) p2 = 3;
+
+                const ansC = a1 * a2, sumC = a1 + a2;
+                const ansP = p1 + p2, prodP = p1 * p2;
+                const correct = fmtMono(ansC, ansP);
+
+                return buildTrapObj(
+                    { en: "Negative × Negative", zh: "負負得正" },
+                    "simplify",
+                    `(${fmtMono(-a1, p1)})(${fmtMono(-a2, p2)})`,
+                    correct,
+                    [
+                        {
+                            text: fmtMono(-ansC, ansP),
+                            reason: {
+                                en: `<strong>Trap!</strong> Negative &times; Negative = Positive! (${MINUS}${a1}) &times; (${MINUS}${a2}) = +${ansC}.`,
+                                zh: `<strong>陷阱！</strong> 負負得正！(${MINUS}${a1}) &times; (${MINUS}${a2}) = +${ansC}。`
+                            }
+                        },
+                        {
+                            text: fmtMono(ansC, prodP),
+                            reason: {
+                                en: `<strong>Trap!</strong> Sign is right (+${ansC}), but add indices (${p1} + ${p2} = ${ansP}) instead of multiplying them.`,
+                                zh: `<strong>陷阱！</strong> 正負號算對了（+${ansC}），但指數應該相加（${p1} + ${p2} = ${ansP}）而不是相乘。`
+                            }
+                        },
+                        {
+                            text: fmtMono(-sumC, ansP),
+                            reason: {
+                                en: `<strong>Trap!</strong> You added (${MINUS}${a1}) + (${MINUS}${a2}) = ${MINUS}${sumC} instead of multiplying them.`,
+                                zh: `<strong>陷阱！</strong> 你計算了 (${MINUS}${a1}) + (${MINUS}${a2}) = ${MINUS}${sumC}，應該把係數相乘。`
+                            }
+                        }
+                    ],
+                    {
+                        en: `(${MINUS}${a1}) &times; (${MINUS}${a2}) = <strong>+${ansC}</strong> and <i>x</i><sup>${p1}+${p2}</sup> = <strong><i>x</i><sup>${ansP}</sup></strong> &rarr; <strong class='dse-math'>${correct}</strong>.`,
+                        zh: `(${MINUS}${a1}) &times; (${MINUS}${a2}) = <strong>+${ansC}</strong> 且 <i>x</i><sup>${p1}+${p2}</sup> = <strong><i>x</i><sup>${ansP}</sup></strong> &rarr; <strong class='dse-math'>${correct}</strong>。`
+                    },
+                    {
+                        kind: "monomial",
+                        coeffs: [`${MINUS}${a1}`, `${MINUS}${a2}`],
+                        coeffResult: `${ansC}`,
+                        vars: [{ base: "x", powers: [p1, p2], resultPow: ansP }],
+                        finalExpr: correct
+                    }
+                );
+            }
+
+            if (type === "monomial_unit") {
+                const hasCoeff = Math.random() > 0.5;
+                const p1 = randInt(2, 7);
+                let p2 = randInt(2, 7);
+                if (p1 === 2 && p2 === 2) p2 = 4;
+                const ansP = p1 + p2, prodP = p1 * p2;
+
+                if (hasCoeff) {
+                    const c = randInt(3, 14);
+                    const correct = fmtMono(c, ansP);
+                    return buildTrapObj(
+                        { en: "Hidden Coefficient '1'", zh: "隱藏係數「1」" },
+                        "simplify",
+                        `(${fmtMono(c, p1)})(${fmtMono(1, p2)})`,
+                        correct,
+                        [
+                            {
+                                text: fmtMono(c, prodP),
+                                reason: {
+                                    en: `<strong>Trap!</strong> Multiply coefficients, but <em>add</em> indices (${p1} + ${p2} = ${ansP}).`,
+                                    zh: `<strong>陷阱！</strong> 係數相乘，但指數應<em>相加</em>（${p1} + ${p2} = ${ansP}）。`
+                                }
+                            },
+                            {
+                                text: fmtMono(c + 1, ansP),
+                                reason: {
+                                    en: `<strong>Trap!</strong> The coefficient of <i>x</i><sup>${p2}</sup> is 1, and ${c} &times; 1 = ${c} (not ${c} + 1).`,
+                                    zh: `<strong>陷阱！</strong> <i>x</i><sup>${p2}</sup> 的係數是 1，而 ${c} &times; 1 = ${c}（不是 ${c} + 1）。`
+                                }
+                            },
+                            {
+                                text: fmtMono(1, ansP),
+                                reason: {
+                                    en: `<strong>Trap!</strong> You dropped the coefficient ${c}!`,
+                                    zh: `<strong>陷阱！</strong> 你漏掉了係數 ${c}！`
+                                }
+                            }
+                        ],
+                        {
+                            en: `${c} &times; 1 = <strong>${c}</strong> and ${p1} + ${p2} = <strong>${ansP}</strong> &rarr; <strong class='dse-math'>${correct}</strong>.`,
+                            zh: `<i>x</i><sup>${p2}</sup> 的係數是 1，故 ${c} &times; 1 = <strong>${c}</strong>；指數相加 ${p1} + ${p2} = <strong>${ansP}</strong> &rarr; <strong class='dse-math'>${correct}</strong>。`
+                        },
+                        {
+                            kind: "monomial",
+                            hiddenNote: `<i>x</i><sup>${p2}</sup> = 1<i>x</i><sup>${p2}</sup>`,
+                            coeffs: [`${c}`, "1"],
+                            coeffResult: `${c}`,
+                            vars: [{ base: "x", powers: [p1, p2], resultPow: ansP }],
+                            finalExpr: correct
+                        }
+                    );
+                } else {
+                    const correct = fmtMono(1, ansP);
+                    return buildTrapObj(
+                        { en: "Hidden Coefficient '1'", zh: "隱藏係數「1」" },
+                        "simplify",
+                        `(${fmtMono(1, p1)})(${fmtMono(1, p2)})`,
+                        correct,
+                        [
+                            {
+                                text: fmtMono(1, prodP),
+                                reason: {
+                                    en: `<strong>Trap!</strong> You multiplied the indices (${p1} &times; ${p2} = ${prodP}) instead of adding them (${p1} + ${p2} = ${ansP}).`,
+                                    zh: `<strong>陷阱！</strong> 你把指數相乘了（${p1} &times; ${p2} = ${prodP}），應該把指數相加（${p1} + ${p2} = ${ansP}）。`
+                                }
+                            },
+                            {
+                                text: fmtMono(2, ansP),
+                                reason: {
+                                    en: "<strong>Trap!</strong> Each term has coefficient 1, and 1 &times; 1 = 1 (not 1 + 1 = 2).",
+                                    zh: "<strong>陷阱！</strong> 每一項的隱藏係數都是 1，而 1 &times; 1 = 1（不是 1 + 1 = 2）。"
+                                }
+                            },
+                            {
+                                text: fmtMono(2, prodP),
+                                reason: {
+                                    en: `<strong>Trap!</strong> Both the coefficient (1 &times; 1) and index law (${p1} + ${p2}) were misapplied.`,
+                                    zh: `<strong>陷阱！</strong> 係數相乘（1 &times; 1）與指數定律（${p1} + ${p2}）都用錯了。`
+                                }
+                            }
+                        ],
+                        {
+                            en: `1 &times; 1 = 1 and <i>x</i><sup>${p1}+${p2}</sup> = <strong class='dse-math'>${correct}</strong>.`,
+                            zh: `1 &times; 1 = 1 且 <i>x</i><sup>${p1}+${p2}</sup> = <strong class='dse-math'>${correct}</strong>。`
+                        },
+                        {
+                            kind: "monomial",
+                            hiddenNote: `<i>x</i><sup>${p1}</sup> = 1<i>x</i><sup>${p1}</sup>，<i>x</i><sup>${p2}</sup> = 1<i>x</i><sup>${p2}</sup>`,
+                            coeffs: ["1", "1"],
+                            coeffResult: "1",
+                            vars: [{ base: "x", powers: [p1, p2], resultPow: ansP }],
+                            finalExpr: correct
+                        }
+                    );
+                }
+            }
+
+            if (type === "monomial_hidden_pow") {
+                const c1 = randInt(2, 9);
+                let c2 = randInt(2, 9);
+                // Fix collision bug: avoid c1 = 2, c2 = 2
+                if (c1 === 2 && c2 === 2) c2 = 3;
+                const p1 = randInt(2, 7);
+                const ansC = c1 * c2, wrongC = c1 + c2;
+                const ansP = p1 + 1;
+                const correct = fmtMono(ansC, ansP);
+
+                return buildTrapObj(
+                    { en: "Hidden Power '1'", zh: "隱藏指數「1」" },
+                    "simplify",
+                    `(${fmtMono(c1, p1)})(${fmtMono(c2, 1)})`,
+                    correct,
+                    [
+                        {
+                            text: fmtMono(ansC, p1),
+                            reason: {
+                                en: `<strong>Trap!</strong> Remember that <i>x</i> = <i>x</i><sup>1</sup>, so ${p1} + 1 = ${ansP}!`,
+                                zh: `<strong>陷阱！</strong> 記住 <i>x</i> = <i>x</i><sup>1</sup>，所以 ${p1} + 1 = ${ansP}！`
+                            }
+                        },
+                        {
+                            text: fmtMono(wrongC, ansP),
+                            reason: {
+                                en: `<strong>Trap!</strong> You added ${c1} + ${c2} = ${wrongC} instead of multiplying ${c1} &times; ${c2} = ${ansC}.`,
+                                zh: `<strong>陷阱！</strong> 你計算了 ${c1} + ${c2} = ${wrongC}，係數應該相乘（${c1} &times; ${c2} = ${ansC}）。`
+                            }
+                        },
+                        {
+                            text: fmtMono(ansC, p1 - 1),
+                            reason: {
+                                en: `<strong>Trap!</strong> Add the indices (${p1} + 1 = ${ansP}), don't subtract them.`,
+                                zh: `<strong>陷阱！</strong> 指數應該相加（${p1} + 1 = ${ansP}），不要相減。`
+                            }
+                        }
+                    ],
+                    {
+                        en: `Since <i>x</i> = <i>x</i><sup>1</sup>, ${p1} + 1 = <strong>${ansP}</strong> and ${c1} &times; ${c2} = <strong>${ansC}</strong> &rarr; <strong class='dse-math'>${correct}</strong>.`,
+                        zh: `由於 <i>x</i> = <i>x</i><sup>1</sup>，指數相加 ${p1} + 1 = <strong>${ansP}</strong>，係數相乘 ${c1} &times; ${c2} = <strong>${ansC}</strong> &rarr; <strong class='dse-math'>${correct}</strong>。`
+                    },
+                    {
+                        kind: "monomial",
+                        hiddenNote: `${c2}<i>x</i> = ${c2}<i>x</i><sup>1</sup>`,
+                        coeffs: [`${c1}`, `${c2}`],
+                        coeffResult: `${ansC}`,
+                        vars: [{ base: "x", powers: [p1, 1], resultPow: ansP }],
+                        finalExpr: correct
+                    }
+                );
+            }
+
+            if (type === "monomial_three") {
+                // NEW: Three-monomial product (c1 x^p1)(c2 x^p2)(c3 x)
+                const c1 = randInt(2, 4);
+                const c2 = randInt(2, 4);
+                const c3 = randInt(2, 5);
+                const p1 = randInt(2, 4);
+                const p2 = randInt(2, 4);
+                const ansC = c1 * c2 * c3;
+                const sumC = c1 + c2 + c3;
+                const ansP = p1 + p2 + 1;
+                const correct = fmtMono(ansC, ansP);
+
+                return buildTrapObj(
+                    { en: "Three-Monomial Product", zh: "三個單項式相乘" },
+                    "simplify",
+                    `(${fmtMono(c1, p1)})(${fmtMono(c2, p2)})(${fmtMono(c3, 1)})`,
+                    correct,
+                    [
+                        {
+                            text: fmtMono(ansC, p1 + p2),
+                            reason: {
+                                en: `<strong>Trap!</strong> Don't forget the hidden power 1 on ${c3}<i>x</i>! ${p1} + ${p2} + 1 = ${ansP}, not ${p1 + p2}.`,
+                                zh: `<strong>陷阱！</strong> 別忘了 ${c3}<i>x</i> 上的隱藏指數 1！${p1} + ${p2} + 1 = ${ansP}，而不是 ${p1 + p2}。`
+                            }
+                        },
+                        {
+                            text: fmtMono(sumC, ansP),
+                            reason: {
+                                en: `<strong>Trap!</strong> You added the coefficients (${c1} + ${c2} + ${c3} = ${sumC}) instead of multiplying (${c1} &times; ${c2} &times; ${c3} = ${ansC}).`,
+                                zh: `<strong>陷阱！</strong> 你把係數相加了（${c1} + ${c2} + ${c3} = ${sumC}），應該把係數相乘（${c1} &times; ${c2} &times; ${c3} = ${ansC}）。`
+                            }
+                        },
+                        {
+                            text: fmtMono(ansC, p1 * p2),
+                            reason: {
+                                en: `<strong>Trap!</strong> Add all three indices (${p1} + ${p2} + 1 = ${ansP}), don't multiply them.`,
+                                zh: `<strong>陷阱！</strong> 應將三個指數相加（${p1} + ${p2} + 1 = ${ansP}），不要相乘。`
+                            }
+                        }
+                    ],
+                    {
+                        en: `Multiply coefficients: ${c1} &times; ${c2} &times; ${c3} = <strong>${ansC}</strong>. Add indices: ${p1} + ${p2} + 1 = <strong>${ansP}</strong> &rarr; <strong class='dse-math'>${correct}</strong>.`,
+                        zh: `係數相乘：${c1} &times; ${c2} &times; ${c3} = <strong>${ansC}</strong>。指數相加：${p1} + ${p2} + 1 = <strong>${ansP}</strong> &rarr; <strong class='dse-math'>${correct}</strong>。`
+                    },
+                    {
+                        kind: "monomial",
+                        hiddenNote: `${c3}<i>x</i> = ${c3}<i>x</i><sup>1</sup>`,
+                        coeffs: [`${c1}`, `${c2}`, `${c3}`],
+                        coeffResult: `${ansC}`,
+                        vars: [{ base: "x", powers: [p1, p2, 1], resultPow: ansP }],
+                        finalExpr: correct
+                    }
+                );
+            }
+
+            // Default: monomial_multivar
+            const c1 = randInt(2, 7);
+            let c2 = randInt(2, 7);
+            // Fix collision bug: avoid c1 = 2, c2 = 2
+            if (c1 === 2 && c2 === 2) c2 = 3;
+            const px1 = randInt(2, 5);
+            const py2 = randInt(2, 5);
+            const ansC = c1 * c2, wrongC = c1 + c2;
+            const ansPx = px1 + 1, ansPy = 1 + py2;
+            const correct = fmtMono(ansC, ansPx, ansPy);
+
+            return buildTrapObj(
+                { en: "Multi-Variable Product", zh: "多變數單項式乘法" },
+                "simplify",
+                `(${fmtMono(c1, px1, 1)})(${fmtMono(c2, 1, py2)})`,
+                correct,
+                [
+                    {
+                        text: fmtMono(ansC, px1, py2),
+                        reason: {
+                            en: "<strong>Trap!</strong> Remember that <i>x</i> = <i>x</i><sup>1</sup> and <i>y</i> = <i>y</i><sup>1</sup>, so add 1 to each index!",
+                            zh: "<strong>陷阱！</strong> 記住 <i>x</i> = <i>x</i><sup>1</sup> 及 <i>y</i> = <i>y</i><sup>1</sup>，每個變數的指數都要加 1！"
+                        }
+                    },
+                    {
+                        text: fmtMono(wrongC, ansPx, ansPy),
+                        reason: {
+                            en: `<strong>Trap!</strong> You added ${c1} + ${c2} = ${wrongC} instead of multiplying ${c1} &times; ${c2} = ${ansC}.`,
+                            zh: `<strong>陷阱！</strong> 你計算了 ${c1} + ${c2} = ${wrongC}，係數應該相乘（${c1} &times; ${c2} = ${ansC}）。`
+                        }
+                    },
+                    {
+                        text: fmtMono(ansC, ansPx, py2),
+                        reason: {
+                            en: `<strong>Trap!</strong> Don't forget <i>y</i> has an invisible index of 1: <i>y</i><sup>1</sup> &times; <i>y</i><sup>${py2}</sup> = <i>y</i><sup>${ansPy}</sup>.`,
+                            zh: `<strong>陷阱！</strong> 別忘了 <i>y</i> 的隱藏指數是 1：<i>y</i><sup>1</sup> &times; <i>y</i><sup>${py2}</sup> = <i>y</i><sup>${ansPy}</sup>。`
+                        }
+                    }
+                ],
+                {
+                    en: `${c1} &times; ${c2} = <strong>${ansC}</strong>, <i>x</i><sup>${px1}+1</sup> = <strong><i>x</i><sup>${ansPx}</sup></strong>, <i>y</i><sup>1+${py2}</sup> = <strong><i>y</i><sup>${ansPy}</sup></strong> &rarr; <strong class='dse-math'>${correct}</strong>.`,
+                    zh: `係數相乘：${c1} &times; ${c2} = <strong>${ansC}</strong>；指數相加：<i>x</i><sup>${px1}+1</sup> = <strong><i>x</i><sup>${ansPx}</sup></strong> 及 <i>y</i><sup>1+${py2}</sup> = <strong><i>y</i><sup>${ansPy}</sup></strong> &rarr; <strong class='dse-math'>${correct}</strong>。`
+                },
+                {
+                    kind: "monomial",
+                    hiddenNote: "<i>x</i> = <i>x</i><sup>1</sup>，<i>y</i> = <i>y</i><sup>1</sup>",
+                    coeffs: [`${c1}`, `${c2}`],
+                    coeffResult: `${ansC}`,
+                    vars: [
+                        { base: "x", powers: [px1, 1], resultPow: ansPx },
+                        { base: "y", powers: [1, py2], resultPow: ansPy }
+                    ],
+                    finalExpr: correct
+                }
+            );
+        }
+
+        function generateRandomBinomialQuestionOnce() {
+            const types = [
+                "mono_by_bi_pos",
+                "mono_by_bi_neg",
+                "mono_by_bi_highpow",
+                "bi_by_bi_pos",
+                "bi_by_bi_mixed",
+                "bi_by_bi_neg",
+                "bi_diff_sq",
+                "bi_by_bi_coeff",
+                "bi_by_bi_coeff_neg",
+                "bi_squared",
+                "bi_squared_neg"
+            ];
+            const type = types[Math.floor(Math.random() * types.length)];
+
+            if (type === "mono_by_bi_pos") {
+                const a = randInt(2, 6);
+                let b = randInt(2, 6);
+                const c = randInt(2, 8);
+                // Fix collision bug: avoid a = 2, b = 2, c = 2
+                if (a === 2 && b === 2 && c === 2) b = 3;
+                const ab = a * b, ac = a * c;
+                const correct = fmtPoly([{ c: ab, x: 2 }, { c: ac, x: 1 }]);
+
+                return buildTrapObj(
+                    { en: "Monomial × Binomial", zh: "單項式 × 二項式" },
+                    "expand",
+                    `${a}<i>x</i>(${b}<i>x</i> + ${c})`,
+                    correct,
+                    [
+                        {
+                            text: fmtPoly([{ c: ab, x: 2 }, { c: c, x: 0 }]),
+                            reason: {
+                                en: `<strong>Trap!</strong> You forgot to multiply ${a}<i>x</i> by the second term (+${c})! Distribute to both terms.`,
+                                zh: `<strong>陷阱！</strong> 你忘記把 ${a}<i>x</i> 乘以第二項（+${c}）了！必須分配到括號內兩項。`
+                            }
+                        },
+                        {
+                            text: `${ab}<i>x</i> + ${ac}<i>x</i>`,
+                            reason: {
+                                en: "<strong>Trap!</strong> Remember that <i>x</i> &times; <i>x</i> = <i>x</i><sup>2</sup>, not <i>x</i>.",
+                                zh: "<strong>陷阱！</strong> 記住 <i>x</i> &times; <i>x</i> = <i>x</i><sup>2</sup>，而不是 <i>x</i>。"
+                            }
+                        },
+                        {
+                            text: fmtPoly([{ c: a + b, x: 2 }, { c: a + c, x: 1 }]),
+                            reason: {
+                                en: `<strong>Trap!</strong> Multiply the coefficients (${a} &times; ${b} = ${ab} and ${a} &times; ${c} = ${ac}) rather than adding them.`,
+                                zh: `<strong>陷阱！</strong> 係數應該相乘（${a} &times; ${b} = ${ab} 及 ${a} &times; ${c} = ${ac}），而不是相加。`
+                            }
+                        }
+                    ],
+                    {
+                        en: `Distribute ${a}<i>x</i>: (${a}<i>x</i>)(${b}<i>x</i>) + (${a}<i>x</i>)(${c}) = <strong class='dse-math'>${correct}</strong>.`,
+                        zh: `將 ${a}<i>x</i> 分配到兩項：(${a}<i>x</i>)(${b}<i>x</i>) + (${a}<i>x</i>)(${c}) = <strong class='dse-math'>${correct}</strong>。`
+                    },
+                    {
+                        kind: "mono_bi",
+                        outer: `${a}<i>x</i>`, t1: `${b}<i>x</i>`, t2: `+${c}`,
+                        p1: fmtTermTag(ab, 2), p2: fmtTermTag(ac, 1, 0, true),
+                        finalExpr: correct
+                    }
+                );
+            }
+
+            if (type === "mono_by_bi_neg") {
+                const a = randInt(2, 6);
+                const b = randInt(2, 5);
+                const c = randInt(2, 8);
+                const ab = a * b, ac = a * c;
+                const correct = fmtPoly([{ c: -ab, x: 2 }, { c: ac, x: 1 }]);
+
+                return buildTrapObj(
+                    { en: "Negative Monomial × Binomial", zh: "負單項式 × 二項式" },
+                    "expand",
+                    `${MINUS}${a}<i>x</i>(${b}<i>x</i> ${MINUS} ${c})`,
+                    correct,
+                    [
+                        {
+                            text: fmtPoly([{ c: -ab, x: 2 }, { c: -ac, x: 1 }]),
+                            reason: {
+                                en: `<strong>Trap!</strong> Negative &times; Negative = Positive! (${MINUS}${a}<i>x</i>)(${MINUS}${c}) = +${ac}<i>x</i>.`,
+                                zh: `<strong>陷阱！</strong> 負負得正！(${MINUS}${a}<i>x</i>)(${MINUS}${c}) = +${ac}<i>x</i>。`
+                            }
+                        },
+                        {
+                            text: fmtPoly([{ c: -ab, x: 2 }, { c: -c, x: 0 }]),
+                            reason: {
+                                en: `<strong>Trap!</strong> You forgot to distribute ${MINUS}${a}<i>x</i> to the second term (${MINUS}${c})!`,
+                                zh: `<strong>陷阱！</strong> 你忘記把 ${MINUS}${a}<i>x</i> 分配到第二項（${MINUS}${c}）了！`
+                            }
+                        },
+                        {
+                            text: fmtPoly([{ c: ab, x: 2 }, { c: -ac, x: 1 }]),
+                            reason: {
+                                en: `<strong>Trap!</strong> Check both signs: (${MINUS}${a}<i>x</i>)(${b}<i>x</i>) = ${MINUS}${ab}<i>x</i><sup>2</sup> and (${MINUS}${a}<i>x</i>)(${MINUS}${c}) = +${ac}<i>x</i>.`,
+                                zh: `<strong>陷阱！</strong> 檢查兩項的正負號：(${MINUS}${a}<i>x</i>)(${b}<i>x</i>) = ${MINUS}${ab}<i>x</i><sup>2</sup> 且 (${MINUS}${a}<i>x</i>)(${MINUS}${c}) = +${ac}<i>x</i>。`
+                            }
+                        }
+                    ],
+                    {
+                        en: `(${MINUS}${a}<i>x</i>)(${b}<i>x</i>) = <strong>${MINUS}${ab}<i>x</i><sup>2</sup></strong> and (${MINUS}${a}<i>x</i>)(${MINUS}${c}) = <strong>+${ac}<i>x</i></strong> &rarr; <strong class='dse-math'>${correct}</strong>.`,
+                        zh: `(${MINUS}${a}<i>x</i>)(${b}<i>x</i>) = <strong>${MINUS}${ab}<i>x</i><sup>2</sup></strong> 且 (${MINUS}${a}<i>x</i>)(${MINUS}${c}) = <strong>+${ac}<i>x</i></strong> &rarr; <strong class='dse-math'>${correct}</strong>。`
+                    },
+                    {
+                        kind: "mono_bi",
+                        outer: `${MINUS}${a}<i>x</i>`, t1: `${b}<i>x</i>`, t2: `${MINUS}${c}`,
+                        p1: fmtTermTag(-ab, 2), p2: fmtTermTag(ac, 1, 0, true),
+                        finalExpr: correct
+                    }
+                );
+            }
+
+            if (type === "mono_by_bi_highpow") {
+                // NEW: Higher-power monomial × binomial: a x^p (b x^q - c x)
+                const a = randInt(2, 5);
+                const b = randInt(2, 5);
+                const c = randInt(2, 6);
+                const p = randInt(2, 3);
+                let q = randInt(2, 4);
+                if (p === 2 && q === 2) q = 3;
+                const ab = a * b, ac = a * c;
+                const correct = fmtPoly([{ c: ab, x: p + q }, { c: -ac, x: p + 1 }]);
+
+                return buildTrapObj(
+                    { en: "Higher Power × Binomial", zh: "高次單項式 × 二項式" },
+                    "expand",
+                    `${fmtMono(a, p)}(${fmtMono(b, q)} ${MINUS} ${fmtMono(c, 1)})`,
+                    correct,
+                    [
+                        {
+                            text: fmtPoly([{ c: ab, x: p * q }, { c: -ac, x: p }]),
+                            reason: {
+                                en: `<strong>Trap!</strong> Add the indices when multiplying: <i>x</i><sup>${p}</sup> &times; <i>x</i><sup>${q}</sup> = <i>x</i><sup>${p + q}</sup> and <i>x</i><sup>${p}</sup> &times; <i>x</i><sup>1</sup> = <i>x</i><sup>${p + 1}</sup>.`,
+                                zh: `<strong>陷阱！</strong> 相乘時指數應相加：<i>x</i><sup>${p}</sup> &times; <i>x</i><sup>${q}</sup> = <i>x</i><sup>${p + q}</sup>，且 <i>x</i><sup>${p}</sup> &times; <i>x</i><sup>1</sup> = <i>x</i><sup>${p + 1}</sup>。`
+                            }
+                        },
+                        {
+                            text: fmtPoly([{ c: ab, x: p + q }, { c: -c, x: 1 }]),
+                            reason: {
+                                en: `<strong>Trap!</strong> Don't forget to distribute ${fmtMono(a, p)} to the second term (${MINUS}${c}<i>x</i>)!`,
+                                zh: `<strong>陷阱！</strong> 別忘了把 ${fmtMono(a, p)} 乘以第二項（${MINUS}${c}<i>x</i>）！`
+                            }
+                        },
+                        {
+                            text: fmtPoly([{ c: ab, x: p + q }, { c: -ac, x: p }]),
+                            reason: {
+                                en: `<strong>Trap!</strong> Remember ${c}<i>x</i> has power 1, so <i>x</i><sup>${p}</sup> &times; <i>x</i><sup>1</sup> = <i>x</i><sup>${p + 1}</sup>.`,
+                                zh: `<strong>陷阱！</strong> 記住 ${c}<i>x</i> 的隱藏指數是 1，所以 <i>x</i><sup>${p}</sup> &times; <i>x</i><sup>1</sup> = <i>x</i><sup>${p + 1}</sup>。`
+                            }
+                        }
+                    ],
+                    {
+                        en: `(${fmtMono(a, p)})(${fmtMono(b, q)}) = <strong>${fmtMono(ab, p + q)}</strong> and (${fmtMono(a, p)})(${MINUS}${c}<i>x</i>) = <strong>${fmtMono(-ac, p + 1)}</strong> &rarr; <strong class='dse-math'>${correct}</strong>.`,
+                        zh: `(${fmtMono(a, p)})(${fmtMono(b, q)}) = <strong>${fmtMono(ab, p + q)}</strong> 且 (${fmtMono(a, p)})(${MINUS}${c}<i>x</i>) = <strong>${fmtMono(-ac, p + 1)}</strong> &rarr; <strong class='dse-math'>${correct}</strong>。`
+                    },
+                    {
+                        kind: "mono_bi",
+                        outer: fmtMono(a, p), t1: fmtMono(b, q), t2: fmtTermTag(-c, 1),
+                        p1: fmtTermTag(ab, p + q), p2: fmtTermTag(-ac, p + 1),
+                        finalExpr: correct
+                    }
+                );
+            }
+
+            if (type === "bi_by_bi_pos") {
+                const a = randInt(2, 8);
+                let b = randInt(2, 8);
+                if (a === b) b = a === 8 ? 3 : a + 1;
+                const mid = a + b, prod = a * b;
+                const correct = fmtQuad(1, mid, prod);
+
+                return buildTrapObj(
+                    { en: "Binomial × Binomial", zh: "二項式 × 二項式" },
+                    "expand",
+                    `(<i>x</i> + ${a})(<i>x</i> + ${b})`,
+                    correct,
+                    [
+                        {
+                            text: fmtQuad(1, 0, prod),
+                            reason: {
+                                en: `<strong>Trap!</strong> You skipped the middle cross-terms (${b}<i>x</i> + ${a}<i>x</i> = ${mid}<i>x</i>)!`,
+                                zh: `<strong>陷阱！</strong> 你漏掉了中間交叉項（${b}<i>x</i> + ${a}<i>x</i> = ${mid}<i>x</i>）！`
+                            }
+                        },
+                        {
+                            text: fmtQuad(1, prod, mid),
+                            reason: {
+                                en: `<strong>Trap!</strong> You swapped the middle term (${a} + ${b} = ${mid}) and the constant (${a} &times; ${b} = ${prod}).`,
+                                zh: `<strong>陷阱！</strong> 你把中間項（${a} + ${b} = ${mid}）和常數項（${a} &times; ${b} = ${prod}）調轉了。`
+                            }
+                        },
+                        {
+                            text: `2<i>x</i> + ${mid}`,
+                            reason: {
+                                en: "<strong>Trap!</strong> <i>x</i> &times; <i>x</i> = <i>x</i><sup>2</sup> (not 2<i>x</i>), and multiply all pairs of terms.",
+                                zh: "<strong>陷阱！</strong> <i>x</i> &times; <i>x</i> = <i>x</i><sup>2</sup>（不是 2<i>x</i>），而且要將所有項兩兩相乘。"
+                            }
+                        }
+                    ],
+                    {
+                        en: `<i>x</i><sup>2</sup> + ${b}<i>x</i> + ${a}<i>x</i> + ${prod} = <strong class='dse-math'>${correct}</strong>.`,
+                        zh: `<i>x</i><sup>2</sup> + ${b}<i>x</i> + ${a}<i>x</i> + ${prod} = <strong class='dse-math'>${correct}</strong>。`
+                    },
+                    {
+                        kind: "bi_bi",
+                        a: "<i>x</i>", b: `+${a}`, c: "<i>x</i>", d: `+${b}`,
+                        products: ["<i>x</i><sup>2</sup>", `+${b}<i>x</i>`, `+${a}<i>x</i>`, `+${prod}`],
+                        middleCombine: `${b}<i>x</i> + ${a}<i>x</i> = +${mid}<i>x</i>`,
+                        finalExpr: correct
+                    }
+                );
+            }
+
+            if (type === "bi_by_bi_mixed") {
+                const a = randInt(2, 9);
+                let b = randInt(2, 9);
+                if (a === b) b = a === 9 ? 4 : a + 1;
+                const mid = a - b, prod = -a * b;
+                const correct = fmtQuad(1, mid, prod);
+
+                return buildTrapObj(
+                    { en: "Binomial × Binomial (Signs)", zh: "二項式相乘（正負號）" },
+                    "expand",
+                    `(<i>x</i> + ${a})(<i>x</i> ${MINUS} ${b})`,
+                    correct,
+                    [
+                        {
+                            text: fmtQuad(1, -mid, prod),
+                            reason: {
+                                en: `<strong>Trap!</strong> Check the middle sign: ${MINUS}${b}<i>x</i> + ${a}<i>x</i> = ${fmtTermTag(mid, 1, 0, true)}.`,
+                                zh: `<strong>陷阱！</strong> 檢查中間項的正負號：${MINUS}${b}<i>x</i> + ${a}<i>x</i> = ${fmtTermTag(mid, 1, 0, true)}。`
+                            }
+                        },
+                        {
+                            text: fmtQuad(1, mid, Math.abs(prod)),
+                            reason: {
+                                en: `<strong>Trap!</strong> Positive &times; Negative = Negative: (+${a})(${MINUS}${b}) = ${MINUS}${Math.abs(prod)}.`,
+                                zh: `<strong>陷阱！</strong> 正負得負：(+${a})(${MINUS}${b}) = ${MINUS}${Math.abs(prod)}。`
+                            }
+                        },
+                        {
+                            text: fmtQuad(1, a + b, prod),
+                            reason: {
+                                en: `<strong>Trap!</strong> Combine ${MINUS}${b}<i>x</i> + ${a}<i>x</i> by subtracting, not adding ${a} + ${b}.`,
+                                zh: `<strong>陷阱！</strong> 合併 ${MINUS}${b}<i>x</i> + ${a}<i>x</i> 應相減，而不是直接計算 ${a} + ${b}。`
+                            }
+                        }
+                    ],
+                    {
+                        en: `<i>x</i><sup>2</sup> ${MINUS} ${b}<i>x</i> + ${a}<i>x</i> ${MINUS} ${Math.abs(prod)} = <strong class='dse-math'>${correct}</strong>.`,
+                        zh: `<i>x</i><sup>2</sup> ${MINUS} ${b}<i>x</i> + ${a}<i>x</i> ${MINUS} ${Math.abs(prod)} = <strong class='dse-math'>${correct}</strong>。`
+                    },
+                    {
+                        kind: "bi_bi",
+                        a: "<i>x</i>", b: `+${a}`, c: "<i>x</i>", d: `${MINUS}${b}`,
+                        products: ["<i>x</i><sup>2</sup>", `${MINUS}${b}<i>x</i>`, `+${a}<i>x</i>`, `${MINUS}${Math.abs(prod)}`],
+                        middleCombine: `${MINUS}${b}<i>x</i> + ${a}<i>x</i> = ${fmtTermTag(mid, 1, 0, true)}`,
+                        finalExpr: correct
+                    }
+                );
+            }
+
+            if (type === "bi_by_bi_neg") {
+                // NEW: Double negative (x - a)(x - b)
+                const a = randInt(2, 8);
+                let b = randInt(2, 8);
+                if (a === b) b = a === 8 ? 3 : a + 1;
+                const mid = -(a + b), prod = a * b;
+                const diff = Math.abs(a - b);
+                const correct = fmtQuad(1, mid, prod);
+
+                return buildTrapObj(
+                    { en: "Double Negatives", zh: "二項式相乘（雙負號）" },
+                    "expand",
+                    `(<i>x</i> ${MINUS} ${a})(<i>x</i> ${MINUS} ${b})`,
+                    correct,
+                    [
+                        {
+                            text: fmtQuad(1, mid, -prod),
+                            reason: {
+                                en: `<strong>Trap!</strong> Negative &times; Negative = Positive! (${MINUS}${a})(${MINUS}${b}) = +${prod}, not ${MINUS}${prod}.`,
+                                zh: `<strong>陷阱！</strong> 負負得正！(${MINUS}${a})(${MINUS}${b}) = +${prod}，而不是 ${MINUS}${prod}。`
+                            }
+                        },
+                        {
+                            text: fmtQuad(1, a + b, prod),
+                            reason: {
+                                en: `<strong>Trap!</strong> Combining ${MINUS}${b}<i>x</i> ${MINUS} ${a}<i>x</i> gives ${MINUS}${a + b}<i>x</i> (negative), not +${a + b}<i>x</i>.`,
+                                zh: `<strong>陷阱！</strong> 合併 ${MINUS}${b}<i>x</i> ${MINUS} ${a}<i>x</i> 得 ${MINUS}${a + b}<i>x</i>（負數），而不是 +${a + b}<i>x</i>。`
+                            }
+                        },
+                        {
+                            text: fmtQuad(1, -diff, prod),
+                            reason: {
+                                en: `<strong>Trap!</strong> ${MINUS}${b}<i>x</i> ${MINUS} ${a}<i>x</i> = ${MINUS}${a + b}<i>x</i> (add the two negatives, don't subtract).`,
+                                zh: `<strong>陷阱！</strong> ${MINUS}${b}<i>x</i> ${MINUS} ${a}<i>x</i> = ${MINUS}${a + b}<i>x</i>（兩個負數相加）。`
+                            }
+                        }
+                    ],
+                    {
+                        en: `<i>x</i><sup>2</sup> ${MINUS} ${b}<i>x</i> ${MINUS} ${a}<i>x</i> + ${prod} = <strong class='dse-math'>${correct}</strong>.`,
+                        zh: `<i>x</i><sup>2</sup> ${MINUS} ${b}<i>x</i> ${MINUS} ${a}<i>x</i> + ${prod} = <strong class='dse-math'>${correct}</strong>。`
+                    },
+                    {
+                        kind: "bi_bi",
+                        a: "<i>x</i>", b: `${MINUS}${a}`, c: "<i>x</i>", d: `${MINUS}${b}`,
+                        products: ["<i>x</i><sup>2</sup>", `${MINUS}${b}<i>x</i>`, `${MINUS}${a}<i>x</i>`, `+${prod}`],
+                        middleCombine: `${MINUS}${b}<i>x</i> ${MINUS} ${a}<i>x</i> = ${MINUS}${a + b}<i>x</i>`,
+                        finalExpr: correct
+                    }
+                );
+            }
+
+            if (type === "bi_diff_sq") {
+                // NEW: Difference of squares (x + a)(x - a)
+                const a = randInt(2, 11);
+                const sq = a * a;
+                const correct = fmtQuad(1, 0, -sq);
+
+                return buildTrapObj(
+                    { en: "Difference of Squares", zh: "平方差恆等式" },
+                    "expand",
+                    `(<i>x</i> + ${a})(<i>x</i> ${MINUS} ${a})`,
+                    correct,
+                    [
+                        {
+                            text: fmtQuad(1, -2 * a, -sq),
+                            reason: {
+                                en: `<strong>Trap!</strong> Look at the middle terms: ${MINUS}${a}<i>x</i> + ${a}<i>x</i> = 0, so they cancel out completely!`,
+                                zh: `<strong>陷阱！</strong> 看看中間兩項：${MINUS}${a}<i>x</i> + ${a}<i>x</i> = 0，兩者互相抵消了！`
+                            }
+                        },
+                        {
+                            text: fmtQuad(1, 0, sq),
+                            reason: {
+                                en: `<strong>Trap!</strong> (+${a})(${MINUS}${a}) = ${MINUS}${sq} (negative), not +${sq}.`,
+                                zh: `<strong>陷阱！</strong> (+${a})(${MINUS}${a}) = ${MINUS}${sq}（負數），而不是 +${sq}。`
+                            }
+                        },
+                        {
+                            text: fmtQuad(1, 2 * a, -sq),
+                            reason: {
+                                en: `<strong>Trap!</strong> ${MINUS}${a}<i>x</i> + ${a}<i>x</i> cancels out to 0!`,
+                                zh: `<strong>陷阱！</strong> ${MINUS}${a}<i>x</i> + ${a}<i>x</i> 會互相抵消變成 0！`
+                            }
+                        }
+                    ],
+                    {
+                        en: `<i>x</i><sup>2</sup> ${MINUS} ${a}<i>x</i> + ${a}<i>x</i> ${MINUS} ${sq} = <strong class='dse-math'>${correct}</strong>.`,
+                        zh: `<i>x</i><sup>2</sup> ${MINUS} ${a}<i>x</i> + ${a}<i>x</i> ${MINUS} ${sq} = <strong class='dse-math'>${correct}</strong>（中間項互相抵消）。`
+                    },
+                    {
+                        kind: "bi_bi",
+                        a: "<i>x</i>", b: `+${a}`, c: "<i>x</i>", d: `${MINUS}${a}`,
+                        products: ["<i>x</i><sup>2</sup>", `${MINUS}${a}<i>x</i>`, `+${a}<i>x</i>`, `${MINUS}${sq}`],
+                        middleCombine: `${MINUS}${a}<i>x</i> + ${a}<i>x</i> = 0`,
+                        cancels: true,
+                        finalExpr: correct
+                    }
+                );
+            }
+
+            if (type === "bi_by_bi_coeff") {
+                const a = randInt(2, 4);
+                let c = randInt(2, 4);
+                // Fix collision bug: avoid a = 2, c = 2 where a*c == a+c
+                if (a === 2 && c === 2) c = 3;
+                const b = randInt(1, 5);
+                const d = randInt(1, 5);
+                const ac = a * c, mid = a * d + b * c, bd = b * d;
+                const correct = fmtQuad(ac, mid, bd);
+
+                return buildTrapObj(
+                    { en: "Binomial with Coefficients", zh: "含係數的二項式乘法" },
+                    "expand",
+                    `(${a}<i>x</i> + ${b})(${c}<i>x</i> + ${d})`,
+                    correct,
+                    [
+                        {
+                            text: fmtQuad(ac, 0, bd),
+                            reason: {
+                                en: `<strong>Trap!</strong> You missed the middle cross-terms: (${a}<i>x</i>)(${d}) + (${b})(${c}<i>x</i>) = ${mid}<i>x</i>.`,
+                                zh: `<strong>陷阱！</strong> 你漏掉了中間交叉項：(${a}<i>x</i>)(${d}) + (${b})(${c}<i>x</i>) = ${mid}<i>x</i>。`
+                            }
+                        },
+                        {
+                            text: fmtQuad(a + c, mid, bd),
+                            reason: {
+                                en: `<strong>Trap!</strong> Multiply ${a}<i>x</i> &times; ${c}<i>x</i> = ${ac}<i>x</i><sup>2</sup> (don't add ${a} + ${c}).`,
+                                zh: `<strong>陷阱！</strong> ${a}<i>x</i> &times; ${c}<i>x</i> = ${ac}<i>x</i><sup>2</sup>（係數相乘，不要計算 ${a} + ${c}）。`
+                            }
+                        },
+                        {
+                            text: fmtQuad(ac, b + d, bd),
+                            reason: {
+                                en: `<strong>Trap!</strong> The middle term is (${a} &times; ${d} + ${b} &times; ${c})<i>x</i> = ${mid}<i>x</i>, not (${b} + ${d})<i>x</i>.`,
+                                zh: `<strong>陷阱！</strong> 中間項應為 (${a} &times; ${d} + ${b} &times; ${c})<i>x</i> = ${mid}<i>x</i>，而不是 (${b} + ${d})<i>x</i>。`
+                            }
+                        }
+                    ],
+                    {
+                        en: `${ac}<i>x</i><sup>2</sup> + ${a * d}<i>x</i> + ${b * c}<i>x</i> + ${bd} = <strong class='dse-math'>${correct}</strong>.`,
+                        zh: `${ac}<i>x</i><sup>2</sup> + ${a * d}<i>x</i> + ${b * c}<i>x</i> + ${bd} = <strong class='dse-math'>${correct}</strong>。`
+                    },
+                    {
+                        kind: "bi_bi",
+                        a: `${a}<i>x</i>`, b: `+${b}`, c: `${c}<i>x</i>`, d: `+${d}`,
+                        products: [`${ac}<i>x</i><sup>2</sup>`, `+${a * d}<i>x</i>`, `+${b * c}<i>x</i>`, `+${bd}`],
+                        middleCombine: `${a * d}<i>x</i> + ${b * c}<i>x</i> = +${mid}<i>x</i>`,
+                        finalExpr: correct
+                    }
+                );
+            }
+
+            if (type === "bi_by_bi_coeff_neg") {
+                // NEW: Coefficients with signs: (ax - b)(cx + d)
+                const a = randInt(2, 4);
+                const c = randInt(2, 4);
+                const b = randInt(1, 5);
+                const d = randInt(1, 5);
+                const ad = a * d, bc = b * c;
+                if (ad === bc) return null; // avoid zero middle term here (handled by diff_sq)
+                const ac = a * c, mid = ad - bc, bd = -b * d;
+                const correct = fmtQuad(ac, mid, bd);
+
+                return buildTrapObj(
+                    { en: "Coefficients with Signs", zh: "含負係數二項式乘法" },
+                    "expand",
+                    `(${a}<i>x</i> ${MINUS} ${b})(${c}<i>x</i> + ${d})`,
+                    correct,
+                    [
+                        {
+                            text: fmtQuad(ac, ad + bc, bd),
+                            reason: {
+                                en: `<strong>Trap!</strong> Watch the negative sign: ${ad}<i>x</i> ${MINUS} ${bc}<i>x</i> = ${fmtTermTag(mid, 1, 0, true)}, not ${ad + bc}<i>x</i>.`,
+                                zh: `<strong>陷阱！</strong> 注意負號：${ad}<i>x</i> ${MINUS} ${bc}<i>x</i> = ${fmtTermTag(mid, 1, 0, true)}，而不是 ${ad + bc}<i>x</i>。`
+                            }
+                        },
+                        {
+                            text: fmtQuad(ac, -mid, bd),
+                            reason: {
+                                en: `<strong>Trap!</strong> Check the sign of ${ad}<i>x</i> ${MINUS} ${bc}<i>x</i> = ${fmtTermTag(mid, 1, 0, true)}.`,
+                                zh: `<strong>陷阱！</strong> 檢查中間項的正負號：${ad}<i>x</i> ${MINUS} ${bc}<i>x</i> = ${fmtTermTag(mid, 1, 0, true)}。`
+                            }
+                        },
+                        {
+                            text: fmtQuad(ac, mid, Math.abs(bd)),
+                            reason: {
+                                en: `<strong>Trap!</strong> (${MINUS}${b})(+${d}) = ${MINUS}${Math.abs(bd)}, not +${Math.abs(bd)}.`,
+                                zh: `<strong>陷阱！</strong> (${MINUS}${b})(+${d}) = ${MINUS}${Math.abs(bd)}，而不是 +${Math.abs(bd)}。`
+                            }
+                        }
+                    ],
+                    {
+                        en: `${ac}<i>x</i><sup>2</sup> + ${ad}<i>x</i> ${MINUS} ${bc}<i>x</i> ${MINUS} ${Math.abs(bd)} = <strong class='dse-math'>${correct}</strong>.`,
+                        zh: `${ac}<i>x</i><sup>2</sup> + ${ad}<i>x</i> ${MINUS} ${bc}<i>x</i> ${MINUS} ${Math.abs(bd)} = <strong class='dse-math'>${correct}</strong>。`
+                    },
+                    {
+                        kind: "bi_bi",
+                        a: `${a}<i>x</i>`, b: `${MINUS}${b}`, c: `${c}<i>x</i>`, d: `+${d}`,
+                        products: [`${ac}<i>x</i><sup>2</sup>`, `+${ad}<i>x</i>`, `${MINUS}${bc}<i>x</i>`, `${MINUS}${Math.abs(bd)}`],
+                        middleCombine: `${ad}<i>x</i> ${MINUS} ${bc}<i>x</i> = ${fmtTermTag(mid, 1, 0, true)}`,
+                        finalExpr: correct
+                    }
+                );
+            }
+
+            if (type === "bi_squared_neg") {
+                // NEW: Negative binomial squared (x - a)^2
+                const a = randInt(2, 9);
+                const mid = -2 * a, sq = a * a;
+                const correct = fmtQuad(1, mid, sq);
+
+                return buildTrapObj(
+                    { en: "Binomial Squared Trap", zh: "二項式平方陷阱" },
+                    "expand",
+                    `(<i>x</i> ${MINUS} ${a})<sup>2</sup>`,
+                    correct,
+                    [
+                        {
+                            text: fmtQuad(1, 0, -sq),
+                            reason: {
+                                en: `<strong>Trap!</strong> (<i>x</i> ${MINUS} ${a})<sup>2</sup> = (<i>x</i> ${MINUS} ${a})(<i>x</i> ${MINUS} ${a}) has a middle term (${MINUS}${2 * a}<i>x</i>) AND (${MINUS}${a})<sup>2</sup> = +${sq}!`,
+                                zh: `<strong>陷阱！</strong> (<i>x</i> ${MINUS} ${a})<sup>2</sup> = (<i>x</i> ${MINUS} ${a})(<i>x</i> ${MINUS} ${a})，既有中間項 ${MINUS}${2 * a}<i>x</i>，而且 (${MINUS}${a})<sup>2</sup> = +${sq}！`
+                            }
+                        },
+                        {
+                            text: fmtQuad(1, 0, sq),
+                            reason: {
+                                en: `<strong>Trap!</strong> You missed the middle terms: ${MINUS}${a}<i>x</i> ${MINUS} ${a}<i>x</i> = ${MINUS}${2 * a}<i>x</i>!`,
+                                zh: `<strong>陷阱！</strong> 你漏掉了中間交叉項：${MINUS}${a}<i>x</i> ${MINUS} ${a}<i>x</i> = ${MINUS}${2 * a}<i>x</i>！`
+                            }
+                        },
+                        {
+                            text: fmtQuad(1, mid, -sq),
+                            reason: {
+                                en: `<strong>Trap!</strong> Negative &times; Negative = Positive! (${MINUS}${a})(${MINUS}${a}) = +${sq}, not ${MINUS}${sq}.`,
+                                zh: `<strong>陷阱！</strong> 負負得正！(${MINUS}${a})(${MINUS}${a}) = +${sq}，而不是 ${MINUS}${sq}。`
+                            }
+                        }
+                    ],
+                    {
+                        en: `(<i>x</i> ${MINUS} ${a})(<i>x</i> ${MINUS} ${a}) = <i>x</i><sup>2</sup> ${MINUS} ${a}<i>x</i> ${MINUS} ${a}<i>x</i> + ${sq} = <strong class='dse-math'>${correct}</strong>.`,
+                        zh: `(<i>x</i> ${MINUS} ${a})(<i>x</i> ${MINUS} ${a}) = <i>x</i><sup>2</sup> ${MINUS} ${a}<i>x</i> ${MINUS} ${a}<i>x</i> + ${sq} = <strong class='dse-math'>${correct}</strong>。`
+                    },
+                    {
+                        kind: "bi_bi",
+                        rewrite: `(<i>x</i> ${MINUS} ${a})<sup>2</sup> = (<i>x</i> ${MINUS} ${a})(<i>x</i> ${MINUS} ${a})`,
+                        a: "<i>x</i>", b: `${MINUS}${a}`, c: "<i>x</i>", d: `${MINUS}${a}`,
+                        products: ["<i>x</i><sup>2</sup>", `${MINUS}${a}<i>x</i>`, `${MINUS}${a}<i>x</i>`, `+${sq}`],
+                        middleCombine: `${MINUS}${a}<i>x</i> ${MINUS} ${a}<i>x</i> = ${MINUS}${2 * a}<i>x</i>`,
+                        finalExpr: correct
+                    }
+                );
+            }
+
+            // Default: bi_squared -> (x + a)^2
+            const a = randInt(2, 9);
+            const mid = 2 * a, sq = a * a;
+            const correct = fmtQuad(1, mid, sq);
+
+            return buildTrapObj(
+                { en: "Binomial Squared Trap", zh: "二項式平方陷阱" },
+                "expand",
+                `(<i>x</i> + ${a})<sup>2</sup>`,
+                correct,
+                [
+                    {
+                        text: fmtQuad(1, 0, sq),
+                        reason: {
+                            en: `<strong>Trap!</strong> (<i>x</i> + ${a})<sup>2</sup> = (<i>x</i> + ${a})(<i>x</i> + ${a}), so include ${a}<i>x</i> + ${a}<i>x</i> = ${mid}<i>x</i>!`,
+                            zh: `<strong>陷阱！</strong> (<i>x</i> + ${a})<sup>2</sup> = (<i>x</i> + ${a})(<i>x</i> + ${a})，必須包含中間項 ${a}<i>x</i> + ${a}<i>x</i> = ${mid}<i>x</i>！`
+                        }
+                    },
+                    {
+                        text: fmtQuad(1, a, sq),
+                        reason: {
+                            en: `<strong>Trap!</strong> There are <em>two</em> cross-terms: ${a}<i>x</i> + ${a}<i>x</i> = ${mid}<i>x</i>, not ${a}<i>x</i>.`,
+                            zh: `<strong>陷阱！</strong> 展開後有<em>兩個</em>交叉項：${a}<i>x</i> + ${a}<i>x</i> = ${mid}<i>x</i>，而不是只有 ${a}<i>x</i>。`
+                        }
+                    },
+                    {
+                        text: `2<i>x</i> + ${mid}`,
+                        reason: {
+                            en: `<strong>Trap!</strong> Squaring multiplies (<i>x</i> + ${a})(<i>x</i> + ${a}), rather than multiplying each term by 2.`,
+                            zh: `<strong>陷阱！</strong> 平方是指 (<i>x</i> + ${a})(<i>x</i> + ${a}) 自乘，而不是把每一項乘以 2。`
+                        }
+                    }
+                ],
+                {
+                    en: `(<i>x</i> + ${a})(<i>x</i> + ${a}) = <i>x</i><sup>2</sup> + ${a}<i>x</i> + ${a}<i>x</i> + ${sq} = <strong class='dse-math'>${correct}</strong>.`,
+                    zh: `(<i>x</i> + ${a})(<i>x</i> + ${a}) = <i>x</i><sup>2</sup> + ${a}<i>x</i> + ${a}<i>x</i> + ${sq} = <strong class='dse-math'>${correct}</strong>。`
+                },
+                {
+                    kind: "bi_bi",
+                    rewrite: `(<i>x</i> + ${a})<sup>2</sup> = (<i>x</i> + ${a})(<i>x</i> + ${a})`,
+                    a: "<i>x</i>", b: `+${a}`, c: "<i>x</i>", d: `+${a}`,
+                    products: ["<i>x</i><sup>2</sup>", `+${a}<i>x</i>`, `+${a}<i>x</i>`, `+${sq}`],
+                    middleCombine: `${a}<i>x</i> + ${a}<i>x</i> = +${mid}<i>x</i>`,
+                    finalExpr: correct
+                }
+            );
+        }
+
+        function safeGenerate(generatorFn) {
+            for (let attempt = 0; attempt < 25; attempt++) {
+                const q = generatorFn();
+                if (q) return q;
+            }
+            return shuffleCuratedQuestion(monomialQuestionBank[0]);
+        }
+
+        function generateRandomTrapQuestion(forceCategory) {
+            const cat = forceCategory || selectedQuestionType;
+            if (cat === "monomial") return safeGenerate(generateRandomMonomialQuestionOnce);
+            if (cat === "binomial") return safeGenerate(generateRandomBinomialQuestionOnce);
+            return Math.random() < 0.5
+                ? safeGenerate(generateRandomMonomialQuestionOnce)
+                : safeGenerate(generateRandomBinomialQuestionOnce);
+        }
+
+        /* =========================================================
+         * 7. Application State & Timer
+         * ========================================================= */
+        let currentLang = "zh";
+        let selectedQuestionType = "monomial";
+        let selectedQuestionCount = 10;
+        let timerEnabled = false;
+        let timerInterval = null;
+        let elapsedSeconds = 0;
+
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let answeredCount = 0;
+        let isEndlessMode = false;
+        let lastSelectedIndex = null;
+        let missedQuestions = [];
+
+        function formatElapsed(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        }
+
+        function startTimer() {
+            stopTimer();
+            elapsedSeconds = 0;
+            document.getElementById("live-timer").textContent = "00:00";
+            if (!timerEnabled) {
+                document.getElementById("timer-badge").classList.add("hidden");
+                document.getElementById("timer-badge").classList.remove("inline-flex");
+                return;
+            }
+            document.getElementById("timer-badge").classList.remove("hidden");
+            document.getElementById("timer-badge").classList.add("inline-flex");
+            timerInterval = setInterval(() => {
+                elapsedSeconds++;
+                document.getElementById("live-timer").textContent = formatElapsed(elapsedSeconds);
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function formatQuestionHTML(q) {
+            const verb = q.promptType === "expand"
+                ? (currentLang === "zh" ? "展開" : "Expand")
+                : (currentLang === "zh" ? "化簡" : "Simplify");
+            return `<span>${verb}</span> <span class="dse-math text-xl sm:text-2xl font-bold bg-[#FAF7F5] border border-[#E8DFDA] px-3 py-1 rounded-xl text-[#5A180F]">${q.expr}</span>`;
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === "zh" ? "en" : "zh";
+            document.documentElement.lang = currentLang === "zh" ? "zh-Hant" : "en";
+            applyLanguage();
+        }
+
+        function selectQuestionCount(n) {
+            selectedQuestionCount = n;
+            [5, 10, 20].forEach(val => {
+                const btn = document.getElementById(`btn-count-${val}`);
+                if (val === n) {
+                    btn.className = "count-btn flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#7B2418] text-white shadow-sm transition";
+                } else {
+                    btn.className = "count-btn flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-stone-600 hover:text-[#7B2418] transition";
+                }
+            });
+            document.getElementById("start-drill-btn-text").textContent = uiTranslations[currentLang].startDrillBtn(selectedQuestionCount);
+        }
+
+        function toggleTimerOption() {
+            timerEnabled = !timerEnabled;
+            const btn = document.getElementById("timer-toggle-btn");
+            const track = document.getElementById("timer-track");
+            const thumb = document.getElementById("timer-thumb");
+            btn.setAttribute("aria-checked", String(timerEnabled));
+            if (timerEnabled) {
+                track.classList.replace("bg-stone-300", "bg-[#7B2418]");
+                thumb.classList.replace("translate-x-0", "translate-x-4");
+            } else {
+                track.classList.replace("bg-[#7B2418]", "bg-stone-300");
+                thumb.classList.replace("translate-x-4", "translate-x-0");
+            }
+        }
+
+        function applyLanguage() {
+            const t = uiTranslations[currentLang];
+            document.title = t.docTitle;
+            document.getElementById("header-title").textContent = t.headerTitle;
+            document.getElementById("header-subtitle").textContent = t.headerSubtitle;
+            document.getElementById("score-label").textContent = t.scoreLabel;
+            document.getElementById("end-early-btn").textContent = t.finishBtn;
+            document.getElementById("lang-toggle-text").textContent = t.toggleText;
+
+            // Start Screen
+            document.getElementById("start-title").textContent = t.startTitle;
+            document.getElementById("start-desc").textContent = t.startDesc;
+            document.getElementById("step1-label").textContent = t.step1Label;
+            document.getElementById("type-monomial-label").textContent = t.typeMonomial;
+            document.getElementById("type-binomial-label").textContent = t.typeBinomial;
+            document.getElementById("type-mixed-sub").textContent = t.typeMixedSub;
+            document.getElementById("type-mixed-label").textContent = t.typeMixed;
+            document.getElementById("step2-label").textContent = t.step2Label;
+            [5, 10, 20].forEach(n => {
+                document.getElementById(`btn-count-${n}`).textContent = t.countLabel(n);
+            });
+            document.getElementById("timer-opt-label").textContent = t.timerOptLabel;
+            document.getElementById("start-drill-btn-text").textContent = t.startDrillBtn(selectedQuestionCount);
+            document.getElementById("endless-btn-text").textContent = t.endlessBtn;
+            document.getElementById("endless-btn").title = t.endlessTitle;
+            document.getElementById("footer-text").innerHTML = t.footerText;
+
+            renderTrapsPreview();
+
+            // Quiz Screen (if active)
+            if (!document.getElementById("quiz-screen").classList.contains("hidden") && currentQuestions[currentIndex]) {
+                const q = currentQuestions[currentIndex];
+                const totalLabel = isEndlessMode ? "∞" : currentQuestions.length;
+                document.getElementById("topic-badge").textContent = q.topic[currentLang];
+                document.getElementById("q-counter-wrap").innerHTML = t.questionCounter(currentIndex + 1, totalLabel);
+                if (isEndlessMode) {
+                    document.getElementById("progress-percent").textContent = t.endlessLabel;
+                }
+                document.getElementById("question-text").innerHTML = formatQuestionHTML(q);
+
+                if (lastSelectedIndex !== null) {
+                    renderFeedbackBox(q, lastSelectedIndex);
+                    const nextBtnText = document.getElementById("next-btn-text");
+                    nextBtnText.textContent = (!isEndlessMode && currentIndex === currentQuestions.length - 1)
+                        ? t.viewResults
+                        : t.nextQuestion;
+                }
+            }
+
+            // Results Screen (if active)
+            if (!document.getElementById("results-screen").classList.contains("hidden")) {
+                renderResultsContent();
+            }
+        }
+
+        function renderTrapsPreview() {
+            const t = uiTranslations[currentLang];
+            const grid = document.getElementById("traps-preview-grid");
+            grid.innerHTML = t.trapDescriptions[selectedQuestionType].map(label => `
+                <div class="flex items-center p-2.5 bg-[#FAF7F5] rounded-xl border border-[#E8DFDA]">
+                    <span class="w-6 h-6 rounded-lg bg-[#FFE17D]/60 text-[#7B2418] flex items-center justify-center mr-2.5 shrink-0 text-xs font-bold">!</span>
+                    <span class="text-xs sm:text-sm font-medium text-stone-700">${label}</span>
+                </div>
+            `).join("");
+        }
+
+        function selectQuestionType(type) {
+            selectedQuestionType = type;
+            ["monomial", "binomial", "mixed"].forEach(k => {
+                const btn = document.getElementById(`btn-type-${k}`);
+                const sub = btn.querySelector("span:first-child");
+                const isMathSub = k !== "mixed";
+                if (k === type) {
+                    btn.className = "type-choice-btn p-3 rounded-xl border-2 border-[#7B2418] bg-[#7B2418]/5 text-[#5A180F] font-semibold text-xs sm:text-sm transition flex flex-col items-center justify-center gap-1 shadow-sm";
+                    sub.className = isMathSub ? "dse-math text-sm sm:text-base text-[#7B2418] font-bold" : "text-xs sm:text-sm text-[#7B2418] font-bold";
+                } else {
+                    btn.className = "type-choice-btn p-3 rounded-xl border-2 border-stone-200 bg-white hover:border-[#7B2418]/40 text-stone-700 font-semibold text-xs sm:text-sm transition flex flex-col items-center justify-center gap-1";
+                    sub.className = isMathSub ? "dse-math text-sm sm:text-base text-stone-600 font-bold" : "text-xs sm:text-sm text-stone-500 font-bold";
+                }
+            });
+            renderTrapsPreview();
+        }
+
+        function buildDrillSet(count) {
+            let curatedPool = [];
+            if (selectedQuestionType === "monomial") {
+                curatedPool = monomialQuestionBank.map(shuffleCuratedQuestion);
+            } else if (selectedQuestionType === "binomial") {
+                curatedPool = binomialQuestionBank.map(shuffleCuratedQuestion);
+            } else {
+                const half = Math.ceil(count / 2);
+                const m = monomialQuestionBank.map(shuffleCuratedQuestion).sort(() => Math.random() - 0.5).slice(0, half);
+                const b = binomialQuestionBank.map(shuffleCuratedQuestion).sort(() => Math.random() - 0.5).slice(0, count - m.length);
+                curatedPool = [...m, ...b];
+            }
+
+            curatedPool.sort(() => Math.random() - 0.5);
+            const selected = curatedPool.slice(0, count);
+            const usedExprs = new Set(selected.map(q => normalizeOptionKey(q.expr)));
+
+            // Top up with collision-free random questions when count > curated bank (e.g., 20 Qs)
+            let guard = 0;
+            while (selected.length < count && guard < 120) {
+                guard++;
+                const q = generateRandomTrapQuestion();
+                const key = normalizeOptionKey(q.expr);
+                if (!usedExprs.has(key)) {
+                    usedExprs.add(key);
+                    selected.push(q);
+                }
+            }
+            return selected.sort(() => Math.random() - 0.5);
+        }
+
+        function startQuiz(endless) {
+            isEndlessMode = endless;
+            currentIndex = 0;
+            score = 0;
+            answeredCount = 0;
+            lastSelectedIndex = null;
+            missedQuestions = [];
+
+            const endEarlyBtn = document.getElementById("end-early-btn");
+
+            if (isEndlessMode) {
+                currentQuestions = [generateRandomTrapQuestion()];
+                endEarlyBtn.classList.remove("hidden");
+            } else {
+                currentQuestions = buildDrillSet(selectedQuestionCount);
+                endEarlyBtn.classList.add("hidden");
+            }
+
+            document.getElementById("live-score").textContent = "0";
+            document.getElementById("header-stats").classList.remove("hidden");
+            document.getElementById("start-screen").classList.add("hidden");
+            document.getElementById("results-screen").classList.add("hidden");
+            document.getElementById("quiz-screen").classList.remove("hidden");
+
+            startTimer();
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            lastSelectedIndex = null;
+            const t = uiTranslations[currentLang];
+            const q = currentQuestions[currentIndex];
+            const pct = isEndlessMode ? 100 : Math.round(((currentIndex + 1) / currentQuestions.length) * 100);
+            const totalLabel = isEndlessMode ? "∞" : currentQuestions.length;
+
+            document.getElementById("topic-badge").textContent = q.topic[currentLang];
+            document.getElementById("q-counter-wrap").innerHTML = t.questionCounter(currentIndex + 1, totalLabel);
+            document.getElementById("progress-percent").textContent = isEndlessMode ? t.endlessLabel : `${pct}%`;
+            document.getElementById("progress-bar").style.width = `${pct}%`;
+            document.getElementById("question-text").innerHTML = formatQuestionHTML(q);
+
+            const expBox = document.getElementById("explanation-box");
+            expBox.classList.add("hidden");
+            expBox.className = "hidden mt-6 p-4 sm:p-5 rounded-xl border text-sm leading-relaxed fade-in";
+            document.getElementById("visual-steps-container").innerHTML = "";
+            document.getElementById("next-btn").classList.add("hidden");
+
+            const optionsContainer = document.getElementById("options-container");
+            optionsContainer.innerHTML = "";
+
+            const letters = ["A", "B", "C", "D"];
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn flex items-center p-4 bg-white border-2 border-stone-200 hover:border-[#7B2418]/60 hover:bg-[#FAF7F5] rounded-xl text-left font-medium text-[#1F1918] shadow-sm";
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-lg bg-stone-100 text-stone-600 font-bold text-sm flex items-center justify-center mr-3.5 shrink-0">${letters[idx]}</span>
+                    <span class="dse-math text-lg sm:text-xl font-semibold">${opt}</span>
+                `;
+                btn.onclick = () => selectAnswer(idx);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function renderFeedbackBox(q, selectedIndex) {
+            const t = uiTranslations[currentLang];
+            const isCorrect = selectedIndex === q.correctIndex;
+            const expBox = document.getElementById("explanation-box");
+            const feedbackIcon = document.getElementById("feedback-icon");
+            const feedbackTitle = document.getElementById("feedback-title");
+            const explanationText = document.getElementById("explanation-text");
+            const visualContainer = document.getElementById("visual-steps-container");
+
+            expBox.className = "mt-6 p-4 sm:p-5 rounded-xl border text-sm leading-relaxed fade-in";
+
+            if (isCorrect) {
+                expBox.classList.add("bg-emerald-50/80", "border-emerald-200");
+                feedbackIcon.innerHTML = `<svg class="w-6 h-6 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>`;
+                feedbackTitle.textContent = t.spotOnTitle;
+                feedbackTitle.className = "font-bold text-base mb-1.5 text-emerald-900";
+                explanationText.innerHTML = `<p>${q.explanation[currentLang]}</p>`;
+            } else {
+                expBox.classList.add("bg-rose-50/80", "border-rose-200");
+                feedbackIcon.innerHTML = `<svg class="w-6 h-6 text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>`;
+                feedbackTitle.textContent = t.trapTitle;
+                feedbackTitle.className = "font-bold text-base mb-1.5 text-rose-900";
+                const specificTrapObj = q.trapFeedback[selectedIndex];
+                const specificTrap = specificTrapObj ? specificTrapObj[currentLang] : "";
+                explanationText.innerHTML = `
+                    ${specificTrap ? `<p class="text-rose-800">${specificTrap}</p>` : ""}
+                    <p class="pt-1.5 border-t border-rose-200/70"><strong>${t.correctMethodPrefix}</strong> ${q.explanation[currentLang]}</p>
+                `;
+            }
+
+            visualContainer.innerHTML = renderVisualBreakdown(q.visual);
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (lastSelectedIndex !== null) return;
+            lastSelectedIndex = selectedIndex;
+            const t = uiTranslations[currentLang];
+            const q = currentQuestions[currentIndex];
+            const buttons = document.getElementById("options-container").querySelectorAll("button");
+            const isCorrect = selectedIndex === q.correctIndex;
+            answeredCount++;
+
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove("hover:border-[#7B2418]/60", "hover:bg-[#FAF7F5]");
+
+                if (idx === q.correctIndex) {
+                    btn.classList.remove("border-stone-200", "bg-white");
+                    btn.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-900");
+                    btn.querySelector("span:first-child").classList.replace("bg-stone-100", "bg-emerald-600");
+                    btn.querySelector("span:first-child").classList.replace("text-stone-600", "text-white");
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.remove("border-stone-200", "bg-white");
+                    btn.classList.add("border-rose-500", "bg-rose-50", "text-rose-900");
+                    btn.querySelector("span:first-child").classList.replace("bg-stone-100", "bg-rose-600");
+                    btn.querySelector("span:first-child").classList.replace("text-stone-600", "text-white");
+                } else {
+                    btn.classList.add("opacity-45");
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                document.getElementById("live-score").textContent = score;
+            } else {
+                const specificTrapObj = q.trapFeedback[selectedIndex];
+                missedQuestions.push({
+                    questionObj: q,
+                    yourAnswer: q.options[selectedIndex],
+                    correctAnswer: q.options[q.correctIndex],
+                    trapObj: specificTrapObj || q.explanation
+                });
+            }
+
+            renderFeedbackBox(q, selectedIndex);
+
+            const nextBtn = document.getElementById("next-btn");
+            const nextBtnText = document.getElementById("next-btn-text");
+            nextBtn.classList.remove("hidden");
+            nextBtnText.textContent = (!isEndlessMode && currentIndex === currentQuestions.length - 1)
+                ? t.viewResults
+                : t.nextQuestion;
+        }
+
+        function nextQuestion() {
+            if (isEndlessMode) {
+                currentIndex++;
+                currentQuestions.push(generateRandomTrapQuestion());
+                renderQuestion();
+            } else if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function renderResultsContent() {
+            const t = uiTranslations[currentLang];
+            const total = isEndlessMode ? answeredCount : currentQuestions.length;
+            const wrong = Math.max(0, total - score);
+            const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+
+            document.getElementById("results-title").textContent = t.resultsTitle;
+            document.getElementById("final-score").textContent = score;
+            document.getElementById("final-total").textContent = total;
+            document.getElementById("final-percentage").textContent = `${pct}${t.accuracySuffix}`;
+            document.getElementById("stat-correct-label").textContent = t.statCorrect;
+            document.getElementById("stat-wrong-label").textContent = t.statWrong;
+            document.getElementById("stat-correct").textContent = score;
+            document.getElementById("stat-wrong").textContent = wrong;
+            document.getElementById("review-section-title").textContent = t.reviewTitle;
+            document.getElementById("practice-again-text").textContent = t.practiceAgain;
+            document.getElementById("back-menu-btn").textContent = t.backMenu;
+
+            const timeCard = document.getElementById("stat-time-card");
+            if (timerEnabled && total > 0) {
+                timeCard.classList.remove("hidden");
+                document.getElementById("stat-time-label").textContent = t.statTimeLabel;
+                document.getElementById("stat-avg-label").textContent = t.statAvgLabel;
+                document.getElementById("stat-time-val").textContent = formatElapsed(elapsedSeconds);
+                const avg = (elapsedSeconds / total).toFixed(1);
+                document.getElementById("stat-avg-val").textContent = t.secUnit(avg);
+            } else {
+                timeCard.classList.add("hidden");
+            }
+
+            const badge = document.getElementById("result-badge");
+            const msg = document.getElementById("result-message");
+
+            if (total === 0) {
+                badge.textContent = "📝";
+                badge.className = "w-20 h-20 rounded-full bg-stone-100 flex items-center justify-center mx-auto mb-4 text-4xl shadow-inner";
+                msg.textContent = t.msgEmpty;
+            } else if (pct === 100) {
+                badge.textContent = "🏆";
+                badge.className = "w-20 h-20 rounded-full bg-[#FFE17D]/60 flex items-center justify-center mx-auto mb-4 text-4xl shadow-inner";
+                msg.textContent = t.msgPerfect;
+            } else if (pct >= 70) {
+                badge.textContent = "🎯";
+                badge.className = "w-20 h-20 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-4 text-4xl shadow-inner";
+                msg.textContent = t.msgGood;
+            } else {
+                badge.textContent = "🧠";
+                badge.className = "w-20 h-20 rounded-full bg-[#7B2418]/10 flex items-center justify-center mx-auto mb-4 text-4xl shadow-inner";
+                msg.textContent = t.msgWarmup;
+            }
+
+            const reviewSection = document.getElementById("review-section");
+            const mistakesList = document.getElementById("mistakes-list");
+            mistakesList.innerHTML = "";
+
+            if (missedQuestions.length > 0) {
+                reviewSection.classList.remove("hidden");
+                missedQuestions.forEach(m => {
+                    const card = document.createElement("div");
+                    card.className = "p-4 bg-[#FAF7F5] rounded-xl border border-[#E8DFDA] text-sm space-y-2.5";
+                    card.innerHTML = `
+                        <div class="font-semibold text-[#1F1918] flex flex-wrap items-center gap-2">${formatQuestionHTML(m.questionObj)}</div>
+                        <div class="flex flex-wrap gap-2 text-xs">
+                            <span class="px-2.5 py-1 bg-rose-100 text-rose-800 rounded-md font-semibold">${t.yourAnswerLabel} <span class="dse-math text-sm">${m.yourAnswer}</span></span>
+                            <span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-md font-semibold">${t.correctLabel} <span class="dse-math text-sm">${m.correctAnswer}</span></span>
+                        </div>
+                        <p class="text-stone-600 text-xs leading-relaxed">${m.trapObj[currentLang]}</p>
+                    `;
+                    mistakesList.appendChild(card);
+                });
+            } else {
+                reviewSection.classList.add("hidden");
+            }
+        }
+
+        function showResults() {
+            stopTimer();
+            document.getElementById("quiz-screen").classList.add("hidden");
+            document.getElementById("end-early-btn").classList.add("hidden");
+            document.getElementById("results-screen").classList.remove("hidden");
+            renderResultsContent();
+        }
+
+        function returnHome() {
+            stopTimer();
+            document.getElementById("quiz-screen").classList.add("hidden");
+            document.getElementById("results-screen").classList.add("hidden");
+            document.getElementById("header-stats").classList.add("hidden");
+            document.getElementById("end-early-btn").classList.add("hidden");
+            document.getElementById("start-screen").classList.remove("hidden");
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            applyLanguage();
+        });
+    </script>
+</body>
+</html>
