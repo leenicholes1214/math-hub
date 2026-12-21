@@ -1729,23 +1729,23 @@
         engine: 'trig',
         title: { zh: '餘弦公式 (Cosine Formula)', en: 'Cosine Formula' },
         summary: {
-          zh: '由頂點作高 h 分割底邊為 b cos C 與 a − b cos C，再於直角三角形應用畢氏定理推導 c² = a² + b² − 2ab cos C。',
-          en: 'Drop an altitude to split the base into b cos C and a − b cos C, then apply Pythagoras’ theorem to prove c² = a² + b² − 2ab cos C.'
+          zh: '由頂點作高 h 分割底邊為 x 與 a − x，在兩個直角三角形先後應用兩次畢氏定理消去 h²，最後代入 x = b cos C 證明 c² = a² + b² − 2ab cos C。',
+          en: 'Drop altitude h to split the base into x and a − x, apply Pythagoras’ theorem twice in △ACD and △ABD to eliminate h², then substitute x = b cos C.'
         },
         proofs: [
           {
             id: 'cosine-main',
-            tabLabel: { zh: '畢氏定理證明法', en: 'Pythagoras Proof' },
+            tabLabel: { zh: '兩次畢氏定理證明', en: '2× Pythagoras Proof' },
             name: { zh: '餘弦公式：c² = a² + b² − 2ab cos C', en: 'Cosine Formula: c² = a² + b² − 2ab cos C' },
             given: { zh: '任意 △ABC，對邊長分別為 BC = a，AC = b，AB = c。', en: 'Any △ABC with opposite sides BC = a, AC = b, AB = c.' },
             toProve: { zh: 'c² = a² + b² − 2ab cos C', en: 'c² = a² + b² − 2ab cos C' },
             diagramType: 'cosine-formula',
             steps: [
-              { statement: { zh: '由頂點 A 作底邊 BC 的垂線 AD（高為 h），交 BC 於 D。', en: 'From vertex A, draw altitude AD ⊥ BC of length h, meeting BC at D.' }, reason: { zh: '作輔助線', en: 'construction' }, stage: 1 },
-              { statement: { zh: '在直角 △ACD 中：\nh = b sin C，且 CD = b cos C', en: 'In right-angled △ACD:\nh = b sin C, and CD = b cos C' }, reason: { zh: '三角比定義 (sin, cos)', en: 'trig. ratios (sin, cos)' }, stage: 2 },
-              { statement: { zh: '因此，線段 BD = BC − CD = a − b cos C。', en: 'Hence, segment BD = BC − CD = a − b cos C.' }, reason: { zh: '線段相減', en: 'segment subtraction' }, stage: 3 },
-              { statement: { zh: '在直角 △ABD 中應用畢氏定理：\nc² = h² + BD² = (b sin C)² + (a − b cos C)²', en: 'Apply Pythagoras’ theorem in right-angled △ABD:\nc² = h² + BD² = (b sin C)² + (a − b cos C)²' }, reason: { zh: '畢氏定理', en: 'Pythagoras’ theorem' }, stage: 4 },
-              { statement: { zh: '展開並利用恆等式 sin²C + cos²C = 1：\nc² = b²(sin²C + cos²C) + a² − 2ab cos C\n∴ c² = a² + b² − 2ab cos C', en: 'Expand and use the identity sin²C + cos²C = 1:\nc² = b²(sin²C + cos²C) + a² − 2ab cos C\n∴ c² = a² + b² − 2ab cos C' }, reason: { zh: '代數展開及三角恆等式', en: 'expansion & trig. identity' }, stage: 5 }
+              { statement: { zh: '由頂點 A 作底邊 BC 的垂線 AD（高為 h），交 BC 於 D。\n設 CD = x，則 BD = a − x。', en: 'From vertex A, draw altitude AD ⊥ BC of length h, meeting BC at D.\nLet CD = x, then BD = a − x.' }, reason: { zh: '作輔助線及設未知數', en: 'construction & letting x' }, stage: 1 },
+              { statement: { zh: '在直角 △ACD 中應用第 1 次畢氏定理：\nh² + x² = b²  ⇒  h² = b² − x²  …… (1)', en: 'Apply Pythagoras’ theorem (1st time) in right-angled △ACD:\nh² + x² = b²  ⇒  h² = b² − x²  …… (1)' }, reason: { zh: '畢氏定理 (1)', en: 'Pythagoras’ theorem (1)' }, stage: 2 },
+              { statement: { zh: '在直角 △ABD 中應用第 2 次畢氏定理：\nc² = h² + (a − x)²  …… (2)', en: 'Apply Pythagoras’ theorem (2nd time) in right-angled △ABD:\nc² = h² + (a − x)²  …… (2)' }, reason: { zh: '畢氏定理 (2)', en: 'Pythagoras’ theorem (2)' }, stage: 3 },
+              { statement: { zh: '將 (1) 代入 (2) 消去 h² 並展開：\nc² = (b² − x²) + (a² − 2ax + x²)\nc² = a² + b² − 2ax', en: 'Substitute (1) into (2) to eliminate h² and expand:\nc² = (b² − x²) + (a² − 2ax + x²)\nc² = a² + b² − 2ax' }, reason: { zh: '代入及代數展開', en: 'substitution & expansion' }, stage: 4 },
+              { statement: { zh: '在直角 △ACD 中，cos C = x / b  ⇒  x = b cos C；代入上式得：\n∴ c² = a² + b² − 2ab cos C', en: 'In right-angled △ACD, cos C = x / b  ⇒  x = b cos C; substituting gives:\n∴ c² = a² + b² − 2ab cos C' }, reason: { zh: '餘弦定義及代入', en: 'def. of cos & substitution' }, stage: 5 }
             ]
           }
         ]
@@ -5533,41 +5533,61 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
 
       if (type === 'cosine-formula') {
         const rad = cosExploreAngle * Math.PI / 180;
-        const bLen = 128;
-        const C = { x: 90, y: 190 }, B = { x: 236, y: 190 };
+        const bLen = 118;
+        const C = { x: 96, y: 186 }, B = { x: 236, y: 186 };
         const A = { x: +(C.x + bLen * Math.cos(rad)).toFixed(1), y: +(C.y - bLen * Math.sin(rad)).toFixed(1) };
-        const D = { x: A.x, y: 190 };
+        const D = { x: A.x, y: 186 };
         const isRight90 = Math.abs(cosExploreAngle - 90) <= 1;
+        const isObtuse = cosExploreAngle > 91;
+        const rtDir = D.x <= B.x - 12 ? 1 : -1;
+        const arcR = 22;
+        const arcEx = +(C.x + arcR * Math.cos(rad)).toFixed(1);
+        const arcEy = +(C.y - arcR * Math.sin(rad)).toFixed(1);
+        const midAC = { x: +((C.x + A.x) / 2 - 12).toFixed(1), y: +((C.y + A.y) / 2 - 4).toFixed(1) };
+        const midAB = { x: +((B.x + A.x) / 2 + 12).toFixed(1), y: +((B.y + A.y) / 2 - 4).toFixed(1) };
+        const midCDx = +((C.x + D.x) / 2).toFixed(1);
+        const midBDx = +((B.x + D.x) / 2).toFixed(1);
+        const hMidY = +((A.y + D.y) / 2).toFixed(1);
+        const hLblX = +(D.x + (isObtuse ? -12 : 12)).toFixed(1);
         return `
           <svg viewBox="0 0 270 240" class="w-full h-full select-none" data-nonce="${animNonce}">
-            ${stage === 2 ? `<polygon points="${C.x},${C.y} ${A.x},${A.y} ${D.x},${D.y}" fill="#0d9488" fill-opacity="0.24" class="svg-pulse-soft"/>` : ''}
-            ${stage >= 4 ? `<polygon points="${A.x},${A.y} ${B.x},${B.y} ${D.x},${D.y}" fill="#ffe17d" fill-opacity="0.4" class="${stage === 4 ? 'svg-pulse-soft' : 'svg-pop-in'}"/>` : ''}
+            ${stage === 2 ? `<polygon points="${C.x},${C.y} ${A.x},${A.y} ${D.x},${D.y}" fill="#0d9488" fill-opacity="0.26" class="svg-pulse-soft"/>` : ''}
+            ${stage >= 3 ? `<polygon points="${A.x},${A.y} ${B.x},${B.y} ${D.x},${D.y}" fill="#ffe17d" fill-opacity="0.42" class="${stage === 3 ? 'svg-pulse-soft' : 'svg-pop-in'}"/>` : ''}
+            ${stage >= 1 && isObtuse ? `<line x1="${D.x}" y1="${D.y}" x2="${C.x}" y2="${C.y}" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4,3"/>` : ''}
             <polygon points="${C.x},${C.y} ${B.x},${B.y} ${A.x},${A.y}" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linejoin="round"/>
             ${stage >= 1 ? `
               <line x1="${A.x}" y1="${A.y}" x2="${D.x}" y2="${D.y}" stroke="#2563eb" stroke-width="2.4" stroke-dasharray="5,3" class="svg-draw-line"/>
-              <polyline points="${D.x},${D.y - 10} ${D.x + 10},${D.y - 10} ${D.x + 10},${D.y}" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+              <polyline points="${D.x},${D.y - 10} ${D.x + rtDir * 10},${D.y - 10} ${D.x + rtDir * 10},${D.y}" fill="none" stroke="#2563eb" stroke-width="1.8"/>
               <circle cx="${D.x}" cy="${D.y}" r="3.2" fill="#2563eb"/>
-              <text x="${D.x}" y="${D.y + 14}" text-anchor="middle" class="text-xs font-bold fill-blue-700">D</text>
-              <text x="${D.x + 26}" y="128" text-anchor="middle" class="text-[11px] font-bold fill-blue-700">${stage >= 2 ? 'h = b sin C' : 'h'}</text>
+              <text x="${D.x}" y="${D.y + 13}" text-anchor="middle" class="dse-math-serif text-xs font-bold fill-blue-700" font-style="italic">D</text>
+              <text x="${hLblX}" y="${hMidY}" text-anchor="middle" class="dse-math-serif text-xs font-bold fill-blue-700" font-style="italic">h</text>
+              ${!isRight90 ? `<text x="${midCDx}" y="204" text-anchor="middle" class="dse-math-serif text-[11px] font-bold fill-teal-800" font-style="italic">${stage >= 5 ? 'x = b cos C' : 'x'}</text>` : ''}
+              ${!isRight90 ? `<text x="${midBDx}" y="204" text-anchor="middle" class="dse-math-serif text-[11px] font-bold fill-amber-800" font-style="italic">${isObtuse ? 'a + x' : 'a − x'}</text>` : ''}
             ` : ''}
-            ${stage >= 2 ? `
-              <path d="M ${C.x + 22},${C.y} A 22,22 0 0,0 ${C.x + 9},${C.y - 20}" fill="none" stroke="#0d9488" stroke-width="2.2"/>
-              <text x="67" y="206" text-anchor="middle" class="text-[10px] font-bold fill-teal-800">b cos C</text>
+            ${stage >= 5 || isRight90 ? `
+              <path d="M ${C.x + arcR},${C.y} A ${arcR},${arcR} 0 0,0 ${arcEx},${arcEy}" fill="none" stroke="#0d9488" stroke-width="2.2"/>
             ` : ''}
-            ${stage >= 3 ? `<text x="168" y="206" text-anchor="middle" class="text-[10px] font-bold fill-amber-800">a − b cos C</text>` : ''}
+            ${stage === 2 && !isRight90 ? `
+              <rect x="44" y="213" width="182" height="22" rx="6" fill="#0f766e" class="svg-pop-in"/>
+              <text x="135" y="228" text-anchor="middle" class="dse-math-serif text-[11px] font-bold fill-white">Pyth. (1): h² = b² − x²</text>
+            ` : ''}
+            ${stage === 3 && !isRight90 ? `
+              <rect x="34" y="213" width="202" height="22" rx="6" fill="#b45309" class="svg-pop-in"/>
+              <text x="135" y="228" text-anchor="middle" class="dse-math-serif text-[11px] font-bold fill-white">Pyth. (2): c² = h² + (a − x)²</text>
+            ` : ''}
             ${isRight90 ? `
               <rect x="26" y="213" width="218" height="22" rx="6" fill="#0f766e" class="svg-pop-in"/>
-              <text x="135" y="228" text-anchor="middle" class="text-[11px] font-bold fill-white">∠C = 90° ⇒ cos 90° = 0 ⇒ c² = a² + b²</text>
+              <text x="135" y="228" text-anchor="middle" class="dse-math-serif text-[11px] font-bold fill-white">∠C = 90° ⇒ cos 90° = 0 ⇒ c² = a² + b²</text>
             ` : (stage >= 5 ? `
               <rect x="48" y="213" width="174" height="22" rx="6" fill="#7b2418" class="svg-pop-in"/>
-              <text x="135" y="228" text-anchor="middle" class="text-[11px] font-bold fill-[#ffe17d] svg-pop-in">c² = a² + b² − 2ab cos C</text>
+              <text x="135" y="228" text-anchor="middle" class="dse-math-serif text-[11px] font-bold fill-[#ffe17d] svg-pop-in">c² = a² + b² − 2ab cos C</text>
             ` : '')}
-            <text x="${C.x - 10}" y="${C.y + 4}" text-anchor="middle" class="text-xs font-bold fill-slate-800">C</text>
-            <text x="${B.x + 10}" y="${B.y + 4}" text-anchor="middle" class="text-xs font-bold fill-slate-800">B</text>
-            <text x="${A.x}" y="${A.y - 10}" text-anchor="middle" class="text-xs font-bold fill-slate-800">A</text>
-            <text x="58" y="118" text-anchor="middle" class="text-xs font-bold fill-[#7b2418]">b</text>
-            <text x="176" y="116" text-anchor="middle" class="text-xs font-bold fill-red-600">c</text>
-            ${stage < 2 ? `<text x="135" y="208" text-anchor="middle" class="text-xs font-bold fill-slate-700">a</text>` : ''}
+            <text x="${C.x - 10}" y="${C.y + 4}" text-anchor="middle" class="dse-math-serif text-xs font-bold fill-slate-800" font-style="italic">C</text>
+            <text x="${B.x + 10}" y="${B.y + 4}" text-anchor="middle" class="dse-math-serif text-xs font-bold fill-slate-800" font-style="italic">B</text>
+            <text x="${A.x}" y="${A.y - 10}" text-anchor="middle" class="dse-math-serif text-xs font-bold fill-slate-800" font-style="italic">A</text>
+            <text x="${midAC.x}" y="${midAC.y}" text-anchor="middle" class="dse-math-serif text-xs font-bold fill-[#7b2418]" font-style="italic">b</text>
+            <text x="${midAB.x}" y="${midAB.y}" text-anchor="middle" class="dse-math-serif text-xs font-bold fill-red-600" font-style="italic">c</text>
+            ${stage < 1 ? `<text x="${+((C.x + B.x) / 2).toFixed(1)}" y="204" text-anchor="middle" class="dse-math-serif text-xs font-bold fill-slate-700" font-style="italic">a</text>` : ''}
           </svg>
         `;
       }
@@ -11121,8 +11141,8 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
         const circleTopicsList = TOPICS.filter(tp => tp.category === 'circles');
         const isPhone = viewMode === 'phone';
         const wrapCls = isPhone ? 'max-w-md' : (viewMode === 'ipad' ? 'max-w-5xl' : 'max-w-7xl');
-        const figHidden = isPhone && phoneTab === 'steps';
-        const stepsHidden = isPhone && phoneTab === 'figure';
+        const figHidden = isPhone && phoneTab === 'steps' && !focus3DMode;
+        const stepsHidden = focus3DMode || (isPhone && phoneTab === 'figure');
         const curLocus = LC_LOCI_META.find(x => x.id === lcLocusType) || LC_LOCI_META[0];
         container.innerHTML = `
           <section class="bg-white border-b border-gray-200 py-1.5 px-2.5 sm:px-4 shrink-0">
@@ -11158,17 +11178,18 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
                   <button onclick="setLcTab('circle')" class="py-1 rounded-md text-xs font-bold transition ${lcTab === 'circle' ? 'bg-rose-800 text-white shadow-sm' : 'text-rose-900 bg-white'}">${currentLang === 'zh' ? '圓的方程與交點' : 'Circle Eq & Δ'}</button>
                 </div>
               ` : ''}
-              <div class="flex-grow min-h-0 ${isPhone ? 'flex flex-col' : 'grid grid-cols-1 md:grid-cols-12'}">
-                <div class="${figHidden ? 'hidden' : ''} ${isPhone ? (phoneTab === 'figure' ? 'flex-1 min-h-0 p-2' : 'shrink-0 p-1.5 border-b') : 'md:col-span-6 p-3 sm:p-4 border-b md:border-b-0 md:border-r'} flex flex-col items-center justify-center bg-[#faf7f5] border-gray-200 min-h-0">
-                  ${lcTab === 'loci' ? `
-                    <div class="w-full max-w-[460px] flex flex-wrap items-center justify-center gap-1 mb-1.5 shrink-0">
-                      ${LC_LOCI_META.map(item => `
+              <div class="flex-grow min-h-0 ${isPhone || focus3DMode ? 'flex flex-col' : 'grid grid-cols-1 md:grid-cols-12'}">
+                <div class="${figHidden ? 'hidden' : ''} ${isPhone ? (phoneTab === 'figure' || focus3DMode ? 'flex-1 min-h-0 p-2' : 'shrink-0 p-1.5 border-b') : (focus3DMode ? 'flex-1 min-h-0 p-3 sm:p-4' : 'md:col-span-6 p-3 sm:p-4 border-b md:border-b-0 md:border-r')} flex flex-col items-center justify-center bg-[#faf7f5] border-gray-200 min-h-0">
+                  <div class="w-full ${focus3DMode ? 'max-w-[820px]' : 'max-w-[460px]'} flex flex-wrap items-center justify-between gap-1 mb-1.5 shrink-0">
+                    <div class="flex flex-wrap items-center gap-1">
+                      ${lcTab === 'loci' ? LC_LOCI_META.map(item => `
                         <button onclick="setLcLocusType('${item.id}')" class="px-2 py-1 rounded-md text-[11px] font-bold border transition ${lcLocusType === item.id ? 'bg-rose-800 text-white border-rose-800 shadow-sm' : 'bg-white text-rose-900 border-rose-200 hover:bg-rose-50'}">${item.short[currentLang]}</button>
-                      `).join('')}
+                      `).join('') : ''}
                     </div>
-                  ` : ''}
+                    <button onclick="toggle3DFocusMode()" class="px-2 py-1 rounded-md border text-[11px] font-semibold transition shrink-0 ${focus3DMode ? 'bg-slate-800 text-white border-slate-800' : 'bg-white border-gray-300 text-slate-700 hover:bg-gray-100'}">${focus3DMode ? t.exitFocus3DBtn : t.focus3DBtn}</button>
+                  </div>
 
-                  <div id="lc-svg-box" class="w-full ${isPhone ? (phoneTab === 'figure' ? 'max-w-[360px] max-h-[52dvh]' : 'max-w-[260px] max-h-[27dvh]') : 'max-w-[460px] max-h-[54vh]'} aspect-[320/260] bg-white rounded-xl border border-gray-200 shadow-inner p-1.5 overflow-hidden">
+                  <div id="lc-svg-box" class="w-full ${focus3DMode ? 'max-w-[820px] max-h-[70dvh]' : (isPhone ? (phoneTab === 'figure' ? 'max-w-[360px] max-h-[52dvh]' : 'max-w-[260px] max-h-[27dvh]') : 'max-w-[460px] max-h-[54vh]')} aspect-[320/260] bg-white rounded-xl border border-gray-200 shadow-inner p-1.5 overflow-hidden">
                     ${lcTab === 'loci' ? renderLocusSVG() : renderCircleEqSVG()}
                   </div>
 
@@ -11225,8 +11246,8 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
         const polyTopicsList = TOPICS.filter(tp => tp.category === 'polygons');
         const isPhone = viewMode === 'phone';
         const wrapCls = isPhone ? 'max-w-md' : (viewMode === 'ipad' ? 'max-w-5xl' : 'max-w-7xl');
-        const figHidden = isPhone && phoneTab === 'steps';
-        const stepsHidden = isPhone && phoneTab === 'figure';
+        const figHidden = isPhone && phoneTab === 'steps' && !focus3DMode;
+        const stepsHidden = focus3DMode || (isPhone && phoneTab === 'figure');
         container.innerHTML = `
           <section class="bg-white border-b border-gray-200 py-1.5 px-2.5 sm:px-4 shrink-0">
             <div class="max-w-7xl mx-auto flex ${isPhone ? 'items-center justify-between gap-1.5' : 'flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5'}">
@@ -11258,9 +11279,9 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
 
           <section class="flex-grow min-h-0 ${wrapCls} w-full mx-auto ${isPhone ? 'p-1' : 'p-1.5 sm:p-2.5'} flex flex-col">
             <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex-grow min-h-0 flex flex-col">
-              <div class="flex-grow min-h-0 ${isPhone ? 'flex flex-col' : 'grid grid-cols-1 md:grid-cols-12'}">
-                <div class="${figHidden ? 'hidden' : ''} ${isPhone ? (phoneTab === 'figure' ? 'flex-1 min-h-0 p-2' : 'shrink-0 p-1.5 border-b') : 'md:col-span-6 p-2.5 sm:p-4 border-b md:border-b-0 md:border-r'} flex flex-col items-center justify-center bg-[#faf7f5] border-gray-200 min-h-0">
-                  <div class="w-full max-w-[460px] flex flex-wrap items-center justify-between gap-1 mb-1 text-[11px] shrink-0">
+              <div class="flex-grow min-h-0 ${isPhone || focus3DMode ? 'flex flex-col' : 'grid grid-cols-1 md:grid-cols-12'}">
+                <div class="${figHidden ? 'hidden' : ''} ${isPhone ? (phoneTab === 'figure' || focus3DMode ? 'flex-1 min-h-0 p-2' : 'shrink-0 p-1.5 border-b') : (focus3DMode ? 'flex-1 min-h-0 p-3 sm:p-4' : 'md:col-span-6 p-2.5 sm:p-4 border-b md:border-b-0 md:border-r')} flex flex-col items-center justify-center bg-[#faf7f5] border-gray-200 min-h-0">
+                  <div class="w-full ${focus3DMode ? 'max-w-[780px]' : 'max-w-[460px]'} flex flex-wrap items-center justify-between gap-1 mb-1 text-[11px] shrink-0">
                     <div class="flex items-center gap-1">
                       <span class="font-bold text-indigo-900">${t.polySidesLbl}</span>
                       <button onclick="setPolyAngleN(polyAngleN - 1)" class="w-6 h-6 rounded bg-white border border-indigo-300 text-indigo-900 font-bold hover:bg-indigo-50">−</button>
@@ -11274,6 +11295,7 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
                       ` : `
                         <button onclick="togglePenMode()" class="px-1.5 py-0.5 rounded border font-medium transition ${penActive ? 'bg-red-600 text-white border-red-600' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-100'}">${penActive ? t.penDone : t.penBtn}</button>
                       `}
+                      <button onclick="toggle3DFocusMode()" class="px-1.5 py-0.5 rounded border font-medium transition ${focus3DMode ? 'bg-slate-800 text-white border-slate-800' : 'bg-white border-gray-300 text-slate-700 hover:bg-gray-100'}">${focus3DMode ? t.exitFocus3DBtn : t.focus3DBtn}</button>
                     </div>
                   </div>
 
@@ -11287,14 +11309,14 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
                   ` : ''}
 
                   ${penActive ? `
-                    <div class="w-full max-w-[460px] flex items-center justify-center gap-1.5 mb-1 text-[11px] shrink-0">
+                    <div class="w-full ${focus3DMode ? 'max-w-[780px]' : 'max-w-[460px]'} flex items-center justify-center gap-1.5 mb-1 text-[11px] shrink-0">
                       <button onclick="setPenTool('red')" class="px-2 py-0.5 rounded-full border font-medium ${penTool === 'red' ? 'bg-red-600 text-white border-red-600' : 'bg-white text-red-700 border-red-200'}">● Red</button>
                       <button onclick="setPenTool('hl')" class="px-2 py-0.5 rounded-full border font-medium ${penTool === 'hl' ? 'bg-amber-400 text-amber-950 border-amber-500' : 'bg-white text-amber-800 border-amber-200'}">▬ Highlight</button>
                       <button onclick="clearPenCanvas()" class="px-2 py-0.5 rounded-full border bg-white text-gray-600 border-gray-300 hover:bg-gray-100">${t.penClear}</button>
                     </div>
                   ` : ''}
 
-                  <div class="relative w-full ${isPhone ? (phoneTab === 'figure' ? 'max-w-[350px] max-h-[54dvh]' : 'max-w-[235px] max-h-[25dvh]') : (viewMode === 'ipad' ? 'max-w-[400px] max-h-[48vh]' : 'max-w-[440px] max-h-[54vh]')} aspect-[280/245]">
+                  <div class="relative w-full ${focus3DMode ? 'max-w-[780px] max-h-[70dvh]' : (isPhone ? (phoneTab === 'figure' ? 'max-w-[350px] max-h-[54dvh]' : 'max-w-[235px] max-h-[25dvh]') : (viewMode === 'ipad' ? 'max-w-[400px] max-h-[48vh]' : 'max-w-[440px] max-h-[54vh]'))} aspect-[280/245]">
                     <div id="diagram-svg-box" class="canvas-3d-wrap w-full h-full flex items-center justify-center bg-white rounded-xl border border-gray-200 shadow-inner p-1.5 overflow-hidden">
                       ${renderPolyAnglesSVG()}
                     </div>
@@ -11725,8 +11747,8 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
 
       const isPhone = viewMode === 'phone';
       const catTopicsList = TOPICS.filter(tp => tp.category === topic.category);
-      const figHidden = isPhone && phoneTab === 'steps';
-      const stepsHidden = isPhone && phoneTab === 'figure';
+      const figHidden = isPhone && phoneTab === 'steps' && !focus3DMode;
+      const stepsHidden = focus3DMode || (isPhone && phoneTab === 'figure');
 
       container.innerHTML = `
         <!-- 精簡型單元頁首 -->
@@ -11806,11 +11828,11 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
               </div>
             </div>
 
-            <!-- 左圖右文雙欄（PC/iPad）或單欄上下（手機） -->
-            <div class="flex-grow min-h-0 ${isPhone ? 'flex flex-col' : 'grid grid-cols-1 md:grid-cols-12'}">
+            <!-- 左圖右文雙欄（PC/iPad）或單欄上下（手機）／全螢幕圖解 -->
+            <div class="flex-grow min-h-0 ${isPhone || focus3DMode ? 'flex flex-col' : 'grid grid-cols-1 md:grid-cols-12'}">
 
               <!-- 左側／上方：加寬放大動態圖解區 -->
-              <div class="${figHidden ? 'hidden' : ''} ${isPhone ? (phoneTab === 'figure' ? 'flex-1 min-h-0 p-2' : 'shrink-0 p-1.5 border-b') : 'md:col-span-6 p-2 sm:p-3 border-b md:border-b-0 md:border-r'} flex flex-col items-center justify-center bg-[#faf7f5] border-gray-200 min-h-0">
+              <div class="${figHidden ? 'hidden' : ''} ${isPhone ? (phoneTab === 'figure' || focus3DMode ? 'flex-1 min-h-0 p-2' : 'shrink-0 p-1.5 border-b') : (focus3DMode ? 'flex-1 min-h-0 p-2.5 sm:p-4' : 'md:col-span-6 p-2 sm:p-3 border-b md:border-b-0 md:border-r')} flex flex-col items-center justify-center bg-[#faf7f5] border-gray-200 min-h-0">
                 ${topic.engine === 'centres' ? `
                   <div class="flex items-center justify-center gap-1.5 mb-1 shrink-0">
                     ${['acute', 'right', 'obtuse'].map(mode => {
@@ -11820,16 +11842,16 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
                   </div>
                 ` : ''}
 
-                ${topic.engine === 'mpt' && (!isPhone || phoneTab === 'figure') ? `
-                  <div class="w-full max-w-[440px] flex items-center justify-center gap-2.5 mb-1 text-[11px] text-gray-600 shrink-0">
+                ${topic.engine === 'mpt' && (!isPhone || phoneTab === 'figure' || focus3DMode) ? `
+                  <div class="w-full ${focus3DMode ? 'max-w-[760px]' : 'max-w-[440px]'} flex items-center justify-center gap-2.5 mb-1 text-[11px] text-gray-600 shrink-0">
                     <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span>${t.legendAux}</span>
                     <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#ffe17d] border border-amber-500 inline-block"></span>${t.legendPara}</span>
                     <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-teal-500/40 border border-teal-600 inline-block"></span>${t.legendCong}</span>
                   </div>
                 ` : ''}
 
-                <!-- 精簡統一圖解工具列（3D 視角／旋轉／線框 + 畫筆標註） -->
-                <div class="w-full max-w-[440px] flex flex-wrap items-center justify-between gap-1 mb-1 text-[11px] shrink-0">
+                <!-- 精簡統一圖解工具列（3D 視角／旋轉／線框 + 畫筆標註 + 全螢幕圖解） -->
+                <div class="w-full ${focus3DMode ? 'max-w-[760px]' : 'max-w-[440px]'} flex flex-wrap items-center justify-between gap-1 mb-1 text-[11px] shrink-0">
                   <div class="flex items-center gap-2 text-gray-500">
                     ${is3DGen ? `
                       <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-600 inline-block"></span>${t.legendProj}</span>
@@ -11840,7 +11862,10 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
                     ` : '')}
                   </div>
                   ${isPhone ? `
-                    <button onclick="togglePhoneTools()" class="px-2 py-0.5 rounded border font-semibold transition ${phoneToolsOpen ? 'bg-[#7b2418] text-[#ffe17d] border-[#7b2418]' : 'bg-white border-gray-300 text-gray-700'}">${t.phoneTools}</button>
+                    <div class="flex items-center gap-1">
+                      <button onclick="toggle3DFocusMode()" class="px-2 py-0.5 rounded border font-semibold transition ${focus3DMode ? 'bg-slate-800 text-white border-slate-800' : 'bg-white border-gray-300 text-slate-700'}">${focus3DMode ? t.exitFocus3DBtn : t.focus3DBtn}</button>
+                      <button onclick="togglePhoneTools()" class="px-2 py-0.5 rounded border font-semibold transition ${phoneToolsOpen ? 'bg-[#7b2418] text-[#ffe17d] border-[#7b2418]' : 'bg-white border-gray-300 text-gray-700'}">${t.phoneTools}</button>
+                    </div>
                   ` : `
                     <div class="flex flex-wrap items-center gap-1">
                       ${(is3DGen || topic.engine === 'solid') ? `
@@ -11853,6 +11878,7 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
                         <button onclick="resetCameraView()" class="px-1.5 py-0.5 rounded bg-white border border-gray-300 text-[#7b2418] hover:bg-[#fff9e2] font-medium">${t.resetViewBtn}</button>
                       `}
                       <button onclick="togglePenMode()" class="px-1.5 py-0.5 rounded border font-medium transition ${penActive ? 'bg-red-600 text-white border-red-600' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-100'}">${penActive ? t.penDone : t.penBtn}</button>
+                      <button onclick="toggle3DFocusMode()" class="px-1.5 py-0.5 rounded border font-semibold transition ${focus3DMode ? 'bg-slate-800 text-white border-slate-800' : 'bg-white border-gray-300 text-slate-700 hover:bg-gray-100'}">${focus3DMode ? t.exitFocus3DBtn : t.focus3DBtn}</button>
                     </div>
                   `}
                 </div>
@@ -11873,14 +11899,14 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
                 ` : ''}
 
                 ${penActive ? `
-                  <div class="w-full max-w-[440px] flex items-center justify-center gap-1.5 mb-1 text-[11px] shrink-0">
+                  <div class="w-full ${focus3DMode ? 'max-w-[760px]' : 'max-w-[440px]'} flex items-center justify-center gap-1.5 mb-1 text-[11px] shrink-0">
                     <button onclick="setPenTool('red')" class="px-2 py-0.5 rounded-full border font-medium ${penTool === 'red' ? 'bg-red-600 text-white border-red-600' : 'bg-white text-red-700 border-red-200'}">● Red</button>
                     <button onclick="setPenTool('hl')" class="px-2 py-0.5 rounded-full border font-medium ${penTool === 'hl' ? 'bg-amber-400 text-amber-950 border-amber-500' : 'bg-white text-amber-800 border-amber-200'}">▬ Highlight</button>
                     <button onclick="clearPenCanvas()" class="px-2 py-0.5 rounded-full border bg-white text-gray-600 border-gray-300 hover:bg-gray-100">${t.penClear}</button>
                   </div>
                 ` : ''}
 
-                <div class="relative w-full ${isPhone ? (phoneTab === 'figure' ? 'max-w-[335px] max-h-[52dvh]' : 'max-w-[205px] max-h-[25dvh]') : (viewMode === 'ipad' ? 'max-w-[430px] max-h-[64vh]' : 'max-w-[440px] lg:max-w-[500px] max-h-[62vh] lg:max-h-[68vh]')} aspect-square">
+                <div class="relative w-full ${focus3DMode ? 'max-w-[740px] max-h-[68dvh]' : (isPhone ? (phoneTab === 'figure' ? 'max-w-[335px] max-h-[52dvh]' : 'max-w-[205px] max-h-[25dvh]') : (viewMode === 'ipad' ? 'max-w-[430px] max-h-[64vh]' : 'max-w-[440px] lg:max-w-[500px] max-h-[62vh] lg:max-h-[68vh]'))} aspect-square">
                   <div id="diagram-svg-box" class="canvas-3d-wrap w-full h-full flex items-center justify-center bg-white rounded-xl border border-gray-200 shadow-inner p-1.5 overflow-hidden">
                     ${svgContent}
                   </div>
@@ -11932,7 +11958,22 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
                   </div>
                 ` : ''}
 
-                ${!isPhone || phoneTab === 'figure' ? `<p class="text-[11px] text-gray-500 mt-1 text-center shrink-0 leading-tight">${diagramHint}${viewMode === 'pc' ? ` <span class="text-gray-400 hidden lg:inline">• ${t.kbdHint}</span>` : ''}</p>` : ''}
+                ${focus3DMode && !isPhone && panelMode === 'steps' ? `
+                  <div class="w-full max-w-[740px] mt-1.5 bg-white rounded-xl border border-gray-200 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shadow-sm shrink-0">
+                    <div class="flex items-center gap-1.5">
+                      <button onclick="prevStep()" ${currentStep === 0 ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-gray-300 bg-white text-gray-700 text-xs font-semibold hover:bg-gray-100 disabled:opacity-40 transition">${t.prevBtn}</button>
+                      <button onclick="nextStep()" ${currentStep === totalSteps ? 'disabled' : ''} class="px-4 py-1 rounded-lg bg-[#7b2418] text-[#ffe17d] text-xs font-bold hover:bg-[#5a180f] disabled:opacity-40 shadow-sm transition">${currentStep === 0 ? t.nextBtnStart : (currentStep === totalSteps ? t.nextBtnDone : t.nextBtnStep)} (${currentStep}/${totalSteps})</button>
+                      <button onclick="replayStep()" ${currentStep === 0 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-[#7b2418]/30 bg-white text-[#7b2418] text-xs font-medium hover:bg-[#fff9e2] disabled:opacity-40 transition">${t.replayBtn}</button>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button onclick="showAllSteps()" class="px-2.5 py-1 rounded-lg text-xs text-[#7b2418] hover:bg-[#fff9e2] font-medium transition">${t.showAllBtn}</button>
+                      <button onclick="resetSteps()" class="px-2.5 py-1 rounded-lg text-xs text-gray-500 hover:bg-gray-100 font-medium transition">${t.resetBtn}</button>
+                      <button onclick="toggle3DFocusMode()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700 transition">${t.exitFocus3DBtn}</button>
+                    </div>
+                  </div>
+                ` : ''}
+
+                ${!isPhone || phoneTab === 'figure' || focus3DMode ? `<p class="text-[11px] text-gray-500 mt-1 text-center shrink-0 leading-tight">${diagramHint}${viewMode === 'pc' ? ` <span class="text-gray-400 hidden lg:inline">• ${t.kbdHint}</span>` : ''}</p>` : ''}
               </div>
 
               <!-- 右側／下方：逐步推導與步驟排序快測（雙模式精簡切換） -->
@@ -12120,19 +12161,30 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
       if (stepsContainer) stepsContainer.scrollTop = stepsContainer.scrollHeight;
     }
 
-    // 課堂簡報／鍵盤快捷鍵（←/→ 或空白鍵切換步驟，R 重播，Esc 關閉視窗）
+    // 課堂簡報／鍵盤快捷鍵（←/→ 或空白鍵切換步驟，R 重播，F 全螢幕圖解，Esc 退出）
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
+        if (focus3DMode) {
+          focus3DMode = false;
+          renderPage();
+        }
         closeRefModal();
         closePrintModal();
         return;
       }
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (!currentTopicId || panelMode !== 'steps') return;
+      if (!currentTopicId) return;
       const refOpen = !document.getElementById('ref-modal')?.classList.contains('hidden');
       const printOpen = !document.getElementById('print-modal')?.classList.contains('hidden');
       if (refOpen || printOpen) return;
+
+      if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        toggle3DFocusMode();
+        return;
+      }
+      if (panelMode !== 'steps') return;
 
       const curTopic = getCurrentTopic();
       if (curTopic && curTopic.engine === 'dse-3d') {
@@ -12150,9 +12202,6 @@ tan θ_max = ${h} / ${apMin.toFixed(3)} ≈ ${tanMax.toFixed(4)}  ⇒  θ_max �
         } else if (e.key === 'r' || e.key === 'R') {
           e.preventDefault();
           resetCameraView();
-        } else if (e.key === 'f' || e.key === 'F') {
-          e.preventDefault();
-          toggle3DFocusMode();
         }
         return;
       }
